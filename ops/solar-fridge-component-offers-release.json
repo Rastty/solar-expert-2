@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_fridge_component_offers",
   "source_blob_sha1": "b0010921fa1bed9d28bd08a30134f145d101e21d"
