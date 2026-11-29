@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_shade_optimizer_economics",
   "source_blob_sha1": "aeb48789af3604d30e4fb779fcd1ab3c8c6dea8f"
