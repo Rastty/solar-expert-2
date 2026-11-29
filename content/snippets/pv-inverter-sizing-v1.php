@@ -1,0 +1,34 @@
+/** Existing real PV power guide: inverter sizing and economic clipping comparison. */
+function solar_expert_pv_inverter_sizing_v1($content) {
+    if(is_admin() || !is_singular('post') || !in_the_loop() || !is_main_query() || !is_string($content)) return $content;
+    $post=get_queried_object();
+    if(!($post instanceof WP_Post) || $post->post_name!=='realny-vykon-solarnich-panelu' || strpos($content,'data-se-pv-inverter-sizing-v1')!==false) return $content;
+    $pattern='~<h2(?:\s[^>]*)?>\s*9\. Ztráty kabelů, mismatch a BOS\s*</h2>~u';
+    if(preg_match_all($pattern,$content,$m,PREG_OFFSET_CAPTURE)!==1) return $content;
+    $block=<<<'HTML'
+<section data-se-pv-inverter-sizing-v1="1" aria-labelledby="se-inverter-sizing-title" style="box-sizing:border-box;min-width:0;margin:20px 0;padding:clamp(14px,3vw,24px);background:#eff8f5;color:#142e2b;border:1px solid #c9ddd9;border-radius:16px;line-height:1.55">
+<style>[data-se-pv-inverter-sizing-v1] *{box-sizing:border-box}[data-se-pv-inverter-sizing-v1] .se-is-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px}[data-se-pv-inverter-sizing-v1] .se-is-card{min-width:0;background:#fff;border:1px solid #c9ddd9;border-radius:12px;padding:14px;overflow-wrap:anywhere}[data-se-pv-inverter-sizing-v1] .se-is-number{font-size:1.45rem;font-weight:700;color:#205d53;margin:.25em 0}[data-se-pv-inverter-sizing-v1] .se-is-scroll{max-width:100%;overflow-x:auto;border-radius:8px}[data-se-pv-inverter-sizing-v1] table{width:100%;border-collapse:collapse;min-width:480px;background:#fff}[data-se-pv-inverter-sizing-v1] th,[data-se-pv-inverter-sizing-v1] td{padding:10px;border-bottom:1px solid #c9ddd9;text-align:left}[data-se-pv-inverter-sizing-v1] a.se-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}[data-se-pv-inverter-sizing-v1] :focus-visible{outline:3px solid #205d53;outline-offset:3px}</style>
+<p style="margin:0;color:#205d53;font-weight:700;font-size:.85em;text-transform:uppercase">Kontrola nabídky · domovní FVE</p>
+<h2 id="se-inverter-sizing-title" style="margin:8px 0;color:#142e2b">Jak velký střídač k 10 kWp fotovoltaice: 6, 8 nebo 10 kW?</h2>
+<p><strong>10 kWp panelů neznamená automaticky nutnost 10 kW střídače.</strong> Menší střídač může být ekonomicky vhodný, pokud jeho roční ztráta omezením výkonu (clipping) zůstává malá a všechny DC limity jsou splněné. Rozhoduje průběh výroby, nikoli jen nejvyšší výkon v poledne.</p>
+<div class="se-is-grid">
+<div class="se-is-card"><strong>6 kW AC</strong><p class="se-is-number">1,67 DC/AC</p><p>Výrazně větší DC pole proti AC výkonu. Vyžádejte podrobnou simulaci a ověřte, zda výrobce takové pole dovoluje.</p></div>
+<div class="se-is-card"><strong>8 kW AC</strong><p class="se-is-number">1,25 DC/AC</p><p>Kandidát k porovnání, nikoli automatická volba. Záleží na orientaci střechy a limitech konkrétního zařízení.</p></div>
+<div class="se-is-card"><strong>10 kW AC</strong><p class="se-is-number">1,00 DC/AC</p><p>Vyšší prostor pro polední AC špičky. Přínos vyššího výkonu musí převážit příplatek.</p></div>
+</div>
+<h3 style="color:#142e2b">Pět hodin slunečného dne: kde se ztrácí energie?</h3>
+<p>Model uvažuje stejné 10kWp pole, pět jednohodinových intervalů a potenciální AC výkon před omezením 2, 5, 7, 9 a 6 kW (běžné konverzní ztráty jsou již zahrnuté v tomto hypotetickém vstupu). Nejde o předpověď, měření ani celý den; baterie a omezení přetoků v modelu nejsou.</p>
+<div class="se-is-scroll" tabindex="0" role="region" aria-label="Srovnání omezení střídačů po hodinách"><table><thead><tr><th scope="col">Potenciál AC</th><th scope="col">6 kW</th><th scope="col">8 kW</th><th scope="col">10 kW</th></tr></thead><tbody><tr><th scope="row">2 kW</th><td>2</td><td>2</td><td>2</td></tr><tr><th scope="row">5 kW</th><td>5</td><td>5</td><td>5</td></tr><tr><th scope="row">7 kW</th><td>6</td><td>7</td><td>7</td></tr><tr><th scope="row">9 kW</th><td>6</td><td>8</td><td>9</td></tr><tr><th scope="row">6 kW</th><td>6</td><td>6</td><td>6</td></tr><tr><th scope="row">Energie za 5 h</th><td><strong>25 kWh</strong></td><td><strong>28 kWh</strong></td><td><strong>29 kWh</strong></td></tr><tr><th scope="row">Omezená energie</th><td>4 kWh</td><td>1 kWh</td><td>0 kWh</td></tr></tbody></table></div>
+<p>Osmikilowattová varianta v příkladu získá 3 kWh navíc proti 6 kW; zvýšení z 8 na 10 kW přidá už jen 1 kWh. Při slabším ozáření mohou mít všechny tři stejnou výrobu. Tato čísla nelze jednoduše vynásobit 365: pro roční výsledek potřebujete časovou simulaci podle místa, orientace, teploty, zastínění a parametrů zařízení.</p>
+<h3 style="color:#142e2b">Kolik se vyplatí připlatit za větší střídač?</h3>
+<p>Pokud je větší střídač v jinak stejné nabídce o 12 000 Kč dražší, při zvolené desetileté jednoduché návratnosti musí přinést hodnotu nejméně 1 200 Kč ročně. Při hypotetické hodnotě dodatečné elektřiny 2 / 4 / 6 Kč za kWh potřebujete získat 600 / 300 / 200 kWh ročně. Jde o hranici návratnosti, nikoli odhad skutečného clippingu nebo tržní ceny střídače. Model nezahrnuje financování, servis, degradaci ani výměnu zařízení. Přetok a vlastní spotřebu oceňte zvlášť.</p>
+<h3 style="color:#142e2b">Co chtít od dodavatele před podpisem nabídky</h3>
+<ol><li>Stejné pole a profil spotřeby pro všechny varianty; odděleně roční AC výrobu, clipping a omezení přetoků v kWh.</li><li>Přesný typ střídače a povolený DC výkon, maximální Voc v mrazu, rozsah MPPT, maximální pracovní i zkratový proud na jednotlivých vstupech. Samotný poměr DC/AC nepotvrzuje kompatibilitu.</li><li>U hybridu skutečné limity souběhu AC a nabíjení baterie, chování při plné baterii a při výpadku; nabíjení z DC může podle topologie část energie zachytit, nelze to ale předpokládat u každého modelu.</li><li>Maximální činný výkon, případná omezení na fázi, smluvní podmínky distributora a rozdíl celkové ceny, záruky a servisu.</li></ol>
+<p>Metodika <a href="https://samrepo.nlr.gov/help/pvwatts_system_design.html">PVWatts / SAM – System Design</a> popisuje modelování poměru DC/AC a omezení výkonu na jmenovité AC hodnotě. <a href="https://www.eon.cz/radce/energeticky-slovnik/stridac-pro-fotovoltaickou-elektrarnu/">E.ON uvádí příklady dimenzování střídače</a>; obecné poměry nejsou povolením překročit konkrétní elektrické limity. Konečný návrh a připojení musí ověřit kvalifikovaný dodavatel.</p>
+<p style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0"><a class="se-btn se-btn-primary" href="/kolik-stoji-fotovoltaika/#kontrola-domovni-fve">Porovnat nabídku domovní FVE →</a><a class="se-btn" href="/kolik-vyrobi-fotovoltaika-za-rok/">Odhad roční výroby →</a><a href="/jak-velkou-baterii-k-fotovoltaice/">Jak zvolit kapacitu baterie</a></p>
+</section>
+HTML;
+    $offset=$m[0][0][1];
+    return substr($content,0,$offset).$block.substr($content,$offset);
+}
+add_filter('the_content','solar_expert_pv_inverter_sizing_v1',20);
