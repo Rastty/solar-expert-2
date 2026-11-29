@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_ground_pv_cable_offers",
   "source_blob_sha1": "39e0917428c3131ac84cfe157a6de291c6eb5512"
