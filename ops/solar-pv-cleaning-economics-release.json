@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_pv_cleaning_economics",
+  "source_blob_sha1": "9cf8859426f5ee78d2079c118b0c164e7b37748e"
+}
