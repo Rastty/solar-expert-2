@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_garage_kit_offers",
   "source_blob_sha1": "4702af64256b05c6439bf6269019f0eb71f2a0a8"
