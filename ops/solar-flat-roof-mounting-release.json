@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_flat_roof_mounting",
   "source_blob_sha1": "79ef44c6d84227fe046a9c48ab2ed7f625853dc3"
