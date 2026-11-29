@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-battery800-topology-20261127-v1.json",
-  "activation_revision": 30,
-  "notice": "REV30 one existing WP #1632 content-only update, exact immutable source #424 and fresh authenticated CAS #425. Preserve original published identity and rev20 Quote Checker append. Encrypted prewrite, one POST, authenticated/public readback; never replay. No new post, theme, catalog or affiliate events."
+  "manifest": "ops/editorial-manifests/solar-household-battery-sizing-20261128-v1.json",
+  "activation_revision": 31,
+  "notice": "REV31 one new Czech household battery sizing post, exact reviewed source PR #480. Authenticated slug absence and 24h cadence, immutable SHA, encrypted prewrite, one POST, authenticated/public readback; never replay. No theme, catalog or affiliate events."
 }
