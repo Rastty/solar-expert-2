@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_tracker_economics",
   "source_blob_sha1": "38b6c4de74184de4c973280ee70066286395b219"
