@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_string_temperature_window",
   "source_blob_sha1": "84512e6b12d7f59b13f89976dd714cb1c2fdb903"
