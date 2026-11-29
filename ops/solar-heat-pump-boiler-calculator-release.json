@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_heat_pump_boiler_calculator",
   "source_blob_sha1": "8d079ea4ae9c7ea82dae23eed226f97b7f605360"
