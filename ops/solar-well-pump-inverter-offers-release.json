@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_well_pump_inverter_offers",
   "source_blob_sha1": "003c1c08ad539967d3ac41c2154f4f54f822a439"
