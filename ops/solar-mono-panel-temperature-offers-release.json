@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_mono_panel_temperature_offers",
   "source_blob_sha1": "a109c960f947ed12ed11ffbc143c39daafb890d5"
