@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_offgrid_entry_points",
   "source_blob_sha1": "2cd6dab69b96d6477e0c043fe9311493b8fc5045"
