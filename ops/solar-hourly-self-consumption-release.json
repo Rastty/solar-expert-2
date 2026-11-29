@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_hourly_self_consumption",
+  "source_blob_sha1": "1a01dda75d7d93633f9bfc9c20942ae90bf9dfe0"
+}
