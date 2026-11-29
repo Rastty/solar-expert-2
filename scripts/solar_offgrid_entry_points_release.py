@@ -58,9 +58,15 @@ def wp(method,path,user,password,body=None):
     if method=='POST':POST_ATTEMPTS+=1
     try:
         with request.build_opener(NoRedirect()).open(req,timeout=30) as res:
-            raw=res.read(750001)
-            require(res.url==API+path and res.status in (200,201,204) and
-                    len(raw)<=750000,'Unexpected WordPress response identity')
+            # Complete source inventory can legitimately exceed 750 KB after editorial releases.
+            # Keep URL/status/content checks exact and bound only this read-only inventory.
+            limit=2500000 if method=='GET' and path==SNIPPETS else 750000
+            raw=res.read(limit+1)
+            if method=='GET':
+                label='snippet inventory' if path==SNIPPETS else ('plugin inventory' if path==PLUGINS else 'snippet readback')
+                print(f'WordPress {label}: HTTP {res.status}, {len(raw)} bytes, max {limit}, exact URL={res.url==API+path}')
+            require(res.url==API+path and res.status in (200,201,204),'Unexpected WordPress response identity')
+            require(len(raw)<=limit,'Unexpected WordPress response exceeds bounded read limit')
             if res.status==204:return res.status,{}
             require('application/json' in res.headers.get('Content-Type','').lower(),
                     'WordPress REST response not JSON')
@@ -165,7 +171,7 @@ def receipt(status,**fields):
 def execute(user,password):
     global SNIPPET_ID
     control=json.loads(CONTROL.read_text(encoding='utf-8'))
-    require(control=={'schema_version':1,'enabled':True,'revision':1,
+    require(control=={'schema_version':1,'enabled':True,'revision':2,
                      'mode':MODE,'source_blob_sha1':SOURCE_BLOB},
             'One-shot offgrid entry points activation not armed')
     preflight(user,password)
