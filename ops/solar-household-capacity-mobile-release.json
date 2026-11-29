@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_existing_household_capacity_mobile_put",
   "source_blob_sha1": "8504ee84dd3aff5eed26ee5ae3ab9867c92e755e"
