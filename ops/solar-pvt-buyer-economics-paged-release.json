@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 2,
+  "mode": "one_reversible_pvt_buyer_economics_paged",
+  "source_blob_sha1": "32d69b6b810255e81507c91e4ad0cbb5f052cb2e"
+}
