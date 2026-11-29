@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_household_battery_guide_links",
   "source_blob_sha1": "0676b55a8c6bc72eec7a8d2b3ad0c34c74d1939c"
