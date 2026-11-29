@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_viessmann_model_economics",
+  "source_blob_sha1": "302e57dc390af6648aebe35836c63e33c11a5e61"
+}
