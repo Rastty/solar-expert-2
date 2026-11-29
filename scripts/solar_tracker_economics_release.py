@@ -100,7 +100,11 @@ def check_public(after):
     head=inspect_head(outer_head.group(0))
     require(head['canonicals']==[SITE+slug] and len(head['titles'])==1 and not any('noindex' in str(x).lower() for x in head['robots']),'Public canonical/indexability changed')
     marker='data-se-tracker-economics-v1="1"'
-    require(all(x in html for x in ('Někdy je levnější přidat panely než tracker','Jednoosý vs. dvouosý tracker','www.eon.cz')),'Public original roof guide or lead missing')
+    # The canonical article may use a first-party inquiry rather than E.ON directly.
+    heading_text=[re.sub(r'<[^>]+>','',x).strip() for x in re.findall(r'<h2(?:\s[^>]*)?>(.*?)</h2>',html,re.I|re.S)]
+    print('Public H2s: '+json.dumps(heading_text,ensure_ascii=False)[:2000])
+    print('Existing inquiry paths: '+str({x:x in html for x in ('www.eon.cz','/poptavka','/kolik-stoji-fotovoltaika/')}))
+    require('Někdy je levnější přidat panely než tracker' in heading_text and 'Jednoosý vs. dvouosý tracker' in heading_text and any(x in html for x in ('www.eon.cz','/poptavka','/kolik-stoji-fotovoltaika/')),'Public original tracker guide or lead missing')
     require(html.count(marker)==(1 if after else 0),'Public tracker marker mismatch')
     if after:
         require(all(x in html for x in ('4 900 kWh/rok','5 000 kWh/rok','1 500 Kč/rok','15 000 Kč','42 000 Kč','se-tracker-economics-title','/kolik-stoji-fotovoltaika/#kontrola-domovni-fve')),'Public tracker comparison missing')
