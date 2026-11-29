@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_airwater_price_guide",
+  "source_blob_sha1": "d8deb7abcadb658b7524491ec99a001ce060e883"
+}
