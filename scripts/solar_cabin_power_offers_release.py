@@ -24,7 +24,7 @@ RECEIPT=ROOT/'artifacts/solar-cabin-power-offers-release.json'
 NAME='Solar Expert cabin power offers v1'
 DESC='Four specific cabin energy storage and MPPT candidates'
 MODE='one_reversible_cabin_power_offers'
-SOURCE_BLOB='06c5bc1cc61df3b34a3dad5295b0b12ef6dd3b7a'
+SOURCE_BLOB='d1d9ce9f5f450db223f67c7941c9546bdfdcb361'
 SOURCE_PATH=ROOT/'content/snippets/cabin-power-offers-v1.php'
 PHP_CODE=SOURCE_PATH.read_text(encoding='utf-8')
 BYTES=PHP_CODE.encode('utf-8')
@@ -112,10 +112,10 @@ def check_public(after):
     require(all(x in html for x in ('data-se-camera-autonomy-v1="1"','Kolik Wh denně spotřebuje router a IP kamera?','se-camera-choice','/vyber-baterii/','/mppt-kalkulacka/')),'Public original cabin guide missing')
     require(html.count(marker)==(1 if after else 0),'Public cabin power marker mismatch')
     if after:
-        require(all(x in html for x in ('041039619','041039621','090031301','090031303','2,22 dne','4,44 dne','451 Wh/den','644 Wh/den','se-cabin-power-offers-click-v1')),'Public cabin comparison missing')
+        require(all(x in html for x in ('041039619','041039621','090031301','090031303','2,22 dne','4,44 dne','451 Wh/den','643 Wh/den','se-cabin-power-offers-click-v1')),'Public cabin comparison missing')
         parser=OfferParser()
         parser.feed(html)
-        expected={"epever-12v-100ah":"https://www.vselektro.eu/lifepo4-baterie-12v-100ah-epever-lfp1-28kwh12-8v-p65l2ev50/","epever-24v-100ah":"https://www.vselektro.eu/lifepo4-baterie-24v-100ah-epever-lfp2-56kwh25-6v-p65l2ev50/","victron-smartsolar-100-30":"https://www.vselektro.eu/solarni-regulator-victron-energy-smartsolar-30a/","victron-smartsolar-100-50":"https://www.vselektro.eu/solarni-regulator-victron-energy-mppt-smartsolar-100v-50a/"}
+        expected={"epever-12v-100ah":"https://www.vselektro.eu/lifepo4-baterie-12v-100ah-epever-lfp1-28kwh12-8v-p65l2ev50/","epever-24v-100ah":"https://www.vselektro.eu/lifepo4-baterie-24v-100ah-epever-lfp2-56kwh25-6v-p65l2ev50/","mppt-victron-100-30":"https://www.vselektro.eu/solarni-regulator-victron-energy-smartsolar-30a/","mppt-victron-100-50":"https://www.vselektro.eu/solarni-regulator-victron-energy-mppt-smartsolar-100v-50a/"}
         require(len(parser.links)==4 and {a.get('data-se-product-id') for a in parser.links}==set(expected),'Public cabin offer identity changed')
         for a in parser.links:
             u=urlparse(a.get('href','')); q=parse_qs(u.query)

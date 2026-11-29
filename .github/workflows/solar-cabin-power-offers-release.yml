@@ -48,7 +48,7 @@ jobs:
         run: |
           jq -e '.schema_version==1 and (.enabled|type)=="boolean"
             and .revision==1 and .mode=="one_reversible_cabin_power_offers"
-            and .source_blob_sha1=="06c5bc1cc61df3b34a3dad5295b0b12ef6dd3b7a" ' ops/solar-cabin-power-offers-release.json >/dev/null
+            and .source_blob_sha1=="d1d9ce9f5f450db223f67c7941c9546bdfdcb361" ' ops/solar-cabin-power-offers-release.json >/dev/null
 
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
@@ -75,15 +75,15 @@ jobs:
           [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-cabin-power-offers-release.json' ]] || exit 0
-          [[ "$(git rev-parse "$BEFORE:content/snippets/cabin-power-offers-v1.php")" == '06c5bc1cc61df3b34a3dad5295b0b12ef6dd3b7a' ]] || exit 0
-          [[ "$(git rev-parse "$AFTER:content/snippets/cabin-power-offers-v1.php")" == '06c5bc1cc61df3b34a3dad5295b0b12ef6dd3b7a' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/cabin-power-offers-v1.php")" == 'd1d9ce9f5f450db223f67c7941c9546bdfdcb361' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/cabin-power-offers-v1.php")" == 'd1d9ce9f5f450db223f67c7941c9546bdfdcb361' ]] || exit 0
           git show "$BEFORE:ops/solar-cabin-power-offers-release.json" |
             jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
               "mode":"one_reversible_cabin_power_offers",
-              "source_blob_sha1":"06c5bc1cc61df3b34a3dad5295b0b12ef6dd3b7a"}' >/dev/null
+              "source_blob_sha1":"d1d9ce9f5f450db223f67c7941c9546bdfdcb361"}' >/dev/null
           jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
             "mode":"one_reversible_cabin_power_offers",
-            "source_blob_sha1":"06c5bc1cc61df3b34a3dad5295b0b12ef6dd3b7a"}' ops/solar-cabin-power-offers-release.json >/dev/null
+            "source_blob_sha1":"d1d9ce9f5f450db223f67c7941c9546bdfdcb361"}' ops/solar-cabin-power-offers-release.json >/dev/null
           echo 'armed=true' >> "$GITHUB_OUTPUT"
       - name: Exact reversible Code Snippets create + activation, with GET-only before/after, never retry
         if: steps.gate.outputs.armed == 'true'
