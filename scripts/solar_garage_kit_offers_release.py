@@ -187,7 +187,7 @@ def execute(user,password):
     readback(user,password,True)
     check_public(True)
     receipt('wp_verified',scoped_live_html_source=True,
-            four_affiliate_destinations_verified=True,existing_guide_preserved=True,canonical_verified=True)
+            three_affiliate_destinations_verified=True,existing_guide_preserved=True,canonical_verified=True)
 
 def main():
     try:execute(os.getenv('SOLAR_WP_USER','').strip(),
