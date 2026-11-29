@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_mitsubishi_model_comparison",
   "source_blob_sha1": "dd7485d5b2005b1a21a1cbcaf3df9ddc8fb58f9f"
