@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_heatpump_buyer_hub",
   "source_blob_sha1": "a2d4222c92877ab9e5767286d3906f427ca90acd"
