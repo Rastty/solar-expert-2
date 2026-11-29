@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_heat_pump_field_performance",
   "source_blob_sha1": "ea49953311a84a9e04512c731fabc11cfecfcc16"
