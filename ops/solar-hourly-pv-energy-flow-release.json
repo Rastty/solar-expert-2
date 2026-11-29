@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_hourly_pv_energy_flow",
   "source_blob_sha1": "3fcf8e1553f920435a7af5dd28b52998f44c4a23"
