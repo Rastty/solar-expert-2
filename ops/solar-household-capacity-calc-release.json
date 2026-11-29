@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_household_capacity_calc",
+  "source_blob_sha1": "f5a1bc044e3c247966bdb0aea2b43a5d7a344766"
+}
