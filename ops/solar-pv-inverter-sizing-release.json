@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_pv_inverter_sizing",
   "source_blob_sha1": "c5cf0f39a857b206396716998562c80a63816bf1"
