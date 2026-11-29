@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_existing_daily_yield_mobile_put",
   "source_blob_sha1": "5ecdb03a7f9380f8c1015911b02747644f597ca3"
