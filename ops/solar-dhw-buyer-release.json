@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_dhw_buyer",
+  "source_blob_sha1": "561b7943f2046265f85a9005660fb0322f48bcfb"
+}
