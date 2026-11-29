@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_roof_orientation_economics",
   "source_blob_sha1": "64e4136d6ca7551a0f2a421c15fde9ea04e62ec9"
