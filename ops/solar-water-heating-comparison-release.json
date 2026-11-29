@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_water_heating_comparison",
   "source_blob_sha1": "cb0dd01c1e469a1d2852a1e855bc2dbcca7948c5"
