@@ -1,0 +1,128 @@
+name: Solar household battery responsive tables - one exact existing snippet PUT
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/solar-household-capacity-mobile-release.yml'
+      - 'scripts/solar_household_capacity_mobile_release.py'
+      - 'content/snippets/household-capacity-calc-v2-mobile.php'
+      - 'ops/solar-household-capacity-mobile-release.json'
+      - 'scripts/solar_household_capacity_mobile_browser.mjs'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/solar-household-capacity-mobile-release.yml'
+      - 'scripts/solar_household_capacity_mobile_release.py'
+      - 'content/snippets/household-capacity-calc-v2-mobile.php'
+      - 'ops/solar-household-capacity-mobile-release.json'
+      - 'scripts/solar_household_capacity_mobile_browser.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: solar-editorial-wp-single-writer
+  cancel-in-progress: false
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run source-lock and WordPress synthetic no-retry contract
+        run: |
+          python -m py_compile scripts/solar_household_capacity_mobile_release.py
+          php -l content/snippets/household-capacity-calc-v2-mobile.php
+      - name: WordPress Code Snippets exact PHP source syntax
+        run: |
+          python - <<'PY'
+          from scripts.solar_household_capacity_mobile_release import CODE as PHP_CODE
+          from pathlib import Path
+          Path('/tmp/solar-kit-buying-guide.php').write_text('<?php\n'+PHP_CODE)
+          PY
+          php -l /tmp/solar-kit-buying-guide.php
+      - name: Execute actual calculator arithmetic
+        run: |
+          python - <<'PY'
+          from scripts.solar_household_capacity_mobile_release import CODE as PHP_CODE
+          from pathlib import Path
+          import re
+          Path('/tmp/hbc.js').write_text(re.search(r'<script id="se-hbc-script-v1">([\s\S]*?)</script>',PHP_CODE).group(1))
+          PY
+          node --check /tmp/hbc.js
+          node - <<'JS'
+          const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+          const s=fs.readFileSync('/tmp/hbc.js','utf8'),calc=vm.runInNewContext(s.slice(s.indexOf('function calculate(v)'),s.indexOf('const root=document.querySelector'))+';calculate');
+          const v={need:6,surplus:8,usable:80,discharge:90,cycle:90,health:100},m=calc(v);
+          assert.ok(Math.abs(m.required-8.3333333333)<1e-8);assert.ok(Math.abs(m.rows[0].covered-3.6)<1e-8);assert.equal(m.rows[1].covered,6);assert.equal(calc({...v,surplus:0}).rows[2].covered,0);assert.equal(calc({...v,cycle:95}),null);assert.equal(calc({...v,usable:0}),null);
+          JS
+      - name: Review immutable source identity on draft and activation PRs (no WP writes on PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          jq -e '.schema_version==1 and (.enabled|type)=="boolean"
+            and .revision==1 and .mode=="one_existing_household_capacity_mobile_put"
+            and .source_blob_sha1=="8504ee84dd3aff5eed26ee5ae3ab9867c92e755e" ' ops/solar-household-capacity-mobile-release.json >/dev/null
+
+      - name: Current public article preflight and indexability (GET only)
+        if: github.event_name == 'pull_request'
+        run: python -c "from scripts.solar_household_capacity_mobile_release import public; public(False)"
+  one-shot-activate:
+    needs: offline-contract
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Only exactly one independent disarmed-to-armed control change authorizes WP writes
+        id: gate
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'armed=false' >> "$GITHUB_OUTPUT"
+          [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
+          [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
+          [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-household-capacity-mobile-release.json' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/household-capacity-calc-v2-mobile.php")" == '8504ee84dd3aff5eed26ee5ae3ab9867c92e755e' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/household-capacity-calc-v2-mobile.php")" == '8504ee84dd3aff5eed26ee5ae3ab9867c92e755e' ]] || exit 0
+          git show "$BEFORE:ops/solar-household-capacity-mobile-release.json" |
+            jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
+              "mode":"one_existing_household_capacity_mobile_put",
+              "source_blob_sha1":"8504ee84dd3aff5eed26ee5ae3ab9867c92e755e"}' >/dev/null
+          jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
+            "mode":"one_existing_household_capacity_mobile_put",
+            "source_blob_sha1":"8504ee84dd3aff5eed26ee5ae3ab9867c92e755e"}' ops/solar-household-capacity-mobile-release.json >/dev/null
+          echo 'armed=true' >> "$GITHUB_OUTPUT"
+      - name: Exact existing household capacity table repair PUT with source CAS, never retry
+        if: steps.gate.outputs.armed == 'true'
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+        run: python -m scripts.solar_household_capacity_mobile_release
+      - name: Verify household capacity calculator and table scrolling in mobile Chromium, no injection or outbound visits
+        if: steps.gate.outputs.armed == 'true'
+        run: |
+          npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_household_capacity_mobile_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-household-capacity-mobile-receipt-${{ github.run_id }}
+          path: |
+            artifacts/solar-household-capacity-mobile-release.json
+            artifacts/solar-household-capacity-mobile-browser.json
+            artifacts/household-capacity-mobile-fixed.png
+            artifacts/household-capacity-page-mobile.png
+          retention-days: 14
+          if-no-files-found: warn
