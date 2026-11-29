@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_svj_payback_calc",
+  "source_blob_sha1": "34a77c9b3d583fe2e1a158317fd9b5605fc91aae"
+}
