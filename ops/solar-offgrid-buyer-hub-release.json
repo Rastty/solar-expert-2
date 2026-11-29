@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_offgrid_buyer_hub",
   "source_blob_sha1": "a0f332a41fad83ffed6278ed4ece7921012f7a8e"
