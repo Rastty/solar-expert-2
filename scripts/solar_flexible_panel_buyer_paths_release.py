@@ -27,9 +27,9 @@ PLUGINS='/wp/v2/plugins?context=edit&per_page=100'
 CONTROL=ROOT/'ops/solar-flexible-panel-buyer-paths-release.json'
 RECEIPT=ROOT/'artifacts/solar-flexible-panel-buyer-paths-release.json'
 NAME='Solar Expert flexible panel buyer paths v1'
-DESC='Two contextual routes to existing flexible panel offers'
+DESC='One contextual route to existing flexible panel offers'
 MODE='one_reversible_flexible_panel_buyer_paths'
-SOURCE_BLOB='d428e214fa2194f23d98d67d9bed97275458d2d4'
+SOURCE_BLOB='81f5eb626c9e8d6226b8aa1fdea28b7fad53cd2d'
 SOURCE_PATH=ROOT/'content/snippets/flexible-panel-buyer-paths-v1.php'
 PHP_CODE=SOURCE_PATH.read_text(encoding='utf-8')
 BYTES=PHP_CODE.encode('utf-8')
@@ -108,7 +108,6 @@ def public(path):
 
 TARGET='/flexibilni-solarni-panely-vyhody-nevyhody-a-naklady/'
 PAGES={
-    '/solarni-panel-na-karavan-200w/':('se-caravan-choice',TARGET+'#se-flexible-panel-title','Porovnat flexibilní panely 100 a 150 Wp'),
     '/velikost-rozmery-a-hmotnost-solarnich-panelu/':('se-panel-dimensions-title',TARGET+'#se-flexible-panel-title','Zobrazit lehké panely a nákupní možnosti')
 }
 BASELINE={}
@@ -160,7 +159,7 @@ def check_public(after):
         else:
             BASELINE[slug]=signature
     require(all(marker not in public(x) for x in ('/','/solarni-sestava-na-chatu/','/sady-pro-solarni-napajeni-kompletni-pruvodce/')),'Public decision paths leaked outside scope')
-    print(('Two contextual buyer paths and two unchanged eHub destinations verified' if after else 'Two canonical source pages and existing eHub destination verified')+' without affiliate navigation')
+    print(('One contextual buyer path and two unchanged eHub destinations verified' if after else 'One canonical source page and existing eHub destination verified')+' without affiliate navigation')
 
 def readback(user,password,active):
     require(type(SNIPPET_ID) is int and SNIPPET_ID>0,'Snippet ID not established')
@@ -248,7 +247,7 @@ def execute(user,password):
     readback(user,password,True)
     check_public(True)
     receipt('wp_verified',scoped_live_html_source=True,
-            two_buyer_paths_verified=True,existing_guide_preserved=True,canonical_verified=True)
+            one_buyer_path_verified=True,existing_guide_preserved=True,canonical_verified=True)
 
 def main():
     try:execute(os.getenv('SOLAR_WP_USER','').strip(),
