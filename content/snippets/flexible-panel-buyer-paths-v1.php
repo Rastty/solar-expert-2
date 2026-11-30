@@ -5,7 +5,6 @@ function solar_expert_flexible_panel_buyer_paths_v1($content) {
     if(!($post instanceof WP_Post)||strpos($content,'data-se-flexible-panel-buyer-path-v1')!==false)return $content;
     $target='/flexibilni-solarni-panely-vyhody-nevyhody-a-naklady/#se-flexible-panel-title';
     $rows=array(
-        'solarni-panel-na-karavan-200w'=>array('se-caravan-choice','Máte málo místa nebo nosnosti na střeše karavanu?','Pevný 190Wp panel z příkladu zabírá přibližně 1 m² samotné plochy. Alternativou pro menší nebo tvarově omezenou plochu jsou lehké flexibilní panely 100 nebo 150 Wp. Dva 100Wp moduly mají 200 Wp dohromady, ale potřebují asi 1,17 m² samotné plochy. Při stejných 3,5 ekvivalentních hodinách a faktoru 0,75 jde modelově o 525 Wh/den; montážní mezery, stín a teplotu ověřte zvlášť.','Porovnat flexibilní panely 100 a 150 Wp'),
         'velikost-rozmery-a-hmotnost-solarnich-panelu'=>array('se-panel-dimensions-title','Vybíráte lehký panel na dodávku, loď nebo karavan?','Rezidenční moduly v tomto přehledu nejsou automaticky vhodné na vozidlo. Pro omezenou nosnost nebo nízkou montážní výšku porovnejte speciální lehké moduly. Samotný 100Wp flexibilní kandidát má podle obchodníka 2,5 kg a zabírá asi 0,59 m²; 150Wp kandidát 3,1 kg a asi 0,80 m². Hmotnost montáže, větrání, povolený ohyb, zatížení při jízdě a elektrické limity jsou samostatné podmínky.','Zobrazit lehké panely a nákupní možnosti')
     );
     if(!isset($rows[$post->post_name]))return $content;
