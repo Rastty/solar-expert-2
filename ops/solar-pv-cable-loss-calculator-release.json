@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_pv_cable_loss_calculator",
   "source_blob_sha1": "a58b21e81360fac3104c544fc9333f2c23ac2534"
