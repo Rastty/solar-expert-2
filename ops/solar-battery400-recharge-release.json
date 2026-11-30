@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_battery400_recharge",
   "source_blob_sha1": "584065a6744311b70cec4616bdc010a8637b3015"
