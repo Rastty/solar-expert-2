@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_well_pump_energy_choice",
   "source_blob_sha1": "d131401ad83b5f83bdb03ef9a51a6fbf9d326d41"
