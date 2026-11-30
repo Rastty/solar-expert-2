@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_east_west_string_design",
   "source_blob_sha1": "c0163c151648446f7ffa7e1d18804ea014a56dcf"
