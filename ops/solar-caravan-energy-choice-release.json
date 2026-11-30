@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_caravan_energy_choice",
   "source_blob_sha1": "0602d2ed7117b01587a0a66943ea0d2b0e3283b3"
