@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_dhw_kit_offers",
   "source_blob_sha1": "23c3b80be14a7dfb8b3ad77301e054ecd4ea2944"
