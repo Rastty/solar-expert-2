@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_runtime_power_buyer_paths",
+  "source_blob_sha1": "63be388401af5aafb87a681ebcc0add7d18d8d3c"
+}
