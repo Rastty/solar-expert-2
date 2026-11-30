@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_builder_decision_links",
+  "source_blob_sha1": "622c59a0fb828b678289813ce166bd3958d56b32"
+}
