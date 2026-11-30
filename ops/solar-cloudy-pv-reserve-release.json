@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_cloudy_pv_reserve",
   "source_blob_sha1": "aa28a601e67b27d823a2d9b729f4a7cab4dd78e8"
