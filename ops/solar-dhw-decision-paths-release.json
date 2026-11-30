@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_dhw_decision_paths",
   "source_blob_sha1": "c782dcd91c74d4fca8b0265ffe5eca671dae8e00"
