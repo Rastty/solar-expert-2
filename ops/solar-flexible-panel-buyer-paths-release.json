@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_flexible_panel_buyer_paths",
+  "source_blob_sha1": "d428e214fa2194f23d98d67d9bed97275458d2d4"
+}
