@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_complete_kit_choice",
   "source_blob_sha1": "eff79d20bbc135911cfbaaafd2c0dd36288b677b"
