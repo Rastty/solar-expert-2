@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_800wp_bank_sizing",
   "source_blob_sha1": "97b0dec1ffa49763f1c16359091fcf969a4ba72a"
