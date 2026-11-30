@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_exact_handoff_marker_collision_repair",
   "source_blob_sha1": "764d5c2b7cc333251987c27f4dde3518ddf6450c"
