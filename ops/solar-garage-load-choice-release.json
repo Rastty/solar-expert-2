@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_garage_load_choice",
   "source_blob_sha1": "b5850ccee6c08591e2931da2de687cc99de5d0b8"
