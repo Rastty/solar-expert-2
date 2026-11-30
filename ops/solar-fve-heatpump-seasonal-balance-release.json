@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_fve_heatpump_seasonal_balance",
+  "source_blob_sha1": "a89702143279662a2877bb7da45aeb5f0f768d91"
+}
