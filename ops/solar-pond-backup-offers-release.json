@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_pond_backup_offers",
   "source_blob_sha1": "af351504a2de38fcd411948d4e8ad97f6f3e99a6"
