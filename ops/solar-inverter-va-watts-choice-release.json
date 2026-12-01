@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_inverter_va_watts_choice",
   "source_blob_sha1": "b43d573010b173b22213f8c76e3e10202eb0294e"
