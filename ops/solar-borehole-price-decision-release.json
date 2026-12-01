@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_borehole_price_decision",
+  "source_blob_sha1": "32f079a2ced1118ce611346e3c18a96392105e88"
+}
