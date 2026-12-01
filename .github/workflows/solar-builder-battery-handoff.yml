@@ -1,0 +1,140 @@
+name: Solar Builder battery handoff - exact existing snippet
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/solar-builder-battery-handoff.yml'
+      - 'scripts/solar_builder_battery_handoff.py'
+      - 'content/snippets/builder-kit-handoff-v3.php'
+      - 'ops/solar-builder-battery-handoff.json'
+      - 'scripts/solar_builder_battery_handoff_browser.mjs'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/solar-builder-battery-handoff.yml'
+      - 'scripts/solar_builder_battery_handoff.py'
+      - 'content/snippets/builder-kit-handoff-v3.php'
+      - 'ops/solar-builder-battery-handoff.json'
+      - 'scripts/solar_builder_battery_handoff_browser.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('solar-builder-battery-handoff-pr-{0}', github.event.pull_request.number) || 'solar-editorial-wp-single-writer' }}
+  cancel-in-progress: false
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Python and immutable PHP source
+        run: |
+          python -m py_compile scripts/solar_builder_battery_handoff.py
+          php -l content/snippets/builder-kit-handoff-v3.php
+      - name: WordPress Code Snippets exact PHP source syntax
+        run: |
+          python - <<'PY'
+          from scripts.solar_builder_battery_handoff import CODE
+          from pathlib import Path
+          Path('/tmp/solar-builder-kit-handoff.php').write_text('<?php\n'+CODE)
+          PY
+          php -l /tmp/solar-builder-kit-handoff.php
+      - name: Check embedded JavaScript syntax
+        run: |
+          python - <<'PY'
+          from scripts.solar_builder_battery_handoff import CODE
+          from pathlib import Path
+          import re
+          script=re.search(r'<script id="se-builder-kit-handoff-js-v1">([\s\S]+?)</script>',CODE)
+          assert script
+          Path('/tmp/solar-kit-handoff.js').write_text(script.group(1))
+          PY
+          node --check /tmp/solar-kit-handoff.js
+          node --check scripts/solar_builder_battery_handoff_browser.mjs
+      - name: Review immutable source identity on draft and activation PRs (no WP writes on PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          jq -e '.schema_version==1 and (.enabled|type)=="boolean"
+            and .revision==1 and .mode=="one_exact_builder_battery_handoff"
+            and .source_blob_sha1=="659bd7998acc13aac44f13fafbd0c09f9927a962" ' ops/solar-builder-battery-handoff.json >/dev/null
+
+      - name: Current public article preflight and indexability (GET only)
+        if: github.event_name == 'pull_request'
+        run: python -c "from scripts.solar_builder_battery_handoff import check_public; check_public(False)"
+  one-shot-activate:
+    needs: offline-contract
+    outputs:
+      armed: ${{ steps.gate.outputs.armed }}
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Only exactly one independent disarmed-to-armed control change authorizes WP writes
+        id: gate
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'armed=false' >> "$GITHUB_OUTPUT"
+          [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
+          [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
+          [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-builder-battery-handoff.json' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/builder-kit-handoff-v3.php")" == '659bd7998acc13aac44f13fafbd0c09f9927a962' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/builder-kit-handoff-v3.php")" == '659bd7998acc13aac44f13fafbd0c09f9927a962' ]] || exit 0
+          git show "$BEFORE:ops/solar-builder-battery-handoff.json" |
+            jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
+              "mode":"one_exact_builder_battery_handoff",
+              "source_blob_sha1":"659bd7998acc13aac44f13fafbd0c09f9927a962"}' >/dev/null
+          jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
+            "mode":"one_exact_builder_battery_handoff",
+            "source_blob_sha1":"659bd7998acc13aac44f13fafbd0c09f9927a962"}' ops/solar-builder-battery-handoff.json >/dev/null
+          echo 'armed=true' >> "$GITHUB_OUTPUT"
+      - name: Exact existing snippet 106 PUT, verified before and after, never retry
+        if: steps.gate.outputs.armed == 'true'
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+        run: python -m scripts.solar_builder_battery_handoff
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-builder-kit-handoff-receipt-${{ github.run_id }}
+          path: artifacts/solar-builder-battery-handoff.json
+          retention-days: 14
+          if-no-files-found: warn
+
+  live-browser:
+    needs: one-shot-activate
+    if: needs.one-shot-activate.result == 'success' && needs.one-shot-activate.outputs.armed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install existing pinned browser runner
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify live three handoffs on mobile and desktop without external visits or writes
+        run: node scripts/solar_builder_battery_handoff_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-builder-battery-handoff-browser-${{ github.run_id }}
+          path: artifacts/solar-builder-battery-handoff-browser.json
+          retention-days: 14
+          if-no-files-found: warn
