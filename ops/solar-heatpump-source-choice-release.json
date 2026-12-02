@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_heatpump_source_choice",
+  "source_blob_sha1": "8adf8b9764fa3e13e62418f8fc809ab113b693c7"
+}
