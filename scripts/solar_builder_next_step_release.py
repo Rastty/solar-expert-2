@@ -34,7 +34,7 @@ SOURCE_PATH=ROOT/'assets/js/builder-fast-result-v2.js'
 BYTES=SOURCE_PATH.read_bytes()
 JS=BYTES.decode('utf-8')
 BLOB=hashlib.sha1(('blob '+str(len(BYTES))+'\0').encode()+BYTES).hexdigest()
-assert BLOB==SOURCE_BLOB,'Source file changed after review'
+assert BLOB==SOURCE_BLOB, f'Source file changed after review: expected={SOURCE_BLOB} actual={BLOB} bytes={len(BYTES)}'
 from scripts import solar_builder_fast_result_release as prior
 OLD_CODE=prior.PHP_CODE
 assert prior.JS in OLD_CODE and OLD_CODE.count(prior.JS)==1
