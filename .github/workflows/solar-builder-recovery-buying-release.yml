@@ -1,0 +1,134 @@
+name: Solar Builder recovery buying path - source-locked reversible WP Snippet
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/solar-builder-recovery-buying-release.yml'
+      - 'scripts/solar_builder_recovery_buying_release.py'
+      - 'assets/js/builder-recovery-buying-v2.js'
+      - 'ops/solar-builder-recovery-buying-release.json'
+      - 'scripts/solar_builder_cottage_handoff_release.py'
+      - 'scripts/solar_builder_recovery_buying_browser.mjs'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/solar-builder-recovery-buying-release.yml'
+      - 'scripts/solar_builder_recovery_buying_release.py'
+      - 'assets/js/builder-recovery-buying-v2.js'
+      - 'ops/solar-builder-recovery-buying-release.json'
+      - 'scripts/solar_builder_cottage_handoff_release.py'
+      - 'scripts/solar_builder_recovery_buying_browser.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('solar-builder-recovery-buying-pr-{0}', github.event.pull_request.number) || 'solar-editorial-wp-single-writer' }}
+  cancel-in-progress: false
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Python and immutable PHP source
+        run: |
+          python -m py_compile scripts/solar_builder_recovery_buying_release.py
+          node --check assets/js/builder-recovery-buying-v2.js
+      - name: WordPress Code Snippets exact PHP source syntax
+        run: |
+          python - <<'PY'
+          from scripts.solar_builder_recovery_buying_release import PHP_CODE, OLD_JS
+          from pathlib import Path
+          Path('/tmp/solar-builder-recovery-buying.php').write_text('<?php\n'+PHP_CODE)
+          Path('/tmp/solar-builder-recovery-old.js').write_text(OLD_JS)
+          PY
+          php -l /tmp/solar-builder-recovery-buying.php
+      - name: Review immutable source identity on draft and activation PRs (no WP writes on PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          jq -e '.schema_version==1 and (.enabled|type)=="boolean"
+            and .revision==1 and .mode=="one_existing_builder_recovery_buying_put"
+            and .source_blob_sha1=="037efa3caab0a29ce2871ba802c2a6b6f6963ef2" ' ops/solar-builder-recovery-buying-release.json >/dev/null
+
+      - name: Current public article preflight and indexability (GET only)
+        if: github.event_name == 'pull_request'
+        run: python -c "from scripts.solar_builder_recovery_buying_release import check_public; check_public(False)"
+      - name: Preview exact updated Builder on actual public pages (no credentials or writes)
+        if: github.event_name == 'pull_request'
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_builder_recovery_buying_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && always()
+        with:
+          name: solar-builder-recovery-buying-preview-${{ github.run_id }}
+          path: artifacts/builder-recovery-buying-*
+          retention-days: 7
+          if-no-files-found: warn
+  one-shot-activate:
+    needs: offline-contract
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Only exactly one independent disarmed-to-armed control change authorizes WP writes
+        id: gate
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'armed=false' >> "$GITHUB_OUTPUT"
+          [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
+          [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
+          [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-builder-recovery-buying-release.json' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:assets/js/builder-recovery-buying-v2.js")" == '037efa3caab0a29ce2871ba802c2a6b6f6963ef2' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:assets/js/builder-recovery-buying-v2.js")" == '037efa3caab0a29ce2871ba802c2a6b6f6963ef2' ]] || exit 0
+          git show "$BEFORE:ops/solar-builder-recovery-buying-release.json" |
+            jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
+              "mode":"one_existing_builder_recovery_buying_put",
+              "source_blob_sha1":"037efa3caab0a29ce2871ba802c2a6b6f6963ef2"}' >/dev/null
+          jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
+            "mode":"one_existing_builder_recovery_buying_put",
+            "source_blob_sha1":"037efa3caab0a29ce2871ba802c2a6b6f6963ef2"}' ops/solar-builder-recovery-buying-release.json >/dev/null
+          echo 'armed=true' >> "$GITHUB_OUTPUT"
+      - name: One exact existing Code Snippets PUT with CAS; never retry
+        if: steps.gate.outputs.armed == 'true'
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+        run: python -m scripts.solar_builder_recovery_buying_release
+      - name: Verify live Builder interactions without affiliate navigation
+        if: steps.gate.outputs.armed == 'true'
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          python -c "from pathlib import Path; from scripts.solar_builder_recovery_buying_release import OLD_JS; Path('/tmp/solar-builder-recovery-old.js').write_text(OLD_JS)"
+          node scripts/solar_builder_recovery_buying_browser.mjs --live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-builder-recovery-buying-browser-${{ github.run_id }}
+          path: artifacts/builder-recovery-buying-*
+          retention-days: 7
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-builder-recovery-buying-receipt-${{ github.run_id }}
+          path: artifacts/solar-builder-recovery-buying-release.json
+          retention-days: 14
+          if-no-files-found: warn
