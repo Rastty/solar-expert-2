@@ -1,4 +1,4 @@
-/** Progressive enhancement of three existing selectors. Read-only Alpine state; no ranking changes. Compat revision 20261128. */
+/** Progressive enhancement of three existing selectors. Read-only Alpine state; no ranking changes. Contextual buyer guides revision 20261128. */
 function solar_expert_selector_ux_v1_scope() {
     return !is_admin() && is_page(array('vyber-baterii','vyber-menice','mppt-kalkulacka'));
 }
@@ -24,7 +24,10 @@ add_action('wp_head',function(){
 [data-se-selector-ux-v1] .se-sux-metric{min-width:0;padding:12px;background:#fff;border:1px solid #c9ddd9;border-radius:10px}
 [data-se-selector-ux-v1] .se-sux-metric small{display:block;color:#455d56;line-height:1.4;font-weight:600}
 [data-se-selector-ux-v1] .se-sux-metric strong{display:block;margin-top:4px;color:#205d53;font-size:clamp(18px,4.5vw,25px);line-height:1.2}
-[data-se-selector-ux-v1] .se-sux-next[hidden],[data-se-selector-ux-v1] .se-sux-help[hidden]{display:none!important}
+[data-se-selector-ux-v1] .se-sux-guide{margin-top:12px;padding:12px;background:#fff;border:1px solid #c9ddd9;border-radius:10px}
+[data-se-selector-ux-v1] .se-sux-guide a{display:inline-flex;align-items:center;min-height:44px;line-height:1.4;font-weight:700;color:#205d53;overflow-wrap:anywhere}
+[data-se-selector-ux-v1] .se-sux-guide p{margin:4px 0;font-size:13px;line-height:1.45;color:#455d56}
+[data-se-selector-ux-v1] .se-sux-next[hidden],[data-se-selector-ux-v1] .se-sux-guide[hidden]{display:none!important}
 [data-se-selector-ux-v1] .se-sux-status{margin:12px 0 6px;font-size:15px!important;font-weight:700;color:#142e2b!important}
 [data-se-selector-ux-v1] .se-sux-next{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin:8px 0 0;white-space:normal;text-align:center}
 [data-se-selector-ux-v1] .se-sux-summary[data-state="invalid"] .se-sux-status,[data-se-selector-ux-v1] .se-sux-summary[data-state="error"] .se-sux-status{color:#8f2929!important}
@@ -57,6 +60,23 @@ const configurations={
 '/mppt-kalkulacka/':{root:'solarExpertMpptSelector()',kind:'mppt',inputTitle:'1. Zadejte parametry panelů',metrics:[['Výkon celého pole','panelWp','Wp',0],['Modelové Voc za mrazu','coldStringVoc','V',1],['Celkové návrhové Isc','arrayIsc','A',2]],help:{'se-mppt-panel-voc':'Napětí naprázdno jednoho panelu podle datasheetu.','se-mppt-panel-vmp':'Napětí jednoho panelu v bodě maximálního výkonu.','se-mppt-panel-isc':'Návrhový zkratový proud jednoho panelu včetně potřebných součinitelů.','se-mppt-series-count':'Série zvyšuje napětí; počítejte panely v jedné větvi.','se-mppt-parallel-count':'Paralelní větve zvyšují celkový proud Isc.'},gap:'/jak-vybrat-mppt-regulator-pro-400w-panel/#se-mppt-offer-title',gapLabel:'Přečíst si příklady výběru MPPT'}
 };
 const cfg=configurations[location.pathname];if(!cfg)return;
+function buyerGuide(kind,s){
+ const generic='Příklad není automaticky vybraný produkt. Porovnejte vlastní napětí, výkon, proud a další limity.';
+ if(kind==='battery'||kind==='inverter'){
+  const power=Number(kind==='battery'?s.inverterW:s.continuousW),voltage=Number(s.voltage);
+  if(![24,48].includes(voltage)||!Number.isFinite(power))return null;
+  if(power===2000)return {href:'/jakou-baterii-k-menici-2000w/#se-battery2000-buying-title',label:'Baterie a měnič pro 2 000 W',detail:generic};
+  if(power===3000)return {href:'/jakou-baterii-k-menici-3000w/#se-battery3000-offers-title',label:'Bateriová sestava pro 3 000 W',detail:generic};
+  return null;
+ }
+ if(kind==='mppt'){
+  const power=Number(s.panelWp),voltage=Number(s.voltage);
+  if(!Number.isFinite(power)||![12,24].includes(voltage))return null;
+  if(power===400)return {href:'/jak-vybrat-mppt-regulator-pro-400w-panel/#se-mppt-offer-title',label:'Regulátory pro 400 Wp',detail:generic+' Ověřte Voc za mrazu a Isc.'};
+  if(power===800&&voltage===24)return {href:'/jakou-baterii-a-mppt-k-solarnim-panelum-800w/#se-800wp-offer-title',label:'Baterie a MPPT pro 800 Wp',detail:generic+' Ověřte skutečné zapojení panelů.'};
+ }
+ return null;
+}
 function mount(){
  const root=document.querySelector('[x-data="'+cfg.root+'"]'),alpine=window.Alpine;
  if(!root||root.hasAttribute('data-se-selector-ux-v1')||!alpine||typeof alpine.$data!=='function'||typeof alpine.effect!=='function')return;
@@ -94,7 +114,7 @@ function mount(){
  const status=el('p','Načítám výsledek…','se-sux-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const detail=el('p','Výsledek je orientační, nikoli schválení sestavy.','se-sux-help');
  const next=el('a','Přejít na výsledky ↓','se-btn se-btn-primary se-sux-next');next.href='#'+resultsId;
- const guide=el('p',null,'se-sux-help');const g=el('a',cfg.gapLabel);g.href=cfg.gap;guide.append(document.createTextNode('Další možnost: '),g);guide.hidden=true;
+ const guide=el('aside',null,'se-sux-guide');guide.setAttribute('data-se-contextual-guide','1');guide.setAttribute('aria-label','Praktické nákupní příklady');const g=el('a',cfg.gapLabel);g.href=cfg.gap;const guideDetail=el('p','');guide.append(el('strong','Praktický příklad k ověření'),guideDetail,g);guide.hidden=true;
  summary.append(title,metrics,status,detail,next,guide);form.after(summary);
  const resultHeading=resultRow.querySelector('h3');resultHeading.id=resultsId;resultHeading.tabIndex=-1;resultHeading.classList.add('se-sux-section');
  resultHeading.textContent='3. '+resultHeading.textContent;
@@ -118,14 +138,14 @@ function mount(){
   else if(!count){state='empty';message='V hlavním katalogu není odpovídající model.';hint='Může jít o omezení katalogu. Zkontrolujte vstupy a případné další kandidáty; neupravujte bezpečnostní limity jen kvůli nákupu.';}
   else{message='Modely v hlavním výběru: '+count;hint='Porovnejte technické parametry a jednotlivé nabídky; aktuální cenu a dostupnost ověřte u prodejce.';}
   summary.setAttribute('data-state',state);root.setAttribute('data-se-sux-state',state);put(status,message);put(detail,hint);
-  // Primary action follows actual readiness; no matcher or catalog mutation.
+  const route=buyerGuide(cfg.kind,s);
   next.hidden=state==='loading';
-  next.href=state==='invalid'?'#'+inputId:state==='error'?location.pathname+location.search:state==='empty'?cfg.gap:'#'+resultsId;
-  put(next,state==='invalid'?'Upravit zadání ↑':state==='error'?'Znovu načíst katalog':state==='empty'?cfg.gapLabel+' →':state==='loading'?'Načítám katalog…':'Zobrazit '+count+' výsledků ↓');
-  guide.hidden=state!=='empty';
-  if(state==='empty'){
-    g.href='#'+resultsId;put(g,'Prohlédnout výsledek a případné další kandidáty ↓');
-  }
+  next.href=state==='invalid'?'#'+inputId:state==='error'?location.pathname+location.search:state==='empty'?(route?route.href:cfg.gap):'#'+resultsId;
+  put(next,state==='invalid'?'Upravit zadání ↑':state==='error'?'Znovu načíst katalog':state==='empty'?(route?route.label:cfg.gapLabel)+' →':state==='loading'?'Načítám katalog…':'Zobrazit '+count+' výsledků ↓');
+  guide.hidden=state!=='empty'&&(state!=='ready'||!route);
+  if(state==='empty'){g.href='#'+resultsId;put(g,'Prohlédnout výsledek a případné další kandidáty ↓');put(guideDetail,'Nákupní průvodce je orientační; původní výsledek výpočtu zůstává dostupný.');}
+  else if(route){g.href=route.href;put(g,route.label+' →');put(guideDetail,route.detail);}
+  else{g.removeAttribute('href');put(g,'');put(guideDetail,'');}
  });
 }
 document.addEventListener('alpine:initialized',mount,{once:true});
