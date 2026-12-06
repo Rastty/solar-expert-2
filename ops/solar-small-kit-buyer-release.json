@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_small_kit_buyer",
   "source_blob_sha1": "eec0c399fb731e92004be67de77a05cc6016513e"
