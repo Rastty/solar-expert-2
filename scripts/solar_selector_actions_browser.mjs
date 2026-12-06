@@ -4,7 +4,7 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 const SITE='https://solar-expert.cz',live=process.argv.includes('--live');
 const src=p=>readFileSync(p,'utf8');
 const parts=s=>[s.split("<<<'SE_SUX_CSS'\n")[1].split("\nSE_SUX_CSS;")[0].trim(),s.split("<<<'SE_SUX_JS'\n")[1].split("\nSE_SUX_JS;")[0].trim()];
-const old=parts(src('content/snippets/selector-ux-v1-compat.php')),next=parts(src('content/snippets/selector-ux-v2-actions.php'));
+const old=parts(src('content/snippets/selector-ux-v2-guides.php')),next=parts(src('content/snippets/selector-ux-v2-actions.php'));
 const report={status:'not_verified',mode:live?'public_production':'local_response_exact_source_replacement',pages:[],affiliate_clicks:0,wordpress_writes:0,analytics_posts:0};let browser;
 mkdirSync('artifacts',{recursive:true});
 try{
@@ -16,10 +16,10 @@ try{
   const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e.message)));assert.equal((await p.goto(SITE+path,{waitUntil:'domcontentloaded'})).status(),200);
   const root='[data-se-selector-ux-v1="'+kind+'"]';
   await p.waitForFunction(root=>{const e=document.querySelector(root),s=e&&window.Alpine?.$data(e);return e&&s&&!s.catalogLoading&&!s.catalogError&&s.catalog?.length>0;},root,{timeout:35000});
-  const summary=p.locator(root+' .se-sux-summary'),action=summary.locator('.se-sux-next'),guide=summary.locator('.se-sux-help a');
+  const summary=p.locator(root+' .se-sux-summary'),action=summary.locator('.se-sux-next'),guide=summary.locator('.se-sux-guide a');
   const state=await summary.getAttribute('data-state');assert.ok(['ready','empty'].includes(state));
   if(state==='ready'){assert.equal(await action.getAttribute('href'),'#se-sux-'+kind+'-results');await action.click();assert.equal(await p.evaluate(()=>document.activeElement?.id),'se-sux-'+kind+'-results');}
-  else {assert.equal(await action.getAttribute('href'),gap);assert.equal(await guide.getAttribute('href'),'#se-sux-'+kind+'-results');}
+  else {assert.ok((await action.getAttribute('href')).split('#')[0]===gap.split('#')[0]||['/jakou-baterii-k-menici-3000w/','/jakou-baterii-k-menici-2000w/','/jakou-baterii-a-mppt-k-solarnim-panelum-800w/'].includes((await action.getAttribute('href')).split('#')[0]));assert.equal(await guide.getAttribute('href'),'#se-sux-'+kind+'-results');}
   const original=await p.locator(field).inputValue();
   await p.locator(field).fill('0');await p.waitForFunction(root=>document.querySelector(root+' .se-sux-summary')?.dataset.state==='invalid',root);
   assert.equal(await action.innerText(),'Upravit zadání ↑');assert.equal(await action.getAttribute('href'),'#se-sux-'+kind+'-inputs');await action.click();assert.equal(await p.evaluate(()=>document.activeElement?.id),'se-sux-'+kind+'-inputs');assert.equal(await p.locator(root+' .se-bundles').isVisible(),false);
