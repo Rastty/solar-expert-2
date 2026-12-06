@@ -43,7 +43,7 @@ try{
   await page.evaluate(()=>window.Alpine.$data(document.querySelector('#builder')).reset());await preset.click();await advanced.click();
   await page.waitForFunction(()=>window.Alpine.$data(document.querySelector('#builder')).step===3);
   await page.evaluate(()=>{const s=window.Alpine.$data(document.querySelector('#builder'));s.season='year';s.autonomy=2;});
-  await page.getByRole('button',{name:/Spočítat sestavu/}).click();
+  const native=page.locator('#builder [x-show="step===3"] button').filter({hasText:'Spočítat sestavu'});assert.equal(await native.count(),1);await native.click();
   await page.waitForFunction(()=>window.Alpine.$data(document.querySelector('#builder')).step===4);
   const manual=await page.evaluate(()=>{const s=window.Alpine.$data(document.querySelector('#builder'));return {season:s.season,autonomy:s.autonomy,preview:s.previewMode};});assert.deepEqual(manual,{season:'year',autonomy:2,preview:false});
   assert.equal(errors.length,0);
