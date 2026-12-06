@@ -1,0 +1,41 @@
+name: Solar portable power station comparison review (read only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'content/rewrites/ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2.html'
+      - 'scripts/solar_station_comparison_preview.mjs'
+      - '.github/workflows/solar-station-comparison-review.yml'
+permissions:
+  contents: read
+jobs:
+  browser-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate exact HTML using existing editorial guard
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from scripts.editorial_release import validate_html, sha
+          body=Path('content/rewrites/ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2.html').read_text(encoding='utf-8')
+          validate_html(body, 'ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2')
+          print('EDITORIAL_SOURCE_SHA256='+sha(body))
+          PY
+      - name: Install existing pinned browser runner
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Render draft in live article shell and verify internal destinations
+        run: node scripts/solar_station_comparison_preview.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-station-comparison-preview-${{ github.run_id }}
+          path: artifacts/solar-station-comparison-preview-*
+          retention-days: 7
+          if-no-files-found: warn
