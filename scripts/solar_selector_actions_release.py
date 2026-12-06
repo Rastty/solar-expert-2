@@ -29,7 +29,7 @@ RECEIPT=ROOT/'artifacts/solar-selector-actions-release.json'
 NAME='Solar Expert selector UX v1'
 DESC='Accessible three-step interface and read-only state summary for three native selectors'
 MODE='one_existing_selector_actions_put'
-SOURCE_BLOB='c3241752c0117767ef8a16041f45ef8e35474604'
+SOURCE_BLOB='68676c9b6d64b3444643a7142a49bd6035a4043c'
 SOURCE_PATH=ROOT/'content/snippets/selector-ux-v2-actions.php'
 PHP_CODE=SOURCE_PATH.read_text(encoding='utf-8')
 BYTES=PHP_CODE.encode('utf-8')
@@ -100,9 +100,9 @@ def public(path):
         raise Blocked('Public article unavailable; no write') from None
 
 
-OLD_CODE=(ROOT/'content/snippets/selector-ux-v1-compat.php').read_text(encoding='utf-8')
+OLD_CODE=(ROOT/'content/snippets/selector-ux-v2-guides.php').read_text(encoding='utf-8')
 old_raw=OLD_CODE.encode()
-assert hashlib.sha1(('blob '+str(len(old_raw))+'\0').encode()+old_raw).hexdigest()=='888903e2a63105f3d6162e8c24bc655c50359f12'
+assert hashlib.sha1(('blob '+str(len(old_raw))+'\0').encode()+old_raw).hexdigest()=='7623614e3a40e07fbf233f1fa833df12fbc54a53'
 def check_public(after):
     code=PHP_CODE if after else OLD_CODE
     js=code.split("<<<'SE_SUX_JS'\n",1)[1].split("\nSE_SUX_JS;",1)[0].strip()
