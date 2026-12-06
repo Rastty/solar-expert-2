@@ -1,0 +1,38 @@
+name: Solar LiFePO4 100Ah affiliate readiness (read only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'content/snippets/lfp100-offers-v2.php'
+      - 'scripts/solar_lfp100_offers_preview.php'
+      - 'scripts/solar_lfp100_offers_browser.mjs'
+      - '.github/workflows/solar-lfp100-offers-review.yml'
+permissions:
+  contents: read
+jobs:
+  browser-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Render exact source twice in isolated PHP fixture
+        run: |
+          php -l content/snippets/lfp100-offers-v2.php
+          php scripts/solar_lfp100_offers_preview.php > /tmp/lfp100-offers-preview.html
+          php scripts/solar_lfp100_offers_preview.php --approved-fixture > /tmp/lfp100-offers-approved-fixture.html
+      - name: Install existing pinned browser runner
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Review complete article and offer cards, no credentials or writes
+        run: node scripts/solar_lfp100_offers_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-lfp100-offers-review-${{ github.run_id }}
+          path: artifacts/lfp100-offers-*
+          retention-days: 7
+          if-no-files-found: warn
