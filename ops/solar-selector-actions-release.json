@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_existing_selector_actions_put",
+  "source_blob_sha1": "c3241752c0117767ef8a16041f45ef8e35474604"
+}
