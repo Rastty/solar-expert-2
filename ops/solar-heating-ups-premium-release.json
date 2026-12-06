@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_existing_heating_ups_premium_put",
   "source_blob_sha1": "ce5bbb8ea658c3c1cf75ee27f2c5199f7a947d5d"
