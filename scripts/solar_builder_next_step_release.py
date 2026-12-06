@@ -31,8 +31,8 @@ DESC='Scoped reversible customized result shortcut; original advanced settings a
 MODE='one_existing_builder_next_step_put'
 SOURCE_BLOB='c84d17abb94445a626fd7e5d2dbee3e5e9e'
 SOURCE_PATH=ROOT/'assets/js/builder-fast-result-v2.js'
-JS=SOURCE_PATH.read_text(encoding='utf-8')
-BYTES=JS.encode('utf-8')
+BYTES=SOURCE_PATH.read_bytes()
+JS=BYTES.decode('utf-8')
 BLOB=hashlib.sha1(('blob '+str(len(BYTES))+'\0').encode()+BYTES).hexdigest()
 assert BLOB==SOURCE_BLOB,'Source file changed after review'
 from scripts import solar_builder_fast_result_release as prior
