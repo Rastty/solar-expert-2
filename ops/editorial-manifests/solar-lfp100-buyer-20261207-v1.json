@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_create",
+  "operation_id": "solar-lfp100-buyer-20261207-v1",
+  "slug": "lifepo4-baterie-12v-100ah-srovnani",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "LiFePO₄ baterie 12 V 100 Ah: srovnání EPEVER, Sunstone a Victron",
+  "excerpt": "Jak vybrat LiFePO₄ baterii 12 V 100 Ah? Porovnejte proud BMS, výdrž, nabíjení v mrazu a skutečné rozdíly tří modelů EPEVER, Sunstone a Victron.",
+  "source_commit": "59d0bb7132cd4b7a0fc2d6eb605327ec3d110169",
+  "source_file": "content/rewrites/lifepo4-baterie-12v-100ah-srovnani.html",
+  "source_sha256": "17bcefb530a7901448a8958ef7523f233e8c19f182993e7778c5386cb36025ff",
+  "expect_absent": true
+}
