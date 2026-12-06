@@ -8,6 +8,8 @@ on:
       - 'scripts/solar_home_backup_offers_release.py'
       - 'content/snippets/home-backup-offers-v1.php'
       - 'ops/solar-home-backup-offers-release.json'
+      - 'scripts/solar_home_backup_offers_preview.php'
+      - 'scripts/solar_home_backup_offers_browser.mjs'
   push:
     branches: [main]
     paths:
@@ -15,6 +17,8 @@ on:
       - 'scripts/solar_home_backup_offers_release.py'
       - 'content/snippets/home-backup-offers-v1.php'
       - 'ops/solar-home-backup-offers-release.json'
+      - 'scripts/solar_home_backup_offers_preview.php'
+      - 'scripts/solar_home_backup_offers_browser.mjs'
 
 permissions:
   contents: read
@@ -26,7 +30,7 @@ concurrency:
 jobs:
   offline-contract:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,11 +57,26 @@ jobs:
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
         run: python -c "from scripts.solar_home_backup_offers_release import check_public; check_public(False)"
+      - name: Preview exact PHP offer cards in actual article shell (no credentials or writes)
+        if: github.event_name == 'pull_request'
+        run: |
+          php scripts/solar_home_backup_offers_preview.php > /tmp/solar-home-backup-preview.html
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_home_backup_offers_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && always()
+        with:
+          name: solar-home-backup-offers-preview-${{ github.run_id }}
+          path: artifacts/home-backup-offers-*
+          retention-days: 7
+          if-no-files-found: warn
   one-shot-activate:
     needs: offline-contract
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,6 +110,20 @@ jobs:
           SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
           SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
         run: python -m scripts.solar_home_backup_offers_release
+      - name: Verify live offer cards in Chromium without affiliate navigation
+        if: steps.gate.outputs.armed == 'true'
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_home_backup_offers_browser.mjs --live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-home-backup-offers-browser-${{ github.run_id }}
+          path: artifacts/home-backup-offers-*
+          retention-days: 7
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
