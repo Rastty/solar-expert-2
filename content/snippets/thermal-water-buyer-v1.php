@@ -1,0 +1,35 @@
+/** Thermal solar collector decision support on the existing legacy article. */
+function solar_expert_thermal_water_buyer_v1($content){
+ if(is_admin()||!is_singular('post')||!in_the_loop()||!is_main_query()||!is_string($content)||strlen($content)>600000)return $content;
+ $p=get_queried_object();
+ if(!($p instanceof WP_Post)||$p->post_name!=='solarni-ohrev-vody-pomoci-solarnich-termickych-panelu'||strpos($content,'data-se-thermal-water-buyer-v1')!==false)return $content;
+ $pattern='~<h2\b[^>]*>\s*Jak fungují solární termické panely\?\s*</h2>~u';
+ if(preg_match_all($pattern,$content,$m,PREG_OFFSET_CAPTURE)!==1)return $content;
+ $block=<<<'SE_THERMAL'
+<section data-se-thermal-water-buyer-v1="1" aria-labelledby="se-thermal-water-buyer-title" style="box-sizing:border-box;min-width:0;margin:20px 0;padding:clamp(14px,3vw,24px);background:#eff8f5;color:#142e2b;border:1px solid #c9ddd9;border-radius:16px;line-height:1.55">
+<style>[data-se-thermal-water-buyer-v1] *{box-sizing:border-box}[data-se-thermal-water-buyer-v1] .se-twb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}[data-se-thermal-water-buyer-v1] .se-twb-card{background:white;border:1px solid #c9ddd9;border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}[data-se-thermal-water-buyer-v1] a.se-btn{display:inline-flex;align-items:center;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}[data-se-thermal-water-buyer-v1] :is(a,[tabindex]):focus-visible{outline:3px solid #205d53;outline-offset:3px}</style>
+<p style="margin:0;color:#205d53;font-size:.85em;font-weight:700;text-transform:uppercase">Praktický výběr · teplá voda v rodinném domě</p>
+<h2 id="se-thermal-water-buyer-title" style="margin:8px 0;color:#142e2b">Jak velké solární kolektory a zásobník potřebujete?</h2>
+<p><strong>Pro výběr termického systému je rozhodující skutečná potřeba teplé vody a využitelné teplo, nikoliv samotný počet kolektorů.</strong> Pokud již máte fotovoltaiku, porovnejte nejdříve ohřev z jejích přebytků. Pro novou instalaci bez FVE srovnejte kompletní cenu termického okruhu se samostatným fotovoltaickým ohřevem.</p>
+<div class="se-twb-grid"><div class="se-twb-card"><h3>Termické kolektory</h3><p>Kolektor, potrubí, výměník, zásobník a podle konstrukce čerpadlo, regulace a ochrana proti mrazu a stagnaci. Vhodnost závisí na stávajícím zásobníku a prostoru pro vedení potrubí.</p></div><div class="se-twb-card"><h3>Samostatný FV ohřev</h3><p>FV panely, specializovaný regulátor a kompatibilní topné těleso. Není automaticky potřebná baterie; elektrickou bezpečnost a návrh musí řešit odborník.</p><a class="se-btn se-btn-primary" href="/jaky-je-rozdil-mezi-termickym-a-fotovoltaickym-ohrevem-vody/#se-dhw-kit-title">Porovnat konkrétní FV sady →</a></div><div class="se-twb-card"><h3>Již mám domovní FVE</h3><p>Prověřte skutečné přebytky, řízení patrony a hodnotu alternativního využití elektřiny. Nepočítejte každou vyrobenou kWh jako úsporu za plnou nákupní cenu.</p><a class="se-btn" href="/kolik-stoji-fotovoltaika/">Porovnat domovní FVE →</a></div></div>
+<h3>Kolik energie potřebuje 100, 150 nebo 200 litrů vody?</h3>
+<p>Pro ohřev vody z 10 na 55 °C počítáme Q = objem v litrech × 1,163 × rozdíl teplot / 1000 (kWh). Jde o teoretické teplo ve vodě, nikoli celý odběr včetně ztrát zásobníku a rozvodů. Objem je zde množství skutečně ohřívané vody, ne množství smíšené vody u sprchy.</p>
+<div role="region" aria-label="Modelová denní a roční energie pro ohřev vody" tabindex="0" style="overflow-x:auto;background:white;border-radius:10px"><table style="width:100%;min-width:360px;margin:0"><thead><tr><th scope="col">Voda za den</th><th scope="col">Teplo za den</th><th scope="col">Teplo za rok</th></tr></thead><tbody><tr><td>100 l</td><td>5,23 kWh</td><td>1 910 kWh</td></tr><tr><td>150 l</td><td>7,85 kWh</td><td>2 865 kWh</td></tr><tr><td>200 l</td><td>10,47 kWh</td><td>3 820 kWh</td></tr></tbody></table></div>
+<p>Roční hodnoty jsou vypočtené z nezaokrouhlených denních hodnot a zaokrouhlené na 5 kWh. Pro reálný návrh použijte měření odběru a místní měsíční simulaci. Rozdíly v účinnosti plochých a trubicových kolektorů závisejí na teplotě, ozáření a parametrech konkrétních výrobků; žádný typ není univerzálním vítězem.</p>
+<h3>Model návratnosti: kolik můžete zaplatit za investici?</h3>
+<p>Příklad: 150 l denně, 2 865 kWh tepla ročně, elektrický odporový dohřev s modelovou účinností 100 % a proměnná cena 4 Kč/kWh. Při využitém solárním pokrytí 35 %, 50 % nebo 65 % získáte přibližně 1 003, 1 433 nebo 1 862 kWh ročně. Při předpokládaném dodatečném provozu a servisu 600 Kč/rok:</p>
+<div class="se-twb-grid"><div class="se-twb-card"><strong>35 % pokrytí</strong><p>3 411 Kč/rok čisté modelové úspory</p><p>10letý limit investice 34 110 Kč</p></div><div class="se-twb-card"><strong>50 % pokrytí</strong><p>5 130 Kč/rok</p><p>10letý limit 51 300 Kč</p></div><div class="se-twb-card"><strong>65 % pokrytí</strong><p>6 849 Kč/rok</p><p>10letý limit 68 490 Kč</p></div></div>
+<p>Jde o citlivostní scénáře, nikoliv naměřené výnosy, aktuální ceny nebo záruku. Započítejte rozdíl investice vůči alternativě, případnou výměnu komponent a cenu energie skutečně ušetřenou. Fixní poplatky neodečítejte, pokud je stále platíte. V modelu není diskont ani dotace.</p>
+<h3>Co požadovat v nabídce montážní firmy</h3>
+<ul><li>Měsíční využitelné teplo a podíl dohřevu, ne pouze maximální letní výkon.</li><li>Konkrétní modely, plocha kolektorů, objem a typ zásobníku, jeho ztráty a kompatibilita se stávajícím zdrojem.</li><li>Kompletní instalace včetně regulace, ochrany proti stagnaci, mrazu a opaření a uvedení do provozu.</li><li>Servisní intervaly, náklady, záruky, podmínky umístění a povolování ověřené pro konkrétní stavbu.</li></ul>
+<p>Teplotu zásobníku, hygienický režim a ochranu proti opaření stanovte s odborníkem podle konkrétní instalace a pokynů výrobce. Univerzální procenta pokrytí ani obecné údaje o tlaku a povoleních níže nelze brát jako projektové podmínky.</p>
+<p style="font-size:.92em">Princip termických systémů a potřebu záložního ohřevu popisuje <a href="https://bsesc.energy.gov/energy-basics/water-heaters-solar">U.S. Department of Energy</a>. Pro výpočet ozáření a FV varianty využijte <a href="https://re.jrc.ec.europa.eu/pvg_tools/en/">PVGIS Evropské komise</a>. Modely výše jsou vlastní výpočty s uvedenými předpoklady. Odkaz na srovnání FV sad vede k existujícím nabídkám, které mohou obsahovat partnerské odkazy.</p>
+</section>
+SE_THERMAL;
+ $content=str_replace('na více než 60 %, abyste zabránili tvorbě bakterií.','podle hygienického režimu konkrétní instalace a pokynů výrobce; nastavení ověřte s odborníkem.',$content);
+ $content=str_replace('solární systémy pro ohřev vody dodávají teplou vodu pod nízkým tlakem.','tlak pitné vody závisí na konstrukci zásobníku a rozvodů, nikoliv na samotném solárním kolektoru.',$content);
+ if(preg_match_all($pattern,$content,$m,PREG_OFFSET_CAPTURE)!==1)return $content;
+ $pos=$m[0][0][1];
+ return substr($content,0,$pos).$block.substr($content,$pos);
+}
+add_filter('the_content','solar_expert_thermal_water_buyer_v1',32);
