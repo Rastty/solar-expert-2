@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_thermal_water_buyer",
   "source_blob_sha1": "447c1517563c329477b158bcdd01ccd2e6535889"
