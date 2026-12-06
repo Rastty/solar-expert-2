@@ -50,7 +50,7 @@ jobs:
         run: |
           jq -e '.schema_version==1 and (.enabled|type)=="boolean"
             and .revision==1 and .mode=="one_existing_selector_actions_put"
-            and .source_blob_sha1=="c3241752c0117767ef8a16041f45ef8e35474604" ' ops/solar-selector-actions-release.json >/dev/null
+            and .source_blob_sha1=="68676c9b6d64b3444643a7142a49bd6035a4043c" ' ops/solar-selector-actions-release.json >/dev/null
 
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
@@ -91,15 +91,15 @@ jobs:
           [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-selector-actions-release.json' ]] || exit 0
-          [[ "$(git rev-parse "$BEFORE:content/snippets/selector-ux-v2-actions.php")" == 'c3241752c0117767ef8a16041f45ef8e35474604' ]] || exit 0
-          [[ "$(git rev-parse "$AFTER:content/snippets/selector-ux-v2-actions.php")" == 'c3241752c0117767ef8a16041f45ef8e35474604' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/selector-ux-v2-actions.php")" == '68676c9b6d64b3444643a7142a49bd6035a4043c' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/selector-ux-v2-actions.php")" == '68676c9b6d64b3444643a7142a49bd6035a4043c' ]] || exit 0
           git show "$BEFORE:ops/solar-selector-actions-release.json" |
             jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
               "mode":"one_existing_selector_actions_put",
-              "source_blob_sha1":"c3241752c0117767ef8a16041f45ef8e35474604"}' >/dev/null
+              "source_blob_sha1":"68676c9b6d64b3444643a7142a49bd6035a4043c"}' >/dev/null
           jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
             "mode":"one_existing_selector_actions_put",
-            "source_blob_sha1":"c3241752c0117767ef8a16041f45ef8e35474604"}' ops/solar-selector-actions-release.json >/dev/null
+            "source_blob_sha1":"68676c9b6d64b3444643a7142a49bd6035a4043c"}' ops/solar-selector-actions-release.json >/dev/null
           echo 'armed=true' >> "$GITHUB_OUTPUT"
       - name: One exact existing Code Snippets PUT with CAS; never retry
         if: steps.gate.outputs.armed == 'true'
