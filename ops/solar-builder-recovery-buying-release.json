@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_existing_builder_recovery_buying_put",
+  "source_blob_sha1": "037efa3caab0a29ce2871ba802c2a6b6f6963ef2"
+}
