@@ -13,7 +13,7 @@ try{
  for(const width of [375,1280]){
   await page.setViewportSize({width,height:900});
   const proof=await page.evaluate(()=>{
-   const root=document.querySelector('.se-backup-guide'),s=root?.querySelector('[data-se-home-backup-capacity-v1]');
+   const root=document.querySelector('.se-backup-guide'),s=root?.querySelector('[data-se-home-backup-capacity-v2]');
    if(!s)throw Error('exact offer section absent');
    const copy=root.cloneNode(true);copy.querySelectorAll('style,script,nav,svg,[aria-hidden="true"]').forEach(x=>x.remove());
    const links=[...s.querySelectorAll('a[data-se-deal-id]')];
@@ -21,7 +21,7 @@ try{
    return {width:innerWidth,words:(copy.textContent.match(/\p{L}+(?:[-–]\p{L}+)*/gu)||[]).length,sectionOverflow:s.scrollWidth>s.clientWidth+2,pageOverflow:document.documentElement.scrollWidth>innerWidth+2,rootOverflow:root.scrollWidth>root.clientWidth+2,buttons:links.map(a=>({id:a.dataset.seDealId,height:a.getBoundingClientRect().height,within:a.getBoundingClientRect().right<=innerWidth+2,monetized:a.dataset.seMonetized,host:new URL(a.href).host})),navValid:[...root.querySelectorAll('nav a')].every(a=>document.getElementById(new URL(a.href).hash.slice(1)))};
   });
   report.widths.push(proof);console.log('BACKUP_CAPACITY_LAYOUT '+JSON.stringify(proof));
-  await page.locator('[data-se-home-backup-capacity-v1]').screenshot({path:'artifacts/home-backup-capacity-'+width+'.png'});
+  await page.locator('[data-se-home-backup-capacity-v2]').screenshot({path:'artifacts/home-backup-capacity-'+width+'.png'});
   assert.ok(proof.words>=1800&&proof.navValid&&!proof.sectionOverflow&&!proof.pageOverflow&&!proof.rootOverflow);assert.equal(proof.buttons.length,2);
   assert.ok(proof.buttons.every(a=>a.height>=44&&a.within&&a.monetized===(live?'true':'false')&&a.host===(live?'ehub.cz':'www.vselektro.eu')));
  }
