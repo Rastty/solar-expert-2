@@ -1,4 +1,4 @@
-name: Solar heat pump source choice - source-locked reversible WP Snippet
+name: Solar thermal water buyer - source-locked reversible WP Snippet
 
 on:
   pull_request:
