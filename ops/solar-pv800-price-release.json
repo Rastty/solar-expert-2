@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_existing_pv800_price_put",
+  "source_blob_sha1": "b78b971621824a5ac685cd8f9f169f564e8d5412"
+}
