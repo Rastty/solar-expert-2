@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_existing_builder_next_step_put",
   "source_blob_sha1": "c84d17abb94445a626fd7e5d2dbee3e5dd3e5e9e"
