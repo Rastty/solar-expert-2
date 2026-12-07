@@ -1,0 +1,46 @@
+name: Solar five Goowei fail-closed catalog review
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/solar_five_goowei_failclosed_preview.py'
+      - 'scripts/solar_five_goowei_failclosed_browser.mjs'
+      - '.github/workflows/solar-five-goowei-failclosed.yml'
+permissions:
+  contents: read
+concurrency:
+  group: solar-editorial-wp-single-writer
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m py_compile scripts/solar_five_goowei_failclosed_preview.py
+          node --check scripts/solar_five_goowei_failclosed_browser.mjs
+      - name: Exact current catalog and additive candidate review
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+        run: |
+          python -m scripts.solar_five_goowei_failclosed_preview
+          php -l artifacts/solar-five-goowei-failclosed-candidate.php
+          jq -e '.status == "authenticated_preview_verified" and .put_attempts == 0 and .default_route_preserved == true and .production_release_authorized == false' artifacts/solar-five-goowei-failclosed-receipt.json
+      - name: Browser preview with missing runtime and cached legacy HTML
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_five_goowei_failclosed_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-five-goowei-failclosed-${{ github.run_id }}
+          path: |
+            artifacts/solar-five-goowei-failclosed-receipt.json
+            artifacts/solar-five-goowei-failclosed-browser.json
+          retention-days: 21
