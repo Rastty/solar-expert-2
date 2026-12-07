@@ -1,0 +1,142 @@
+name: Solar 800Wp exact merchant price refresh - source-locked reversible WP Snippet
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/solar-pv800-price-release.yml'
+      - 'scripts/solar_pv800_price_release.py'
+      - 'content/snippets/800wp-component-offers-v2-price.php'
+      - 'ops/solar-pv800-price-release.json'
+      - 'scripts/solar_pv800_price_preview.php'
+      - 'scripts/solar_pv800_price_browser.mjs'
+      - 'scripts/solar_pv800_merchant_evidence.mjs'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/solar-pv800-price-release.yml'
+      - 'scripts/solar_pv800_price_release.py'
+      - 'content/snippets/800wp-component-offers-v2-price.php'
+      - 'ops/solar-pv800-price-release.json'
+      - 'scripts/solar_pv800_price_preview.php'
+      - 'scripts/solar_pv800_price_browser.mjs'
+      - 'scripts/solar_pv800_merchant_evidence.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('solar-pv800-price-pr-{0}', github.event.pull_request.number) || 'solar-editorial-wp-single-writer' }}
+  cancel-in-progress: false
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Python and immutable PHP source
+        run: |
+          python -m py_compile scripts/solar_pv800_price_release.py
+          php -l content/snippets/800wp-component-offers-v2-price.php
+      - name: WordPress Code Snippets exact PHP source syntax
+        run: |
+          python - <<'PY'
+          from scripts.solar_pv800_price_release import PHP_CODE
+          from pathlib import Path
+          Path('/tmp/solar-pv800-price.php').write_text('<?php\n'+PHP_CODE)
+          PY
+          php -l /tmp/solar-pv800-price.php
+      - name: Review immutable source identity on draft and activation PRs (no WP writes on PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          jq -e '.schema_version==1 and (.enabled|type)=="boolean"
+            and .revision==1 and .mode=="one_existing_pv800_price_put"
+            and .source_blob_sha1=="b78b971621824a5ac685cd8f9f169f564e8d5412" ' ops/solar-pv800-price-release.json >/dev/null
+
+      - name: Verify three exact current seller Product JSON-LD quotes before any activation
+        if: github.event_name == 'pull_request'
+        run: node scripts/solar_pv800_merchant_evidence.mjs
+      - name: Current public article preflight and indexability (GET only)
+        if: github.event_name == 'pull_request'
+        run: python -c "from scripts.solar_pv800_price_release import check_public; check_public(False)"
+      - name: Preview exact PHP offer cards in actual article shell (no credentials or writes)
+        if: github.event_name == 'pull_request'
+        run: |
+          php scripts/solar_pv800_price_preview.php > /tmp/pv800-preview.html
+          php scripts/solar_pv800_price_preview.php --expired > /tmp/pv800-expired.html
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_pv800_price_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && always()
+        with:
+          name: solar-pv800-price-preview-${{ github.run_id }}
+          path: artifacts/pv800-*
+          retention-days: 7
+          if-no-files-found: warn
+  one-shot-activate:
+    needs: offline-contract
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Only exactly one independent disarmed-to-armed control change authorizes WP writes
+        id: gate
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'armed=false' >> "$GITHUB_OUTPUT"
+          [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
+          [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
+          [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-pv800-price-release.json' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/800wp-component-offers-v2-price.php")" == 'b78b971621824a5ac685cd8f9f169f564e8d5412' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/800wp-component-offers-v2-price.php")" == 'b78b971621824a5ac685cd8f9f169f564e8d5412' ]] || exit 0
+          git show "$BEFORE:ops/solar-pv800-price-release.json" |
+            jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
+              "mode":"one_existing_pv800_price_put",
+              "source_blob_sha1":"b78b971621824a5ac685cd8f9f169f564e8d5412"}' >/dev/null
+          jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
+            "mode":"one_existing_pv800_price_put",
+            "source_blob_sha1":"b78b971621824a5ac685cd8f9f169f564e8d5412"}' ops/solar-pv800-price-release.json >/dev/null
+          echo 'armed=true' >> "$GITHUB_OUTPUT"
+      - name: Reconfirm all three current exact merchant quotes immediately before write
+        if: steps.gate.outputs.armed == 'true'
+        run: node scripts/solar_pv800_merchant_evidence.mjs
+      - name: One exact existing Code Snippets PUT with CAS; never retry
+        if: steps.gate.outputs.armed == 'true'
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+        run: python -m scripts.solar_pv800_price_release
+      - name: Verify live offer cards in Chromium without affiliate navigation
+        if: steps.gate.outputs.armed == 'true'
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_pv800_price_browser.mjs --live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-pv800-price-browser-${{ github.run_id }}
+          path: artifacts/pv800-*
+          retention-days: 7
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-pv800-price-receipt-${{ github.run_id }}
+          path: artifacts/solar-pv800-price-release.json
+          retention-days: 14
+          if-no-files-found: warn
