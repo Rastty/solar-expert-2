@@ -75,21 +75,30 @@ def assess(html, url, sku, ean, mpn, model):
     if not re.fullmatch(r"Victron Energy Solární regulátor SmartSolar MPPT " + re.escape(model) + r", 12/24V, \d+A", heading, re.I):
         return result
     scope = list(roots[0].walk())
+    inners = [n for n in scope if n.cls("p-detail-inner")]
+    if len(inners)!=1:
+        return result
+    main = list(inners[0].walk())
     def texts(cls):
-        return [n.text() for n in scope if n.cls(cls) and n.text()]
+        return [n.text() for n in main if n.cls(cls) and n.text()]
     codes, gross, net, stocks = (texts(c) for c in ("p-code", "price-final", "price-additional", "availability-label"))
     rows = {}
     for n in scope:
         if n.tag != "tr":
             continue
-        cells = [x.text() for x in n.parts if isinstance(x, Node) and x.tag in ("th", "td")]
+        cells = [x.text() for x in n.walk() if x.tag in ("th", "td")]
         if len(cells) == 2:
-            rows.setdefault(cells[0].rstrip(":"), []).append(cells[1])
+            rows.setdefault(cells[0].rstrip(":").strip(), []).append(cells[1])
+    # Count exact visible expected values in table rows; do not emit other page content.
+    diag["ean_exact_row_text_count"] = sum(n.tag=="tr" and n.text() in ("EAN: "+ean,"EAN : "+ean,"EAN "+ean) for n in scope)
+    diag["mpn_exact_row_text_count"] = sum(n.tag=="tr" and n.text() in ("Produktové číslo výrobce: "+mpn,"Produktové číslo výrobce : "+mpn,"Produktové číslo výrobce "+mpn) for n in scope)
+    diag["parameter_table_count"] = sum(n.cls("detail-parameters") for n in scope)
+    diag["code_exact_text_count"] = sum(x in (sku,"Kód: "+sku,"Kód "+sku,"Kód : "+sku) for x in codes)
     diag.update({"scoped_code_count":len(codes), "scoped_gross_count":len(gross),
                  "scoped_net_count":len(net), "scoped_stock_count":len(stocks),
                  "ean_row_exact":rows.get("EAN")==[ean],
                  "mpn_row_exact":rows.get("Produktové číslo výrobce")==[mpn],
-                 "sku_exact":len(codes)==1 and codes[0] in (sku, "Kód: "+sku, "Kód "+sku)})
+                 "sku_exact":len(codes)==1 and codes[0] in (sku, "Kód: "+sku, "Kód "+sku, "Kód : "+sku)})
     if not all(diag[k] for k in ("ean_row_exact","mpn_row_exact","sku_exact")):
         return result
     if not (len(gross)==len(net)==len(stocks)==1):
@@ -105,7 +114,7 @@ def assess(html, url, sku, ean, mpn, model):
 
 def self_test():
     url="https://www.battery.cz/example/"
-    html='<link rel="canonical" href="'+url+'"><h1>Victron Energy Solární regulátor SmartSolar MPPT 75/10, 12/24V, 10A</h1><div class="p-detail"><div class="p-code">Kód: E7354</div><strong class="price-final">1 652 Kč</strong><span class="price-additional">1 365,29 Kč bez DPH</span><span class="availability-label">Skladem (6 ks)</span><table><tr><th>EAN:</th><td>8719076040798</td></tr><tr><th>Produktové číslo výrobce:</th><td>SCC075010060R</td></tr></table></div><div class="price-final">999 Kč</div>'
+    html='<link rel="canonical" href="'+url+'"><h1>Victron Energy Solární regulátor SmartSolar MPPT 75/10, 12/24V, 10A</h1><div class="p-detail"><div class="p-detail-inner"><div class="p-code">Kód: E7354</div><strong class="price-final">1 652 Kč</strong><span class="price-additional">1 365,29 Kč bez DPH</span><span class="availability-label">Skladem (6 ks)</span><table><tr><th>EAN:</th><td>8719076040798</td></tr><tr><th>Produktové číslo výrobce:</th><td>SCC075010060R</td></tr></table></div><div class="price-final">999 Kč</div></div>'
     args=(url,"E7354","8719076040798","SCC075010060R","75/10")
     assert assess(html,*args)["price_czk"]==1652
     for bad in (html.replace("E7354","E73540"),html.replace("Skladem (6 ks)","Na dotaz"),
