@@ -1,0 +1,92 @@
+name: Solar selector contextual actions recovery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/solar_selector_actions_recovery.py'
+      - 'ops/solar-selector-actions-recovery-20261207.json'
+      - '.github/workflows/solar-selector-actions-recovery.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ops/solar-selector-actions-recovery-20261207.json'
+permissions:
+  contents: read
+concurrency:
+  group: solar-editorial-wp-single-writer
+  cancel-in-progress: false
+jobs:
+  reviewed-recovery:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          python -m py_compile scripts/solar_selector_actions_recovery.py
+          php -l content/snippets/selector-ux-v2-actions.php
+          python - <<'PY'
+          from scripts.solar_selector_actions_release import PHP_CODE
+          from pathlib import Path
+          Path('/tmp/solar-selector-recovery.php').write_text('<?php\n'+PHP_CODE)
+          PY
+          php -l /tmp/solar-selector-recovery.php
+      - name: Exact independent recovery gate
+        id: gate
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          echo 'mode=skip' >> "$GITHUB_OUTPUT"
+          control=ops/solar-selector-actions-recovery-20261207.json
+          off='{"schema_version":1,"enabled":false,"revision":2,"mode":"one_existing_selector_actions_recovery_put","source_blob_sha1":"68676c9b6d64b3444643a7142a49bd6035a4043c"}'
+          on='{"schema_version":1,"enabled":true,"revision":2,"mode":"one_existing_selector_actions_recovery_put","source_blob_sha1":"68676c9b6d64b3444643a7142a49bd6035a4043c"}'
+          if [[ "$EVENT" == pull_request ]]; then
+            if jq -e --argjson expected "$off" '. == $expected' "$control" >/dev/null; then
+              echo 'mode=review' >> "$GITHUB_OUTPUT"
+            elif jq -e --argjson expected "$on" '. == $expected' "$control" >/dev/null; then
+              [[ "$(git diff --name-only HEAD^1 HEAD)" == "$control" ]]
+              git show "HEAD^1:$control" | jq -e --argjson expected "$off" '. == $expected' >/dev/null
+            else
+              exit 2
+            fi
+            exit 0
+          fi
+          [[ "$BEFORE" =~ ^[0-9a-f]{40}$ && "$AFTER" =~ ^[0-9a-f]{40}$ ]] || exit 0
+          [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == "$control" ]] || exit 0
+          git show "$BEFORE:$control" | jq -e --argjson expected "$off" '. == $expected' >/dev/null
+          jq -e --argjson expected "$on" '. == $expected' "$control" >/dev/null
+          echo 'mode=apply' >> "$GITHUB_OUTPUT"
+      - name: Fresh public and authenticated exact old-source review or one new PUT
+        if: steps.gate.outputs.mode != 'skip'
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+          MODE: ${{ steps.gate.outputs.mode }}
+        run: python -m scripts.solar_selector_actions_recovery --"$MODE"
+      - name: Browser verification
+        if: steps.gate.outputs.mode != 'skip'
+        env:
+          MODE: ${{ steps.gate.outputs.mode }}
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          if [[ "$MODE" == apply ]]; then
+            node scripts/solar_selector_actions_browser.mjs --live
+          else
+            node scripts/solar_selector_actions_browser.mjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-selector-actions-recovery-${{ github.run_id }}
+          path: |
+            artifacts/solar-selector-actions-recovery-20261207.json
+            artifacts/selector-actions-*
+          retention-days: 14
