@@ -237,4 +237,17 @@ class FeedEvidence(unittest.TestCase):
         self.assertFalse(m.model_name_qualified("GOOWEI ENERGY CNLFP250-25.6 250 Ah",m.BATTERY_MODELS["battery-goowei-12-250"][1]))
         self.assertFalse(m.model_name_qualified("GOOWEI ENERGY CNLFP200-12.8",m.BATTERY_MODELS["battery-goowei-12-20"][1]))
 
+
+    def test_exact_kosun_dc48v_model(self):
+        pid="inverter-kosun-48-3000"
+        sku,tokens=m.CATALOG_MODELS[pid]
+        source="https://www.battery.cz/kosun-menic-napeti-s-nabijeckou-dc48v-ac230v--3000w/"
+        products={pid:{"id":pid,"sku":sku,"offers":[{"merchant":"battery-cz","source_url":source}]}}
+        name="Kosun Měnič napětí výkon 3000W čistý sinus UPS DC48V/AC230V USB černo-zelený KOS3000-48"
+        targets=((pid,sku,"battery-cz",tokens,1),)
+        for label,expected in [(name,"verified_feed_quote"),(name.replace("DC48V","DC24V"),"exact_model_and_path_not_found"),(name.replace("KOS3000-48","KOS3000-24"),"exact_model_and_path_not_found")]:
+            body=("<SHOP>"+xml_item(sku,label,source,"7990")+"</SHOP>").encode()
+            _,found=m.parse_exact_feed(body,products,"battery-cz","www.battery.cz",targets)
+            self.assertEqual(found[pid]["status"],expected)
+
 if __name__=="__main__":unittest.main()
