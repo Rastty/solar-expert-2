@@ -143,4 +143,19 @@ class FeedEvidence(unittest.TestCase):
         self.assertEqual(report["verified"],0)
         self.assertNotIn("fixture-private",str(report))
 
+    def test_typography_normalization_preserves_exact_model_and_path(self):
+        self.assertTrue(m.model_name_qualified("Victron SmartSolar MPPT 100 / 30",("victron","smartsolar","100/30")))
+        self.assertTrue(m.model_name_qualified("Victron panel 190 W / 12 V",("victron","190w")))
+        self.assertFalse(m.model_name_qualified("Victron panel 1190 W",("victron","190w")))
+        self.assertFalse(m.model_name_qualified("Victron SmartSolar MPPT 100/300",("victron","smartsolar","100/30")))
+        body=("<SHOP>"+xml_item("E8934","Victron panel 190 W",
+             "https://www.solar-import.cz/wrong-path/","2251")+"</SHOP>").encode()
+        _,found=m.parse_exact_feed(body,catalog(),"solar-import-cz","www.solar-import.cz")
+        row=found["panel-victron-190"]
+        self.assertEqual(row["status"],"exact_model_and_path_not_found")
+        self.assertEqual(row["matching"],{"exact_path_count":0,"model_token_count":1,
+            "catalog_sku_field_count":1,"combined_match_count":0})
+        self.assertIsNone(row["price_czk"])
+        self.assertNotIn("wrong-path",str(row))
+
 if __name__=="__main__":unittest.main()

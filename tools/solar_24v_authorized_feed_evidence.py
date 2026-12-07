@@ -92,8 +92,14 @@ def item_field(node,*names):
     return None
 
 def model_name_qualified(name,tokens):
-    norm=re.sub(r"\s+"," ",str(name or "").lower())
-    return all(token in norm for token in tokens)
+    # Normalize only typography; retain model digits, slash and units.
+    def normalize(value):
+        value=re.sub(r"\s+"," ",str(value or "").lower()).strip()
+        value=re.sub(r"\s*/\s*","/",value)
+        value=re.sub(r"(?<=\d)\s+(?=[vw]\b)","",value)
+        return value
+    norm=normalize(name)
+    return all(re.search(r"(?<![a-z0-9])"+re.escape(normalize(token))+r"(?![0-9])",norm) for token in tokens)
 
 def money(raw):
     if not isinstance(raw,str):return None
@@ -154,11 +160,16 @@ def parse_exact_feed(feed_bytes,products,merchant,host):
         target_path=canonical_path(quoted.get("source_url"),host)
         require(target_path is not None,"catalog_source_path_untrusted")
         matches=[]
+        path_count=model_count=sku_count=0
         for item in items:
             link=item_field(item,"URL","LINK")
-            if canonical_path(link,host)!=target_path:continue
             name=item_field(item,"PRODUCTNAME","PRODUCT","TITLE")
-            if not model_name_qualified(name,tokens):continue
+            path_match=canonical_path(link,host)==target_path
+            model_match=model_name_qualified(name,tokens)
+            path_count+=int(path_match)
+            model_count+=int(model_match)
+            sku_count+=int(item_field(item,"ITEM_ID","PRODUCTNO","MPN")==sku)
+            if not (path_match and model_match):continue
             price=money(item_field(item,"PRICE_VAT","PRICE"))
             # The generic PRICE field is ambiguous VAT treatment; only
             # Heureka PRICE_VAT and Google price with explicit CZK are valid.
@@ -168,16 +179,17 @@ def parse_exact_feed(feed_bytes,products,merchant,host):
                 if not re.search(r"\bCZK$",google.strip(),re.I):price=None
             availability=stock(item)
             matches.append((price,availability))
+        diagnostic={"exact_path_count":path_count,"model_token_count":model_count,"catalog_sku_field_count":sku_count,"combined_match_count":len(matches)}
         if len(matches)!=1:
             evidence[pid]={"status":"not_unique_exact_sku_url" if matches else
                 "exact_model_and_path_not_found","price_czk":None,
-                "availability":None}
+                "availability":None,"matching":diagnostic}
             continue
         price,availability=matches[0]
         evidence[pid]={"status":"verified_feed_quote" if price and availability else
             "incomplete_feed_price_or_stock",
             "price_czk":price if price and availability else None,
-            "availability":availability if price and availability else None}
+            "availability":availability if price and availability else None,"matching":diagnostic}
     return len(items),evidence
 
 def capture(environ=os.environ, now=None):
@@ -216,6 +228,7 @@ def capture(environ=os.environ, now=None):
                   "catalog_verified_at":quote.get("verified_at"),
                   "observed_price_czk":q["price_czk"],
                   "observed_availability":q["availability"],
+                  "matching":q["matching"],
                   "observed_at_utc":now.isoformat() if q["status"]=="verified_feed_quote" else None})
         except (Blocked,ValueError,TypeError,KeyError) as exc:
             # Never print feed URLs or token-bearing exceptions.
@@ -265,7 +278,8 @@ def main():
             " items="+str(row.get("items","unknown")))
     for row in report.get("rows",[]):
         print("SOLAR_FEED_SKU id="+row["id"]+" status="+row["status"]+
-            " observed_price="+str(row.get("observed_price_czk","unknown")))
+            " observed_price="+str(row.get("observed_price_czk","unknown"))+
+            " matching="+json.dumps(row.get("matching",{}),sort_keys=True,separators=(",",":")))
     if report.get("status")=="blocked_no_write":sys.exit(2)
 
 if __name__=="__main__":main()
