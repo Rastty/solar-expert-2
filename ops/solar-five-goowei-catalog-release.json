@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_existing_quote_rest_guarded_35_catalog_put",
   "expanded_hash": "4da550adc83b5f48c779000b8407a5a9e0bfbbacef42a1c9b6d5236239314309"
