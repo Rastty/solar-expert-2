@@ -60,7 +60,7 @@ CATALOG_MODELS={
     "mppt-victron-250-100":("E7786",("victron","smartsolar","250/100","ve.can")),
     "inverter-victron-24-1200":("E7540",("victron","1200","24v")),
     "inverter-victron-48-1200":("E8930",("victron","1200","48v")),
-    "inverter-kosun-48-3000":("E8203",("kosun","48v","3000w")),
+    "inverter-kosun-48-3000":("E8203",("kosun","dc48v","3000w","kos3000-48")),
     "inverter-growatt-48-3500":("E8053",("growatt","spf","3500es","48v")),
     "inverter-growatt-48-6000":("E8667",("growatt","spf","6000","es","plus","48v")),
     "inverter-kosun-12-1000":("E8689",("kosun","12v","1000w")),
