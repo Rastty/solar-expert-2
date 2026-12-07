@@ -47,7 +47,8 @@ const checked=[
 
 test('runtime and source catalogs remain byte-identical; preserve source/runtime mirror and whole-catalog date',()=>{
  assert.equal(runtime,raw);
- assert.equal(catalog.products.length,24);
+ assert.equal(catalog.products.length,30);
+ assert.equal(catalog.products.filter(p=>p.verified_at==='2026-12-07').length,6,'Six independently dated additions');
  assert.equal(catalog.verifiedAt,'2026-10-07','Partial recheck must not move whole-catalog verification date');
  assert.equal(catalog.bundle_deals.length,2,'Original bundle deals must stay distinct, not silently refreshed');
  assert.ok(catalog.bundle_deals.every(d=>d.offers.every(o=>o.verified_at===(d.id==='deal-battery-polo-w-growatt6000'?PYLONTECH_RECHECK:AUDIT_DAY))),'All bundle offers have dated exact seller-page evidence');
@@ -98,10 +99,12 @@ test('seller on-request signal prevents unsupported 12V ready-to-buy bank',()=>{
 
 test('actual 30-day gate: historic and newer receipts are fresh on November 20 and expire automatically',()=>{
  const offers=catalog.products.flatMap(p=>p.offers||[]);
- assert.equal(offers.length,48);
+ assert.equal(offers.length,54);
  const now='2026-11-20T12:00:00Z';
  assert.equal(offers.filter(o=>M.verificationState(o.verified_at,now)==='fresh').length,48);
  assert.equal(offers.filter(o=>M.verificationState(o.verified_at,now)==='stale').length,0);
+ assert.equal(offers.filter(o=>o.verified_at==='2026-12-07').length,6);
+ assert.ok(offers.filter(o=>o.verified_at==='2026-12-07').every(o=>M.verificationState(o.verified_at,now)!=='fresh'),'New observations cannot be used before their observation date');
  const vselektro=offers.filter(o=>o.merchant==='vselektro-eu');
  assert.equal(vselektro.length,3);
  assert.ok(vselektro.every(o=>o.verified_at===AUDIT_DAY),'Three VSelektro prices were independently rechecked on exact 2026-11-07 seller pages');
