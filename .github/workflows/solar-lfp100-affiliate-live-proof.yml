@@ -1,0 +1,30 @@
+name: Solar LiFePO4 100Ah independent live affiliate proof
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/solar_lfp100_affiliate_live_smoke.mjs'
+      - '.github/workflows/solar-lfp100-affiliate-live-proof.yml'
+permissions:
+  contents: read
+jobs:
+  browser-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_lfp100_affiliate_live_smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-lfp100-affiliate-live-proof-${{ github.run_id }}
+          path: |
+            artifacts/lfp100-production-proof.json
+            artifacts/lfp100-production-*.png
+          retention-days: 21
