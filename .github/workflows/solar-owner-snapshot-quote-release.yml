@@ -1,0 +1,92 @@
+name: Solar owner snapshot 17-offer renewal - archived exact evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/solar_owner_snapshot_quote_release.py'
+      - 'ops/solar-owner-snapshot-quote-release.json'
+      - '.github/workflows/solar-owner-snapshot-quote-release.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ops/solar-owner-snapshot-quote-release.json'
+permissions:
+  contents: read
+concurrency:
+  group: solar-editorial-wp-single-writer
+  cancel-in-progress: false
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m py_compile scripts/solar_owner_snapshot_quote_release.py
+          python -m unittest discover -s tests -p 'test_solar_24v_authorized_feed_evidence.py' -v
+          python - <<'PY'
+          from scripts import solar_owner_snapshot_quote_release as r
+          import json
+          sample={"products":[{"id":"fixture"}]}
+          code=r.overlay.php_source(json.dumps(sample).encode())
+          assert r.decode_source(code)==sample
+          try:
+              r.decode_source(code+"\n// unexpected")
+          except r.Blocked:
+              pass
+          else:
+              raise AssertionError("wrapper drift accepted")
+          PY
+  reviewed-release:
+    needs: contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Gate exact separate one-file activation or disarmed PR review
+        id: gate
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          echo 'mode=skip' >> "$GITHUB_OUTPUT"
+          control=ops/solar-owner-snapshot-quote-release.json
+          off='{"schema_version":1,"enabled":false,"revision":1,"mode":"one_existing_quote_rest_owner_snapshot_put"}'
+          on='{"schema_version":1,"enabled":true,"revision":1,"mode":"one_existing_quote_rest_owner_snapshot_put"}'
+          if [[ "$EVENT" == pull_request ]]; then
+            if jq -e --argjson expected "$off" '. == $expected' "$control" >/dev/null; then
+              echo 'mode=review' >> "$GITHUB_OUTPUT"
+            elif jq -e --argjson expected "$on" '. == $expected' "$control" >/dev/null; then
+              [[ "$(git diff --name-only HEAD^1 HEAD)" == "$control" ]]
+              git show "HEAD^1:$control" | jq -e --argjson expected "$off" '. == $expected' >/dev/null
+            else
+              exit 2
+            fi
+            exit 0
+          fi
+          [[ "$BEFORE" =~ ^[0-9a-f]{40}$ && "$AFTER" =~ ^[0-9a-f]{40}$ ]] || exit 0
+          [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == "$control" ]] || exit 0
+          git show "$BEFORE:$control" | jq -e --argjson expected "$off" '. == $expected' >/dev/null
+          jq -e --argjson expected "$on" '. == $expected' "$control" >/dev/null
+          echo 'mode=apply' >> "$GITHUB_OUTPUT"
+      - name: Exact archived evidence and current WordPress source; one PUT only on activation
+        if: steps.gate.outputs.mode != 'skip'
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+          MODE: ${{ steps.gate.outputs.mode }}
+        run: python -m scripts.solar_owner_snapshot_quote_release --"$MODE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-verified-quote-renewal-receipt-${{ github.run_id }}
+          path: artifacts/solar-owner-snapshot-quote-release.json
+          retention-days: 21
