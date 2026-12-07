@@ -24,6 +24,7 @@ function solar_expert_lfp100_offers_v1($content){
    return '<a'.$attrs.' href="'.esc_url($mapped).'" rel="sponsored nofollow noopener">';
   },$content);
   if(!is_string($content))return $original;
+  if(preg_match_all($pattern,$content,$m,PREG_OFFSET_CAPTURE)!==1)return $original;
  }
  $rows=array(
  array('epever-12v-100ah','EPEVER P65L2EV50','041039619','lifepo4-baterie-12v-100ah-epever-lfp1-28kwh12-8v-p65l2ev50/','50 A trvale · ohřev dle výrobce','Před objednávkou ověřte sklad, přesnou revizi, trvalý proud BMS a podmínky ohřevu. Údaj o maximálním proudu není trvalý limit.'),
