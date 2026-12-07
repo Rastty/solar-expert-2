@@ -1,0 +1,36 @@
+name: Solar six inverter live catalog expansion preview
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/solar_six_victron_expansion_preview.py'
+      - 'ops/evidence/solar-six-victron-catalog-expansion-20261207.json'
+      - '.github/workflows/solar-six-victron-expansion-preview.yml'
+permissions:
+  contents: read
+concurrency:
+  group: solar-editorial-wp-single-writer
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m py_compile scripts/solar_six_victron_expansion_preview.py
+      - name: Read-only review of existing active snippet and exact expanded payload
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+        run: |
+          python -m scripts.solar_six_victron_expansion_preview
+          php -l artifacts/solar-six-victron-expansion-preview.php
+          jq -e '.status == "authenticated_preview_verified" and .new_total == 30 and .new_products == 6 and .put_attempts == 0 and .production_release_authorized == false' artifacts/solar-six-victron-expansion-preview.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-six-victron-expansion-preview-${{ github.run_id }}
+          path: artifacts/solar-six-victron-expansion-preview.json
+          retention-days: 21
