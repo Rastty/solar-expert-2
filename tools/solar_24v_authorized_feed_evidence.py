@@ -67,6 +67,37 @@ CATALOG_MODELS={
     "inverter-rogerele-rep1500-24":("E7934",("rogerele","rep1500-24")),
     "inverter-rogerele-rep2000-24":("E7935",("rogerele","rep2000-24")),
 }
+# Explicitly reviewed live catalog expansion #671: exact SKU, name
+# tokens and existing merchant paths remain mandatory for new quotes.
+LEGACY_IDS=frozenset(CATALOG_MODELS)|{"panel-dah-555"}
+NEW_MODELS={
+    "inverter-victron-12-375":("E6722",("victron","ph12/375")),
+    "inverter-victron-24-375":("E6723",("victron","375va","24v","pin241371200")),
+    "inverter-victron-12-500":("E6725",("victron","ph12/500")),
+    "inverter-victron-24-500":("E6726",("victron","ph24/500")),
+    "inverter-victron-12-800":("E6920",("victron","ph12/800")),
+    "inverter-victron-24-800":("E6921",("victron","ph24/800")),
+}
+CATALOG_MODELS.update(NEW_MODELS)
+LIVE_IDS=LEGACY_IDS|frozenset(NEW_MODELS)
+
+def checked_catalog(data):
+    require(isinstance(data,dict) and isinstance(data.get("products"),list),
+            "live_rest_catalog_cohort_changed")
+    products=data["products"]
+    require(all(isinstance(p,dict) and isinstance(p.get("id"),str) for p in products),
+            "live_rest_catalog_cohort_changed")
+    rows={p["id"]:p for p in products}
+    require(len(rows)==len(products) and frozenset(rows) in (LEGACY_IDS,LIVE_IDS),
+            "live_rest_catalog_cohort_changed")
+    expected=45 if frozenset(rows)==LEGACY_IDS else 51
+    require(len(catalog_targets(rows))==expected,"catalog_offer_cohort_changed")
+    for pid in NEW_MODELS.keys() & rows.keys():
+        offers=rows[pid].get("offers",[])
+        require(len(offers)==1 and offers[0].get("merchant")=="battery-cz",
+                "unreviewed_new_catalog_merchant")
+    return rows
+
 CATALOG_OUT=Path("artifacts/solar-authorized-catalog-feed-evidence.json")
 
 def catalog_targets(catalog):
@@ -82,7 +113,7 @@ def catalog_targets(catalog):
         for merchant in merchants:
             selected=pilot.get((pid,merchant),(sku,tokens,1))
             targets.append((pid,selected[0],merchant,selected[1],selected[2]))
-    require(set(pilot).issubset({(p,m) for p,_,m,_,_ in targets}) and 4<=len(targets)<=48,
+    require(set(pilot).issubset({(p,m) for p,_,m,_,_ in targets}) and 4<=len(targets)<=51,
             "catalog_offer_cohort_changed")
     return tuple(targets)
 
@@ -122,9 +153,7 @@ def read_source(url,accept,limit):
 
 def load_rest():
     data=json.loads(read_source(REST,"application/json",MAX_REST))
-    require(isinstance(data.get("products"),list) and len(data["products"])==24,
-            "live_rest_catalog_cohort_changed")
-    return {p["id"]:p for p in data["products"]}
+    return checked_catalog(data)
 
 def local(tag):
     return str(tag).split("}")[-1].split(":")[-1].upper()
@@ -318,9 +347,7 @@ def main():
     try:
         # One public catalog snapshot and one GET per authorized merchant.
         original=json.loads(read_source(REST,"application/json",MAX_REST))
-        require(isinstance(original.get("products"),list) and len(original["products"])==24
-                and len({p["id"] for p in original["products"]})==24,"live_rest_catalog_cohort_changed")
-        full=capture(full_catalog=True,catalog={p["id"]:p for p in original["products"]})
+        full=capture(full_catalog=True,catalog=checked_catalog(original))
         report=pilot_report(full)
         CATALOG_OUT.parent.mkdir(parents=True,exist_ok=True)
         CATALOG_OUT.write_text(json.dumps(full,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
