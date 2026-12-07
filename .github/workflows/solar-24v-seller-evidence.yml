@@ -75,7 +75,7 @@ jobs:
           jq -e '
             .schema_version == 1
             and .mode == "authorized_existing_catalog_offer_evidence"
-            and (.selected_sku_count == 45 or .selected_sku_count == 51)
+            and ((.catalog_route == "legacy" and (.selected_sku_count == 45 or .selected_sku_count == 51)) or (.catalog_route == "charge_safe" and .catalog_product_count == 35 and .selected_sku_count == 61))
             and (.rows | length) == .selected_sku_count
             and (.verified + .unknown) == .selected_sku_count
             and .wordpress_writes == 0

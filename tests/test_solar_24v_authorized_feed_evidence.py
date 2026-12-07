@@ -189,6 +189,7 @@ class FeedEvidence(unittest.TestCase):
         rows=[]
         pilot={pid:merchant for pid,_,merchant,_,_ in m.TARGETS}
         for pid,(sku,tokens) in m.CATALOG_MODELS.items():
+            if pid in m.BATTERY_MODELS:continue
             merchants=["battery-cz"] if pid in m.NEW_MODELS or pid=="inverter-rogerele-rep1500-24" else ["battery-cz","solar-import-cz"]
             rows.append({"id":pid,"sku":sku,"offers":[{"merchant":merchant}
                                                        for merchant in merchants]})
@@ -207,5 +208,33 @@ class FeedEvidence(unittest.TestCase):
             m.checked_catalog({"products":[{**r,"offers":[{"merchant":"solar-import-cz"}]} if r["id"]=="inverter-victron-12-375" else r for r in rows]})
         self.assertTrue(m.model_name_qualified("Victron Energy 12V/230V 300W ph12/375",m.NEW_MODELS["inverter-victron-12-375"][1]))
         self.assertFalse(m.model_name_qualified("Victron Energy 24V/230V 300W ph24/375",m.NEW_MODELS["inverter-victron-12-375"][1]))
+
+
+    def test_expanded_catalog_requires_all_five_and_ten_offers(self):
+        rows=[]
+        for pid,(sku,tokens) in m.CATALOG_MODELS.items():
+            merchants=["battery-cz"] if pid in m.NEW_MODELS or pid=="inverter-rogerele-rep1500-24" else ["battery-cz","solar-import-cz"]
+            row={"id":pid,"sku":sku,"offers":[{"merchant":merchant} for merchant in merchants]}
+            if pid in m.BATTERY_MODELS:row.update(charge_limit_required=True,parallel_max_units=1)
+            rows.append(row)
+        rows.append({"id":"panel-dah-555","offers":[]})
+        self.assertEqual(len(rows),35)
+        current=m.checked_catalog({"products":rows})
+        self.assertEqual(len(m.catalog_targets(current)),61)
+        import json
+        with patch.object(m,"read_source",return_value=json.dumps({"products":rows}).encode()) as reader:
+            _,expanded=m.load_expanded()
+            self.assertEqual(len(expanded),35)
+            reader.assert_called_once_with(m.EXPANDED_REST,"application/json",m.MAX_REST)
+        legacy=[r for r in rows if r["id"] not in m.BATTERY_MODELS]
+        with patch.object(m,"read_source",return_value=json.dumps({"products":legacy}).encode()):
+            with self.assertRaises(m.Blocked):m.load_expanded()
+        with self.assertRaises(m.Blocked):
+            m.checked_catalog({"products":[{**r,"parallel_max_units":2} if r["id"] in m.BATTERY_MODELS else r for r in rows]})
+        with self.assertRaises(m.Blocked):
+            m.checked_catalog({"products":[{**r,"offers":[{"merchant":"battery-cz"},{"merchant":"battery-cz"}]} if r["id"]=="battery-goowei-12-20" else r for r in rows]})
+        self.assertTrue(m.model_name_qualified("GOOWEI ENERGY CNLFP250-12.8 250 Ah",m.BATTERY_MODELS["battery-goowei-12-250"][1]))
+        self.assertFalse(m.model_name_qualified("GOOWEI ENERGY CNLFP250-25.6 250 Ah",m.BATTERY_MODELS["battery-goowei-12-250"][1]))
+        self.assertFalse(m.model_name_qualified("GOOWEI ENERGY CNLFP200-12.8",m.BATTERY_MODELS["battery-goowei-12-20"][1]))
 
 if __name__=="__main__":unittest.main()
