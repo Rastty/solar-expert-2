@@ -108,13 +108,8 @@ def plan(original,evidence,manifest,now):
                       "unmodified_offers":45-len(applied),"wordpress_writes":0,"affiliate_clicks":0,
                       "release_authorized":False,"rows":applied}
 
-def read_and_plan():
+def write_preview(original,evidence):
     manifest=json.loads(MANIFEST.read_text())
-    original=json.loads(feed.read_source(feed.REST,"application/json",feed.MAX_REST))
-    require(isinstance(original.get("products"),list) and len(original["products"])==24,
-            "public product cohort drift")
-    snapshot={p["id"]:p for p in original["products"]}
-    evidence=feed.capture(full_catalog=True,catalog=snapshot)
     candidate,summary=plan(original,evidence,manifest,datetime.now(timezone.utc))
     # Reuse the production overlay source format (no new REST endpoint or PHP behavior).
     payload=(json.dumps(candidate,ensure_ascii=False,separators=(",",":"))+"\n").encode()
@@ -125,10 +120,4 @@ def read_and_plan():
     print("SOLAR_QUOTE_RENEWAL_PREVIEW status=preview_verified renewed=17 stock_changes=1 price_changes=0 writes=0")
     return summary
 
-if __name__=="__main__":
-    try: read_and_plan()
-    except (Blocked,feed.Blocked,overlay.Blocked,ValueError,TypeError,KeyError,OSError) as exc:
-        # Only fixed local errors may be printed; never print transport or feed details.
-        print("SOLAR_QUOTE_RENEWAL_PREVIEW status=blocked_no_write reason="+
-              (str(exc) if isinstance(exc,Blocked) else type(exc).__name__))
-        sys.exit(2)
+# Invoked by the existing authorized feed workflow with its in-memory snapshot.
