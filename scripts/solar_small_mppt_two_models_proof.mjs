@@ -17,7 +17,7 @@ function identityDiagnostics(html,p){
  const sku=n=>exact(n.sku,p.sku)||exact(n.productID,p.sku);
  const visible=html.replace(/<(script|style|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ')
    .replace(/<!--[\s\S]*?-->/g,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ');
- const literal=(s,t)=>new RegExp('(?:^|[^A-Za-z0-9])'+t.replace(/[.*+?^\x24{}()|[\]\\]/g,'\\const hosts={'battery-cz':'www.battery.cz','solar-import-cz':'www.solar-import.cz'};')+'(?:$|[^A-Za-z0-9])','i').test(s);
+ const literal=(s,t)=>s.split(/[^A-Za-z0-9]+/).includes(t);
  return {
   product_jsonld_count:products.length,
   structured_sku_matches:count(sku),
