@@ -8,16 +8,17 @@ const NEW='ca8ac01b70e6a018c0f4b6efe05f38a152e526db';
 const source=readFileSync('assets/js/bundle-composer-charge-reviewed.js');
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 assert.equal(blob(source),NEW);
+const live=process.argv.includes('--live');
 const oldGuard=readFileSync('assets/js/growatt-isc-purchase-guard-v1.js','utf8').trim();
 const additions=JSON.parse(readFileSync('ops/evidence/solar-five-goowei-reviewed-20261207.json','utf8')).products;
-const report={status:'not_verified',mode:'local_exact_inline_addition',pages:[],wordpress_writes:0,affiliate_clicks:0,analytics_posts:0};
+const report={status:'not_verified',mode:live?'public_production_no_injection':'local_exact_inline_addition',pages:[],wordpress_writes:0,affiliate_clicks:0,analytics_posts:0};
 mkdirSync('artifacts',{recursive:true});
 let browser;
 try{
  browser=await chromium.launch();
  for(const path of ['/','/solarni-sestava-na-chatu/']){
   let baseline;
-  for(const mode of ['live_baseline','reviewed_replacement']){
+  for(const mode of live?['production']:['live_baseline','reviewed_replacement']){
   const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:375,height:812}});
   let observed=null,replaced=0,inlineReplaced=0;
   await ctx.route('**/*',async r=>{
@@ -77,7 +78,7 @@ try{
     continue;
   }
   assert.equal(current.chargeGuard,true);
-  if(baseline.buyerPath)assert.equal(current.buyerPath,true,'Previously shoppable cottage path must remain');
+  if(baseline?.buyerPath)assert.equal(current.buyerPath,true,'Previously shoppable cottage path must remain');
 
   const proof=await page.evaluate(additions=>{
     const B=window.SolarExpertBundleComposer;
