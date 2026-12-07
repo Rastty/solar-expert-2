@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-07",
+  "technical_source": "https://www.victronenergy.com/media/pg/Manual_SmartSolar_MPPT_75-10_up_to_100-20/en/technical-specifications.html",
+  "production_release_authorized": false,
+  "source_status": "indexed_merchant_pages_identity_only",
+  "notes": [
+    "Archived indexed prices and availability are not current quote evidence. Do not copy indexed values into active catalog or assign verified_at.",
+    "Manufacturer current manual uses 10 A max PV Isc for 75/10; older merchant manual may state 13 A. Use conservative current manufacturer value; exact hardware and manual must be checked.",
+    "75/10 charge rating equals Goowei 20 Ah limit, but 190Wp panel exceeds nominal 145Wp and requires exact topology/electrical review; do not claim a complete combination.",
+    "100/15 charge rating is below 38Ah Goowei 19A limit; all electrical and battery discharge constraints still apply.",
+    "Both merchants same operator; no independent sourcing claim."
+  ],
+  "products": [
+    {
+      "id": "mppt-victron-75-10",
+      "sku": "E7354",
+      "name": "Victron SmartSolar MPPT 75/10",
+      "ean": "8719076040798",
+      "manufacturer_part_number": "SCC075010060R",
+      "battery_voltages": [
+        12,
+        24
+      ],
+      "rated_charge_a": 10,
+      "max_pv_voc_v": 75,
+      "max_pv_isc_a": 10,
+      "max_pv_w_by_voltage": {
+        "12": 145,
+        "24": 290
+      },
+      "offers": [
+        {
+          "merchant": "battery-cz",
+          "source_url": "https://www.battery.cz/victron-solarni-regulator-smartsolar-mppt-75-10--12-24v--10a/",
+          "indexed_price_czk": 1652,
+          "indexed_stock": "in_stock",
+          "index_age": "last month"
+        },
+        {
+          "merchant": "solar-import-cz",
+          "source_url": "https://www.solar-import.cz/regulatory/victron-energy-solarni-regulator-smartsolar-mppt-75-10--12-24v--10a/",
+          "indexed_price_czk": 1652,
+          "indexed_stock": "in_stock",
+          "index_age": "5 months"
+        }
+      ]
+    },
+    {
+      "id": "mppt-victron-100-15",
+      "sku": "E7356",
+      "name": "Victron SmartSolar MPPT 100/15",
+      "ean": "8719076040811",
+      "manufacturer_part_number": "SCC110015060R",
+      "battery_voltages": [
+        12,
+        24
+      ],
+      "rated_charge_a": 15,
+      "max_pv_voc_v": 100,
+      "max_pv_isc_a": 15,
+      "max_pv_w_by_voltage": {
+        "12": 220,
+        "24": 440
+      },
+      "offers": [
+        {
+          "merchant": "battery-cz",
+          "source_url": "https://www.battery.cz/victron-solarni-regulator-smartsolar-mppt-100-15--12-24v--15a/",
+          "indexed_price_czk": 2218,
+          "indexed_stock": "in_stock",
+          "index_age": "5 months"
+        },
+        {
+          "merchant": "solar-import-cz",
+          "source_url": "https://www.solar-import.cz/regulatory/victron-energy-solarni-regulator-smartsolar-mppt-100-15--12-24v--15a/",
+          "indexed_price_czk": 1506,
+          "indexed_stock": "in_stock",
+          "index_age": "today"
+        }
+      ]
+    }
+  ]
+}
