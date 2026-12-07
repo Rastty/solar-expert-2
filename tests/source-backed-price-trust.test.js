@@ -85,7 +85,9 @@ assert.equal(B.findBundleDeal([{...deal,offers:[noSource,wrongSource]}],
 
 const seed=JSON.parse(fs.readFileSync(path.join(__dirname,'..','assets/data/product-seed.json'),'utf8'));
 const rows=[...seed.products,...(seed.bundle_deals||[])].flatMap(p=>p.offers||[]);
-assert.equal(rows.length,52,'Real 52-offer catalogue has been maintained without inventing new sellers');
+assert.equal(rows.length,58,'Original 52 offers plus six exact Battery.cz listings');
+assert.equal(rows.filter(o=>o.verified_at==='2026-12-07').length,6);
+assert.ok(rows.filter(o=>o.verified_at==='2026-12-07').every(o=>o.merchant==='battery-cz'&&M.verificationState(o.verified_at,date)!=='fresh'),'New listings cannot be fresh at historical fixture date');
 assert(rows.every(o=>M.hasSellerSource(o)),
-  'All 52 currently accepted seller offers must retain exact external source-page evidence');
+  'All 58 currently accepted seller offers must retain exact external source-page evidence');
 console.log('PASS: source-backed price, genuine stock, trust score and bundle savings agree with actionable merchant quotes');
