@@ -85,8 +85,8 @@ assert.equal(A.resolveBundleDealOffer(deal,wrong).href,'#');
 // allowlist must not silently stop a paid retailer lane.
 const seed=JSON.parse(fs.readFileSync(path.join(__dirname,'..','assets/data/product-seed.json'),'utf8'));
 const rows=[...seed.products,...(seed.bundle_deals||[])].flatMap(x=>x.offers||[]);
-assert.equal(rows.length,58);
-assert.equal(rows.filter(row=>row.verified_at==='2026-12-07'&&row.merchant==='battery-cz').length,6);
+assert.equal(rows.length,68);
+assert.equal(rows.filter(row=>row.verified_at==='2026-12-07'&&row.merchant==='battery-cz').length,11);
 assert(rows.every(row=>M.hasSellerSource(row)),
   'Every real catalog quote belongs to its declared approved shop domain');
 console.log('PASS: seller-domain source integrity, correct shop CTAs, accurate prices and bundle savings');
