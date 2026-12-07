@@ -184,4 +184,28 @@ class FeedEvidence(unittest.TestCase):
         with self.assertRaises(m.Blocked):
             m.catalog_targets(c)
 
+
+    def test_exact_live_expansion_cohort(self):
+        rows=[]
+        pilot={pid:merchant for pid,_,merchant,_,_ in m.TARGETS}
+        for pid,(sku,tokens) in m.CATALOG_MODELS.items():
+            merchants=["battery-cz"] if pid in m.NEW_MODELS or pid=="inverter-rogerele-rep1500-24" else ["battery-cz","solar-import-cz"]
+            rows.append({"id":pid,"sku":sku,"offers":[{"merchant":merchant}
+                                                       for merchant in merchants]})
+        rows.append({"id":"panel-dah-555","offers":[]})
+        self.assertEqual(len(rows),30)
+        current=m.checked_catalog({"products":rows})
+        self.assertEqual(len(m.catalog_targets(current)),51)
+        self.assertEqual(len(m.checked_catalog({"products":[r for r in rows if r["id"] not in m.NEW_MODELS]})),24)
+        with self.assertRaises(m.Blocked):
+            m.checked_catalog({"products":rows[:-1]})
+        with self.assertRaises(m.Blocked):
+            m.checked_catalog({"products":rows+[rows[0]]})
+        with self.assertRaises(m.Blocked):
+            m.checked_catalog({"products":[{**r,"sku":"wrong"} if r["id"]=="inverter-victron-12-375" else r for r in rows]})
+        with self.assertRaises(m.Blocked):
+            m.checked_catalog({"products":[{**r,"offers":[{"merchant":"solar-import-cz"}]} if r["id"]=="inverter-victron-12-375" else r for r in rows]})
+        self.assertTrue(m.model_name_qualified("Victron Energy 12V/230V 300W ph12/375",m.NEW_MODELS["inverter-victron-12-375"][1]))
+        self.assertFalse(m.model_name_qualified("Victron Energy 24V/230V 300W ph24/375",m.NEW_MODELS["inverter-victron-12-375"][1]))
+
 if __name__=="__main__":unittest.main()
