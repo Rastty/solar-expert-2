@@ -37,7 +37,7 @@ jobs:
           node --check tools/solar-24v-seller-evidence.mjs
           node --test tests/solar-24v-seller-evidence.test.mjs
           python -m unittest discover -s tests -p 'test_solar_24v_authorized_feed_evidence.py' -v
-      - name: Authorized existing XML product feeds (exact 4 SKU, no merchant page automation)
+      - name: Authorized XML feeds (existing reviewed catalog plus exact 4-SKU pilot)
         env:
           BATTERY_CZ_FEED_URL: ${{ secrets.BATTERY_CZ_FEED_URL }}
           SOLAR_IMPORT_FEED_URL: ${{ secrets.SOLAR_IMPORT_FEED_URL }}
@@ -56,6 +56,18 @@ jobs:
             and .configured_secret_values_logged == false
             and (.rows | length) == 4
           ' artifacts/solar-24v-authorized-feed-evidence.json >/dev/null
+          jq -e '
+            .schema_version == 1
+            and .mode == "authorized_existing_catalog_offer_evidence"
+            and (.selected_sku_count >= 4 and .selected_sku_count <= 48)
+            and (.rows | length) == .selected_sku_count
+            and (.verified + .unknown) == .selected_sku_count
+            and .wordpress_writes == 0
+            and .affiliate_clicks == 0
+            and .affiliate_network_gets == 0
+            and .automatic_date_refresh == false
+            and .configured_secret_values_logged == false
+          ' artifacts/solar-authorized-catalog-feed-evidence.json >/dev/null
       - name: Operational evidence gate - never report unverified feeds as renewed prices
         if: github.event_name != 'pull_request'
         shell: bash
@@ -82,6 +94,7 @@ jobs:
           name: solar-24v-retailer-evidence-${{ github.run_id }}
           path: |
             artifacts/solar-24v-authorized-feed-evidence.json
+            artifacts/solar-authorized-catalog-feed-evidence.json
             artifacts/solar-24v-retailer-evidence.json
           retention-days: 21
           if-no-files-found: warn
