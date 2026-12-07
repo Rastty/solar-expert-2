@@ -24,7 +24,15 @@ try{
      const res=await r.fetch({maxRedirects:0}),body=await res.body();
      observed=blob(body);
      console.log('SOLAR_CHARGE_ASSET '+JSON.stringify({path,status:res.status(),blob:observed}));
-     if(res.status()!==200||observed!==OLD)return r.fulfill({response:res,body});
+     if(res.status()!==200||observed!==OLD){
+       // Capture only the bounded, already-public same-origin JavaScript,
+       // never HTML, headers, config, cookies or authenticated content.
+       if(res.status()===200&&observed==='28068a55c52e71a0bb5f6064fbd23ec6b0d6491e'&&
+          body.length<100000&&body.toString('utf8').startsWith('window.SolarExpertBundleComposer = {')){
+         writeFileSync('artifacts/solar-live-composer-baseline.js',body);
+       }
+       return r.fulfill({response:res,body});
+     }
      replaced++;
      return r.fulfill({response:res,body:source});
    }
