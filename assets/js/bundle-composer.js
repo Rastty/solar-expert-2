@@ -18,6 +18,27 @@ window.SolarExpertBundleComposer = {
     return true;
   },
 
+  // Explicitly reviewed current-limited battery models must not be sold
+  // with an uncontrolled or oversized charger. Legacy records without this
+  // opt-in retain their existing preliminary sizing behaviour, not a new
+  // claim that their charging compatibility has been verified.
+  batteryChargeCompatible(bank, inverter, controller, integrated) {
+    const battery=bank?.product;
+    if(!battery || battery.charge_limit_required!==true)return true;
+    const maximum=Number(battery.max_charge_a);
+    // Single-unit evidence only; never multiply the charge allowance by an
+    // unverified parallel topology or assume a BMS will regulate current.
+    if(bank.quantity!==1 || !Number.isFinite(maximum) || maximum<=0)return false;
+    // Integrated/AC charging may add currents. Do not equate PV input amps
+    // or solar-only output amps with an independently verified total.
+    if(integrated || inverter?.type!=='inverter' || inverter.charger!==false ||
+       inverter.ups===true || inverter.integrated_mppt)return false;
+    const output=Number(controller?.rated_charge_a);
+    // Use full nameplate output, not Wp/nominal voltage or an assumed
+    // software setting. A configured-current solution needs its own proof.
+    return controller?.type==='mppt' && Number.isFinite(output) && output>0 && output<=maximum;
+  },
+
   batteryBankCandidatesAll(products, sizing) {
     const matcher = window.SolarExpertProductMatcher;
     const all = [];
@@ -28,7 +49,7 @@ window.SolarExpertBundleComposer = {
       if (!product.max_discharge_a || !product.energy_wh) continue;
       if (matcher && matcher.availabilityRank(product) <= 0) continue;
 
-      const maxUnits = Math.max(1, Number(product.parallel_max_units || 1));
+      const maxUnits = product.charge_limit_required===true ? 1 : Math.max(1, Number(product.parallel_max_units || 1));
       const unitPrice = matcher ? matcher.effectivePrice(product) : Number(product.price_czk || Number.MAX_SAFE_INTEGER);
 
       for (let quantity = 1; quantity <= maxUnits; quantity++) {
@@ -307,6 +328,7 @@ window.SolarExpertBundleComposer = {
       // A first compatible product with an expired/missing seller quote must
       // not hide a later source-backed purchase path.
       let fallback=null;
+      let chargeLimitBlocked=false;
       const batteryCandidates = this.batteryBankCandidates(batteryProducts, sizing, tier);
       const inverterCandidates = this.tierProducts(inverters, tier);
 
@@ -329,6 +351,9 @@ window.SolarExpertBundleComposer = {
           const integrated = inverter.type === 'inverter_hybrid' && Boolean(inverter.integrated_mppt);
 
           if (integrated) {
+            if(!this.batteryChargeCompatible(batteryBank,inverter,null,true)){
+              chargeLimitBlocked=true;continue;
+            }
             const panelPlan = this.findPanelPlan(panels, sizing, inverter, true, tier);
             if (!panelPlan) continue;
 
@@ -407,6 +432,9 @@ window.SolarExpertBundleComposer = {
               ].map(r=>r.product)
             : this.tierProducts(mppts, tier);
           for (const mppt of mpptCandidates) {
+            if(!this.batteryChargeCompatible(batteryBank,inverter,mppt,false)){
+              chargeLimitBlocked=true;continue;
+            }
             const panelPlan = this.findPanelPlan(panels, sizing, mppt, false, tier);
             if (!panelPlan) continue;
 
@@ -471,7 +499,7 @@ window.SolarExpertBundleComposer = {
         tier,
         label: labels[tier],
         complete: false,
-        missing: ['kompatibilní panelové zapojení / MPPT evidence']
+        missing: [chargeLimitBlocked ? 'doložený limit nabíjecího proudu baterie / regulátoru' : 'kompatibilní panelové zapojení / MPPT evidence']
       };
     });
   }

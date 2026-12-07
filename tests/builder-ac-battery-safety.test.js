@@ -84,6 +84,37 @@ assert.equal(pumphouse.primaryShoppingList,null,
 assert(pumphouse.result.riskFlags.some(w=>w.includes('BMS')),
   'Explain the distinct battery surge-current constraint rather than silently dropping the bill');
 
+
+ // Reviewed single-unit current-limited models require a known non-charging
+ // standalone inverter and a controller whose full rated output fits.
+ const limited={...base,id:'limited-fixture',charge_limit_required:true,max_charge_a:20,parallel_max_units:4};
+ const bank={product:limited,quantity:1};
+ const inverter={type:'inverter',charger:false};
+ const mppt={type:'mppt',rated_charge_a:20};
+ assert.equal(B.batteryChargeCompatible(bank,inverter,mppt,false),true);
+ assert.equal(B.batteryChargeCompatible(bank,inverter,{...mppt,rated_charge_a:20.01},false),false);
+ assert.equal(B.batteryChargeCompatible(bank,inverter,{...mppt,rated_charge_a:0},false),false);
+ assert.equal(B.batteryChargeCompatible(bank,inverter,{...mppt,rated_charge_a:undefined},false),false);
+ assert.equal(B.batteryChargeCompatible(bank,{type:'inverter'},mppt,false),false);
+ assert.equal(B.batteryChargeCompatible(bank,{...inverter,charger:true},mppt,false),false);
+ assert.equal(B.batteryChargeCompatible(bank,{...inverter,ups:true},mppt,false),false);
+ assert.equal(B.batteryChargeCompatible(bank,{...inverter,integrated_mppt:{}},mppt,false),false);
+ assert.equal(B.batteryChargeCompatible(bank,inverter,mppt,true),false);
+ assert.equal(B.batteryChargeCompatible({...bank,quantity:2},inverter,mppt,false),false);
+ assert.equal(B.batteryChargeCompatible({product:{...limited,max_charge_a:null},quantity:1},inverter,mppt,false),false);
+ assert.equal(B.batteryChargeCompatible({product:base,quantity:1},{type:'inverter'},mppt,false),true,
+   'Legacy preliminary recommendations retain existing semantics');
+ assert.equal(B.batteryBankCandidatesAll([limited],{voltage:24,batteryKwh:2,inverterW:200}).length,0,
+   'Reviewed single-unit models cannot be combined merely because a parallel count exists');
+ const bankProduct={...limited,tier:'best',max_charge_a:10,energy_wh:2560,max_discharge_a:100};
+ const safeInv={...catalog.products.find(p=>p.id==='inverter-victron-24-1200'),tier:'best',charger:false};
+ const setup={voltage:24,batteryKwh:1,inverterW:300,peak:500,mpptA:10,panelWp:190};
+ const small=catalog.products.find(p=>p.id==='mppt-victron-100-20');
+ const panel=catalog.products.find(p=>p.id==='panel-victron-190');
+ const actual=B.compose([bankProduct,safeInv,{...small,tier:'best'},panel],setup);
+ assert(!actual.some(x=>x.complete),'Composer cannot publish a complete bundle above the charging ceiling');
+ assert(actual.some(x=>x.missing?.some(m=>m.includes('nabíjecího proudu'))),'Buyer gets charging constraint reason');
+
 const html=fs.readFileSync(path.join(__dirname,'..','template-parts/solar-builder.php'),'utf8');
 assert(html.includes('data-se-builder-ac-battery-assumptions="true"'));
 assert(html.includes('80 % využitelné') && html.includes('90 % účinností'));
