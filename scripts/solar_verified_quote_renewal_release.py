@@ -124,11 +124,27 @@ def preflight(user,password,original):
     print('Existing exact active snippet verified; paged inventory='+str(len(rows)))
     return existing
 
+def public_catalog():
+    # Use the same first-party exact GET contract as the successful feed preview.
+    try:
+        data=json.loads(feed.read_source(feed.REST,"application/json",feed.MAX_REST))
+    except feed.Blocked as exc:
+        # read_source emits fixed status codes only, never URL/headers/body.
+        raise Blocked("Public catalog "+str(exc)) from None
+    require(isinstance(data,dict) and isinstance(data.get("products"),list)
+            and len(data["products"])==24,"Public catalog cohort drift")
+    return data
+
 def prepare():
-    original=overlay.public_json()
+    print("QUOTE_STAGE public_catalog")
+    original=public_catalog()
     require(preview.identity(original)==OLD_HASH,'Old reviewed public catalog hash drift')
     snapshot={p['id']:p for p in original['products']}
+    print('QUOTE_STAGE authorized_feeds')
     evidence=feed.capture(full_catalog=True,catalog=snapshot)
+    for merchant,result in evidence['merchant_sources'].items():
+        print('QUOTE_FEED '+merchant+' status='+result['status'])
+    print('QUOTE_STAGE reviewed_delta')
     manifest=json.loads(preview.MANIFEST.read_text())
     candidate,summary=preview.plan(original,evidence,manifest,datetime.now(timezone.utc))
     require(preview.identity(candidate)==NEW_HASH,'New reviewed catalog hash drift')
@@ -147,12 +163,17 @@ def execute(user,password,apply=False):
     require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':apply,'revision':1,'mode':MODE},
             'Control not in exact expected state')
     original,candidate=prepare()
+    print('QUOTE_STAGE authenticated_inventory')
     old_code=preflight(user,password,original)
     NEW_CODE=overlay.php_source((json.dumps(candidate,ensure_ascii=False,separators=(',',':'))+'\n').encode())
     require(decode_source(NEW_CODE)==candidate,'Generated PHP payload mismatch')
     # Fresh exact source readback immediately before authorization. No changed
     # technical parameters, URLs or bundle records can pass the pinned hashes.
-    require(overlay.public_json()==original,'Concurrent catalog mutation')
+    require(public_catalog()==original,'Concurrent catalog mutation')
+    readback(user,password,old_code)
+    print('QUOTE_STAGE buyer_bridge')
+    overlay.page_readback()
+    require(public_catalog()==original,'Concurrent catalog mutation before activation')
     readback(user,password,old_code)
     if not apply:
         receipt('authenticated_preview_verified',old_hash=OLD_HASH,new_hash=NEW_HASH,renewed_offers=17)
@@ -162,7 +183,7 @@ def execute(user,password,apply=False):
             {'name':NAME,'code':NEW_CODE,'scope':'global','active':True,'desc':DESC})
     require(st in (200,201,204),'Ambiguous PUT result')
     readback(user,password,NEW_CODE)
-    require(overlay.public_json()==candidate,'Public catalog exact readback mismatch')
+    require(public_catalog()==candidate,'Public catalog exact readback mismatch')
     overlay.page_readback()
     receipt('wp_verified',old_hash=OLD_HASH,new_hash=NEW_HASH,renewed_offers=17,
             availability_changes=1,price_changes=0)
@@ -172,5 +193,5 @@ if __name__=='__main__':
         require(sys.argv[1:] in (['--review'],['--apply']),'Unknown invocation')
         execute(os.environ.get('SOLAR_WP_USER',''),os.environ.get('SOLAR_WP_APP_PASSWORD',''),sys.argv[1:]==['--apply'])
     except (Blocked,overlay.Blocked,preview.Blocked,feed.Blocked,ValueError,TypeError,KeyError,OSError) as exc:
-        receipt('blocked_no_retry',reason=str(exc) if isinstance(exc,Blocked) else type(exc).__name__)
+        receipt('blocked_no_retry',reason=str(exc) if isinstance(exc,(Blocked,preview.Blocked,overlay.Blocked,feed.Blocked)) else type(exc).__name__)
         sys.exit(2)
