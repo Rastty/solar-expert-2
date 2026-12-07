@@ -1,0 +1,25 @@
+name: Solar small MPPT source proof
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ops/evidence/solar-small-mppt-candidate-20261207.json'
+      - 'scripts/solar_small_mppt_source_proof.mjs'
+      - '.github/workflows/solar-small-mppt-source-proof.yml'
+permissions:
+  contents: read
+jobs:
+  source-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node scripts/solar_small_mppt_source_proof.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-small-mppt-source-proof-${{ github.run_id }}
+          path: artifacts/solar-small-mppt-source-proof.json
+          retention-days: 21
