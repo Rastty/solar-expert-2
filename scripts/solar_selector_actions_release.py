@@ -94,10 +94,12 @@ def public(path):
             raw=res.read(1500001)
             require(res.status==200 and res.url==url and len(raw)<=1500000 and
                     'text/html' in res.headers.get('Content-Type','').lower(),
-                    'Public article HTTP/identity changed')
+                    f'Public preflight {path} HTTP/identity changed')
             return raw.decode('utf-8','replace')
-    except (error.HTTPError,error.URLError,OSError,TimeoutError):
-        raise Blocked('Public article unavailable; no write') from None
+    except error.HTTPError as exc:
+        raise Blocked(f'Public preflight {path} HTTP {exc.code}; no retry') from None
+    except (error.URLError,OSError,TimeoutError) as exc:
+        raise Blocked(f'Public preflight {path} {type(exc).__name__}; no retry') from None
 
 
 OLD_CODE=(ROOT/'content/snippets/selector-ux-v2-guides.php').read_text(encoding='utf-8')
