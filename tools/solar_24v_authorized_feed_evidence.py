@@ -237,9 +237,9 @@ def parse_exact_feed(feed_bytes,products,merchant,host,targets=TARGETS):
             "availability":availability if price and availability else None,"matching":diagnostic}
     return len(items),evidence
 
-def capture(environ=os.environ, now=None, full_catalog=False):
+def capture(environ=os.environ, now=None, full_catalog=False, catalog=None):
     now=now or datetime.now(timezone.utc)
-    catalog=load_rest()
+    catalog=load_rest() if catalog is None else catalog
     targets=catalog_targets(catalog) if full_catalog else TARGETS
     rows=[]
     merchant_summaries={}
@@ -316,7 +316,11 @@ def pilot_report(full):
 
 def main():
     try:
-        full=capture(full_catalog=True)
+        # One public catalog snapshot and one GET per authorized merchant.
+        original=json.loads(read_source(REST,"application/json",MAX_REST))
+        require(isinstance(original.get("products"),list) and len(original["products"])==24
+                and len({p["id"] for p in original["products"]})==24,"live_rest_catalog_cohort_changed")
+        full=capture(full_catalog=True,catalog={p["id"]:p for p in original["products"]})
         report=pilot_report(full)
         CATALOG_OUT.parent.mkdir(parents=True,exist_ok=True)
         CATALOG_OUT.write_text(json.dumps(full,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
@@ -344,5 +348,16 @@ def main():
             " observed_price="+str(row.get("observed_price_czk","unknown"))+
             " matching="+json.dumps(row.get("matching",{}),sort_keys=True,separators=(",",":")))
     if report.get("status")=="blocked_no_write":sys.exit(2)
+    if sys.argv[1:]==["--preview-renewal"]:
+        # Import late: normal scheduled evidence remains independent of dated preview.
+        from scripts import solar_verified_quote_renewal_preview as preview
+        try:
+            preview.write_preview(original,full)
+        except (preview.Blocked,Blocked,ValueError,TypeError,KeyError,OSError) as exc:
+            print("SOLAR_QUOTE_RENEWAL_PREVIEW status=blocked_no_write reason="+
+                  (str(exc) if isinstance(exc,preview.Blocked) else type(exc).__name__))
+            sys.exit(2)
+    elif sys.argv[1:]:
+        sys.exit(2)
 
 if __name__=="__main__":main()
