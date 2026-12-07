@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 2,
   "mode": "one_existing_selector_actions_recovery_put",
   "source_blob_sha1": "68676c9b6d64b3444643a7142a49bd6035a4043c"
