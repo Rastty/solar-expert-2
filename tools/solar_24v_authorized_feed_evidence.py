@@ -237,9 +237,9 @@ def parse_exact_feed(feed_bytes,products,merchant,host,targets=TARGETS):
             "availability":availability if price and availability else None,"matching":diagnostic}
     return len(items),evidence
 
-def capture(environ=os.environ, now=None, full_catalog=False):
+def capture(environ=os.environ, now=None, full_catalog=False, catalog=None):
     now=now or datetime.now(timezone.utc)
-    catalog=load_rest()
+    catalog=load_rest() if catalog is None else catalog
     targets=catalog_targets(catalog) if full_catalog else TARGETS
     rows=[]
     merchant_summaries={}
