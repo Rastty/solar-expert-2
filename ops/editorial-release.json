@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-home-backup-buyer-20261206-v1.json",
-  "activation_revision": 32,
-  "notice": "REV32 one new Czech household outage backup article, exact reviewed source PR #638 and manifest #639. Authenticated slug absence and 24h cadence, immutable SHA, encrypted prewrite, one POST, authenticated/public readback; never replay. No theme, catalog or affiliate events."
+  "manifest": "ops/editorial-manifests/solar-lfp100-buyer-20261207-v1.json",
+  "activation_revision": 33,
+  "notice": "REV33 exact reviewed Czech LiFePO4 12V 100Ah comparison #641 and #644. Do not merge before Dec7 15:15:18 UTC, actual authenticated 24h cadence required. No replay. One native post with existing monetized internal guides, independent exact post-ID offer overlay after verified publication."
 }
