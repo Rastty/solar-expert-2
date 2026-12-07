@@ -158,4 +158,30 @@ class FeedEvidence(unittest.TestCase):
         self.assertIsNone(row["price_czk"])
         self.assertNotIn("wrong-path",str(row))
 
+    def test_full_catalog_cohort_and_pilot_projection(self):
+        c=catalog()
+        c["battery-goowei-12-100"]={"id":"battery-goowei-12-100","sku":"E8282",
+             "offers":[{"merchant":"battery-cz","source_url":"https://www.battery.cz/safe-extra/",
+                        "price_czk":8650,"availability":"in_stock","verified_at":"2026-11-07"}]}
+        body=("<SHOP>"+xml_item("E8282","GOOWEI CNLFP100-12.8",
+             "https://www.battery.cz/safe-extra/","8650")+"</SHOP>").encode()
+        solar=("<SHOP>"+xml_item("E8934","Victron panel 190 W",
+             "https://www.solar-import.cz/safe-product-E8934/","2251")+"</SHOP>").encode()
+        env={"BATTERY_CZ_FEED_URL":"https://www.battery.cz/export.xml?hash=fixture",
+             "SOLAR_IMPORT_FEED_URL":"https://www.solar-import.cz/export.xml?hash=fixture"}
+        with patch.object(m,"load_rest",return_value=c),patch.object(
+                m,"read_source",side_effect=[body,solar]) as reader:
+            full=m.capture(env,full_catalog=True)
+        self.assertEqual(reader.call_count,2)
+        self.assertEqual(full["selected_sku_count"],5)
+        self.assertEqual(full["verified"],2)
+        self.assertEqual(full["unknown"],3)
+        self.assertEqual(full["wordpress_writes"],0)
+        self.assertEqual(m.pilot_report(full)["verified"],1)
+        self.assertEqual(m.pilot_report(full)["selected_sku_count"],4)
+        self.assertNotIn("hash=fixture",str(full))
+        c["battery-goowei-12-100"]["sku"]="wrong"
+        with self.assertRaises(m.Blocked):
+            m.catalog_targets(c)
+
 if __name__=="__main__":unittest.main()
