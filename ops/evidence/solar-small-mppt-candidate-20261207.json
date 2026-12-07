@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-07",
+  "production_release_authorized": false,
+  "source_status": "indexed_merchant_page_not_direct_quote",
+  "candidates": [
+    {
+      "id": "mppt-victron-75-15",
+      "type": "mppt",
+      "name": "Victron SmartSolar MPPT 75/15",
+      "merchant": "vselektro-eu",
+      "sku": "090031305",
+      "ean": "8719076040804",
+      "source_url": "https://www.vselektro.eu/solarni-regulator-victron-energy-mppt-smartsolar-75v-15a/",
+      "merchant_display_price_czk": 1727,
+      "merchant_display_stock": "in_stock",
+      "price_status": "unverified_direct_fetch",
+      "battery_voltages": [
+        12,
+        24
+      ],
+      "rated_charge_a": 15,
+      "max_pv_voc_v": 75,
+      "max_pv_isc_a": 15,
+      "max_pv_w_by_voltage": {
+        "12": 220,
+        "24": 440
+      },
+      "technical_source_url": "https://www.victronenergy.com/media/pg/Manual_SmartSolar_MPPT_75-10_up_to_100-20/en/technical-specifications.html",
+      "note": "Verify cold Voc, total PV Isc, start Vbat+5V, manufacturer charge profile and battery current; not complete compatibility. 38Ah Goowei limit 19A permits 15A on current alone; 20Ah limit 10A rejects."
+    }
+  ],
+  "held": [
+    {
+      "model": "SmartSolar 75/10",
+      "reason": "No exact authorized merchant quote; 145/290Wp nominal, 75V Voc, 10A Isc/current; no automatic pairing until panel and all limits verified."
+    },
+    {
+      "model": "SmartSolar 100/15",
+      "reason": "No exact reviewed approved merchant listing found."
+    }
+  ],
+  "feed_diagnostic": {
+    "observation_artifact_id": 16075238435,
+    "observed_rows": 61,
+    "verified": 33,
+    "unknown": 28,
+    "exact_original_xml": {
+      "sku": "E8203",
+      "merchant": "battery-cz",
+      "name": "Kosun Měnič napětí výkon 3000W čistý sinus UPS DC48V/AC230V USB černo-zelený KOS3000-48",
+      "ean": "8595669503761",
+      "price_czk": 7990,
+      "delivery_date": "0",
+      "source_url": "https://www.battery.cz/kosun-menic-napeti-s-nabijeckou-dc48v-ac230v--3000w/"
+    },
+    "note": "Specific model token can be qualified by exact KOS3000-48, DC48V, 3000W, Kosun; require unchanged exact source path. E8221 solar-import path discrepancy held pending actual live URL."
+  }
+}
