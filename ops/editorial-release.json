@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-lfp100-buyer-20261207-v1.json",
-  "activation_revision": 33,
-  "notice": "REV33 exact reviewed Czech LiFePO4 12V 100Ah comparison #641 and #644. Do not merge before Dec7 15:15:18 UTC, actual authenticated 24h cadence required. No replay. One native post with existing monetized internal guides, independent exact post-ID offer overlay after verified publication."
+  "manifest": "ops/editorial-manifests/solar-home-backup-lfp100-20261207-v1.json",
+  "activation_revision": 34,
+  "notice": "REV34 exact existing WP #1664 post_update, reviewed source #701 and immutable manifest #702; authenticated original SHA/modified CAS, encrypted prewrite, one POST, authenticated/public readback; never replay. No new post, theme, catalog or affiliate events; 24h new-post cadence unchanged."
 }
