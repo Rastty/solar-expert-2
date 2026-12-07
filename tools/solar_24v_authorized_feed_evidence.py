@@ -27,6 +27,7 @@ from xml.etree import ElementTree as ET
 
 SITE="https://solar-expert.cz"
 REST=SITE+"/wp-json/solar-quote-overlay/v2/catalog"
+EXPANDED_REST=REST+"-charge-safe"
 OUT=Path("artifacts/solar-24v-authorized-feed-evidence.json")
 MAX_FEED=25_000_000
 MAX_REST=650_000
@@ -80,6 +81,15 @@ NEW_MODELS={
 }
 CATALOG_MODELS.update(NEW_MODELS)
 LIVE_IDS=LEGACY_IDS|frozenset(NEW_MODELS)
+BATTERY_MODELS={
+    "battery-goowei-12-20":("E8278",("goowei","cnlfp20-12.8")),
+    "battery-goowei-12-38":("E8279",("goowei","cnlfp38-12.8")),
+    "battery-goowei-12-50":("E8280",("goowei","cnlfp50-12.8")),
+    "battery-goowei-12-75":("E8281",("goowei","cnlfp75-12.8")),
+    "battery-goowei-12-250":("E8287",("goowei","cnlfp250-12.8")),
+}
+CATALOG_MODELS.update(BATTERY_MODELS)
+EXPANDED_IDS=LIVE_IDS|frozenset(BATTERY_MODELS)
 
 def checked_catalog(data):
     require(isinstance(data,dict) and isinstance(data.get("products"),list),
@@ -88,14 +98,19 @@ def checked_catalog(data):
     require(all(isinstance(p,dict) and isinstance(p.get("id"),str) for p in products),
             "live_rest_catalog_cohort_changed")
     rows={p["id"]:p for p in products}
-    require(len(rows)==len(products) and frozenset(rows) in (LEGACY_IDS,LIVE_IDS),
+    require(len(rows)==len(products) and frozenset(rows) in (LEGACY_IDS,LIVE_IDS,EXPANDED_IDS),
             "live_rest_catalog_cohort_changed")
-    expected=45 if frozenset(rows)==LEGACY_IDS else 51
+    expected={LEGACY_IDS:45,LIVE_IDS:51,EXPANDED_IDS:61}[frozenset(rows)]
     require(len(catalog_targets(rows))==expected,"catalog_offer_cohort_changed")
     for pid in NEW_MODELS.keys() & rows.keys():
         offers=rows[pid].get("offers",[])
         require(len(offers)==1 and offers[0].get("merchant")=="battery-cz",
                 "unreviewed_new_catalog_merchant")
+    for pid in BATTERY_MODELS.keys() & rows.keys():
+        offers=rows[pid].get("offers",[])
+        require(len(offers)==2 and {o.get("merchant") for o in offers}==set(FEEDS) and
+                rows[pid].get("charge_limit_required") is True and rows[pid].get("parallel_max_units")==1,
+                "unreviewed_expanded_battery")
     return rows
 
 CATALOG_OUT=Path("artifacts/solar-authorized-catalog-feed-evidence.json")
@@ -113,7 +128,7 @@ def catalog_targets(catalog):
         for merchant in merchants:
             selected=pilot.get((pid,merchant),(sku,tokens,1))
             targets.append((pid,selected[0],merchant,selected[1],selected[2]))
-    require(set(pilot).issubset({(p,m) for p,_,m,_,_ in targets}) and 4<=len(targets)<=51,
+    require(set(pilot).issubset({(p,m) for p,_,m,_,_ in targets}) and 4<=len(targets)<=61,
             "catalog_offer_cohort_changed")
     return tuple(targets)
 
@@ -154,6 +169,14 @@ def read_source(url,accept,limit):
 def load_rest():
     data=json.loads(read_source(REST,"application/json",MAX_REST))
     return checked_catalog(data)
+
+def load_expanded():
+    # Normal scheduled monitoring must not silently fall back to the legacy
+    # catalog: an unavailable expanded route is a visible operational block.
+    data=json.loads(read_source(EXPANDED_REST,"application/json",MAX_REST))
+    rows=checked_catalog(data)
+    require(frozenset(rows)==EXPANDED_IDS,"expanded_rest_catalog_cohort_changed")
+    return data,rows
 
 def local(tag):
     return str(tag).split("}")[-1].split(":")[-1].upper()
@@ -345,9 +368,19 @@ def pilot_report(full):
 
 def main():
     try:
-        # One public catalog snapshot and one GET per authorized merchant.
-        original=json.loads(read_source(REST,"application/json",MAX_REST))
-        full=capture(full_catalog=True,catalog=checked_catalog(original))
+        # Preserve the historical exact legacy renewal-preview contract.
+        # Ordinary evidence uses the actual expanded consumer route.
+        if sys.argv[1:]==["--preview-renewal"]:
+            original=json.loads(read_source(REST,"application/json",MAX_REST))
+            rows=checked_catalog(original)
+            require(frozenset(rows) in (LEGACY_IDS,LIVE_IDS),"legacy_preview_cohort_changed")
+            route="legacy"
+        else:
+            original,rows=load_expanded()
+            route="charge_safe"
+        full=capture(full_catalog=True,catalog=rows)
+        full["catalog_route"]=route
+        full["catalog_product_count"]=len(rows)
         report=pilot_report(full)
         CATALOG_OUT.parent.mkdir(parents=True,exist_ok=True)
         CATALOG_OUT.write_text(json.dumps(full,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
