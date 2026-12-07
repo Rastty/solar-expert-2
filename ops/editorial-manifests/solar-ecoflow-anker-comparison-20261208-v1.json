@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_create",
+  "operation_id": "solar-ecoflow-anker-comparison-20261208-v1",
+  "slug": "ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "EcoFlow DELTA 3 Plus vs. Anker SOLIX C1000 Gen 2: srovnání nabíjecích stanic",
+  "excerpt": "Dvě nabíjecí stanice s kapacitou 1 024 Wh: porovnejte výkon, skutečnou výdrž, solární dobíjení, hmotnost a rozšíření kapacity pro chatu, kempování i zálohu.",
+  "source_commit": "26abf61d114512a0edc72ec2f278a26358866e0c",
+  "source_file": "content/rewrites/ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2.html",
+  "source_sha256": "c0aad43e6e549e677f5ff8d21bdb324b1d995260bb914f43dd9f9e75a0e0792d",
+  "expect_absent": true
+}
