@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
 import {qualifySchema,parseProductJsonLd} from '../tools/solar-24v-seller-evidence.mjs';
 const m=JSON.parse(readFileSync('ops/evidence/solar-small-mppt-two-models-20261207.json','utf8'));
 assert.equal(m.production_release_authorized,false);
@@ -61,6 +62,10 @@ for(const p of m.products){
     const chunks=[];let size=0;for await(const chunk of r.body){size+=chunk.length;if(size>2000000)throw Error('response_over_size_limit');chunks.push(Buffer.from(chunk));}
     const html=Buffer.concat(chunks).toString('utf8');
     row.identity_diagnostics=identityDiagnostics(html,p);
+    const model=p.sku==='E7354'?'75/10':'100/15';
+    const detail=spawnSync('python3',['scripts/solar_shoptet_detail_evidence.py',u.href,p.sku,p.ean,p.manufacturer_part_number,model],{input:html,encoding:'utf8',timeout:10000,maxBuffer:16000});
+    if(detail.status===0)row.scoped_detail=JSON.parse(detail.stdout);
+    else row.scoped_detail={status:'scoped_parser_failed'};
     const q=qualifySchema(html,p.sku);
     row.status=q.status;
     if(q.status==='verified_source_quote'){row.price_czk=q.price_czk;row.availability=q.availability;row.observed_at_utc=new Date().toISOString();}
@@ -69,5 +74,5 @@ for(const p of m.products){
   result.rows.push(row);
  }
 }
-assert.equal(result.rows.length,4);result.verified=result.rows.filter(x=>x.status==='verified_source_quote').length;
+assert.equal(result.rows.length,4);assert.ok(result.rows.every(x=>x.scoped_detail?.status!=='scoped_parser_failed'),'scoped_parser_failed');result.scoped_candidates=result.rows.filter(x=>x.scoped_detail?.status==='scoped_detail_candidate').length;result.verified=result.rows.filter(x=>x.status==='verified_source_quote').length;
 mkdirSync('artifacts',{recursive:true});writeFileSync('artifacts/solar-small-mppt-two-models-proof.json',JSON.stringify(result,null,2)+'\n');console.log('SOLAR_SMALL_MPPT_TWO_MODELS '+JSON.stringify(result));
