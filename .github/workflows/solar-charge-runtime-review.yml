@@ -1,0 +1,46 @@
+name: Solar scoped charge runtime authenticated review
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/solar_charge_runtime_review.py'
+      - 'scripts/solar_charge_runtime_inline_preview.mjs'
+      - '.github/workflows/solar-charge-runtime-review.yml'
+permissions:
+  contents: read
+concurrency:
+  group: solar-editorial-wp-single-writer
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m py_compile scripts/solar_charge_runtime_review.py
+          node --check scripts/solar_charge_runtime_inline_preview.mjs
+      - name: Existing exact active snippet and scoped candidate source
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+        run: |
+          python -m scripts.solar_charge_runtime_review
+          php -l artifacts/solar-charge-runtime-candidate.php
+          jq -e '.status == "authenticated_preview_verified" and .put_attempts == 0 and .production_release_authorized == false' artifacts/solar-charge-runtime-review.json
+      - name: Exact inline preview with positive and negative charge cases
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_charge_runtime_inline_preview.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-charge-runtime-review-${{ github.run_id }}
+          path: |
+            artifacts/solar-charge-runtime-review.json
+            artifacts/solar-charge-guard-preview.json
+          retention-days: 21
