@@ -61,7 +61,7 @@ test('second seller-page audit is exact, distinct and genuinely dated',()=>{
  assert.equal(seen.size,20);
  assert.equal(catalog.products.flatMap(p=>p.offers||[]).filter(o=>o.verified_at===CHECKED_AT).length,45);
  const later=catalog.products.flatMap(p=>p.offers||[]).filter(o=>o.verified_at==='2026-12-07');
- assert.equal(later.length,6,'Six December 7 additions must be distinct from November receipts');
+ assert.equal(later.length,16,'Sixteen December 7 offers must be distinct from November receipts');
  const remaining=catalog.products.flatMap(p=>p.offers||[]).filter(o=>o.verified_at!==CHECKED_AT&&o.verified_at!=='2026-12-07');
  assert.equal(remaining.length,3);
  assert.ok(remaining.every(o=>o.verified_at===PYLONTECH_RECHECK),'Two Pylontech and one Victron 190W retailer offers have newer evidence');
