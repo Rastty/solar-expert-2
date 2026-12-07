@@ -1,0 +1,50 @@
+name: Solar charge guard live asset preview
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/js/bundle-composer-charge-reviewed.js'
+      - 'ops/evidence/solar-five-goowei-reviewed-20261207.json'
+      - 'scripts/solar_charge_guard_live_preview.mjs'
+      - '.github/workflows/solar-charge-guard-live-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_charge_guard_live_preview.mjs
+      - name: Identify exact public baseline in repository history
+        if: always()
+        run: |
+          set -euo pipefail
+          if [[ -f artifacts/solar-live-composer-baseline.js ]]; then
+            test "$(git hash-object artifacts/solar-live-composer-baseline.js)" = 28068a55c52e71a0bb5f6064fbd23ec6b0d6491e
+            if git cat-file -e 28068a55c52e71a0bb5f6064fbd23ec6b0d6491e 2>/dev/null; then
+              echo 'SOLAR_COMPOSER_BASELINE git_object_present=true'
+              git log --all --find-object=28068a55c52e71a0bb5f6064fbd23ec6b0d6491e --format='%H %s' -- assets/js/bundle-composer.js | head -12 || true
+            fi
+            if git cat-file -e 969c0d6e27fa1940710b598468eaf346b042d5d2 2>/dev/null; then
+              git cat-file blob 969c0d6e27fa1940710b598468eaf346b042d5d2 >/tmp/solar-known-composer.js
+              diff -u /tmp/solar-known-composer.js artifacts/solar-live-composer-baseline.js >artifacts/solar-live-composer-diff.txt || test "$?" = 1
+              head -160 artifacts/solar-live-composer-diff.txt
+            fi
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-charge-guard-preview-${{ github.run_id }}
+          path: |
+            artifacts/solar-charge-guard-preview.json
+            artifacts/solar-live-composer-baseline.js
+            artifacts/solar-live-composer-diff.txt
+          retention-days: 21
