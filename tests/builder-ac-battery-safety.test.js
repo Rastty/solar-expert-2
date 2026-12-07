@@ -115,6 +115,17 @@ assert(pumphouse.result.riskFlags.some(w=>w.includes('BMS')),
  assert(!actual.some(x=>x.complete),'Composer cannot publish a complete bundle above the charging ceiling');
  assert(actual.some(x=>x.missing?.some(m=>m.includes('nabíjecího proudu'))),'Buyer gets charging constraint reason');
 
+
+ const newModels=['20','38','50','75','250'].map(ah=>catalog.products.find(p=>p.id==='battery-goowei-12-'+ah));
+ assert(newModels.every(p=>p&&p.charge_limit_required===true&&p.parallel_max_units===1&&p.offers.length===2));
+ assert.deepEqual(newModels.map(p=>p.max_charge_a),[10,19,25,37.5,120]);
+ assert.deepEqual(newModels.map(p=>p.max_discharge_a),[20,20,40,60,120]);
+ assert.deepEqual(newModels.map(p=>p.energy_wh),[256,486.4,640,947.2,3200]);
+ const verifiedInverter=catalog.products.find(p=>p.id==='inverter-victron-12-375');
+ assert.equal(verifiedInverter.charger,false);
+ const mppt20=catalog.products.find(p=>p.id==='mppt-victron-100-20');
+ assert.deepEqual(newModels.map(product=>B.batteryChargeCompatible({product,quantity:1},verifiedInverter,mppt20,false)),[false,false,true,true,true]);
+
 const html=fs.readFileSync(path.join(__dirname,'..','template-parts/solar-builder.php'),'utf8');
 assert(html.includes('data-se-builder-ac-battery-assumptions="true"'));
 assert(html.includes('80 % využitelné') && html.includes('90 % účinností'));
