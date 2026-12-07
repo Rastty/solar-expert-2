@@ -41,6 +41,51 @@ TARGETS=(
     ("panel-victron-190","E8934","solar-import-cz",("victron","190w"),4),
 )
 
+# Explicit reviewed catalog model identities; no automatic onboarding from feed names.
+CATALOG_MODELS={
+    "battery-goowei-12-100":("E8282",("goowei","cnlfp100-12.8")),
+    "battery-goowei-12-200":("E8284",("goowei","cnlfp200-12.8")),
+    "battery-goowei-24-50":("E8285",("goowei","cnlfp50-25.6")),
+    "battery-goowei-24-100":("E8286",("goowei","cnlfp100-25.6")),
+    "battery-pylontech-us5000":("E8221",("pylontech","us5000")),
+    "battery-seplos-pusung-48":("E7884",("seplos","pusung-s")),
+    "battery-seplos-polo-w-48":("E8190",("seplos","polo-w")),
+    "panel-victron-190":("E8934",("victron","190w")),
+    "mppt-victron-100-20":("E7357",("victron","smartsolar","100/20")),
+    "mppt-victron-100-30":("E7358",("victron","smartsolar","100/30")),
+    "mppt-victron-100-50":("E7359",("victron","smartsolar","100/50")),
+    "mppt-victron-150-35":("E7783",("victron","smartsolar","150/35")),
+    "mppt-victron-150-70":("E7785",("victron","smartsolar","150/70","ve.can")),
+    "mppt-victron-250-100":("E7786",("victron","smartsolar","250/100","ve.can")),
+    "inverter-victron-24-1200":("E7540",("victron","1200","24v")),
+    "inverter-victron-48-1200":("E8930",("victron","1200","48v")),
+    "inverter-kosun-48-3000":("E8203",("kosun","48v","3000w")),
+    "inverter-growatt-48-3500":("E8053",("growatt","spf","3500es","48v")),
+    "inverter-growatt-48-6000":("E8667",("growatt","spf","6000","es","plus","48v")),
+    "inverter-kosun-12-1000":("E8689",("kosun","12v","1000w")),
+    "inverter-rogerele-rep1000-12":("E7927",("rogerele","rep1000-12")),
+    "inverter-rogerele-rep1500-24":("E7934",("rogerele","rep1500-24")),
+    "inverter-rogerele-rep2000-24":("E7935",("rogerele","rep2000-24")),
+}
+CATALOG_OUT=Path("artifacts/solar-authorized-catalog-feed-evidence.json")
+
+def catalog_targets(catalog):
+    targets=[]
+    pilot={(p,m):(sku,tokens,qty) for p,sku,m,tokens,qty in TARGETS}
+    for pid,product in sorted(catalog.items()):
+        merchants=[o.get("merchant") for o in product.get("offers",[]) if o.get("merchant") in FEEDS]
+        if not merchants:continue
+        require(pid in CATALOG_MODELS and len(merchants)==len(set(merchants)),
+                "unreviewed_or_duplicate_catalog_identity")
+        sku,tokens=CATALOG_MODELS[pid]
+        require(product.get("sku")==sku,"live_rest_model_identity_changed")
+        for merchant in merchants:
+            selected=pilot.get((pid,merchant),(sku,tokens,1))
+            targets.append((pid,selected[0],merchant,selected[1],selected[2]))
+    require(set(pilot).issubset({(p,m) for p,_,m,_,_ in targets}) and 4<=len(targets)<=48,
+            "catalog_offer_cohort_changed")
+    return tuple(targets)
+
 class Blocked(RuntimeError): pass
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs): return None
@@ -138,7 +183,7 @@ def canonical_path(url,expected_host):
     except (TypeError,ValueError):
         return None
 
-def parse_exact_feed(feed_bytes,products,merchant,host):
+def parse_exact_feed(feed_bytes,products,merchant,host,targets=TARGETS):
     require(len(feed_bytes)<=MAX_FEED,"feed_oversize")
     require(b"<!DOCTYPE" not in feed_bytes.upper() and
             b"<!ENTITY" not in feed_bytes.upper(),"unsafe_xml_doctype_or_entity")
@@ -148,7 +193,7 @@ def parse_exact_feed(feed_bytes,products,merchant,host):
            if local(item.tag) in ("SHOPITEM","ITEM")]
     require(0<len(items)<200000,"unexpected_feed_item_count")
     evidence={}
-    for pid,sku,seller,tokens,qty in TARGETS:
+    for pid,sku,seller,tokens,qty in targets:
         if seller!=merchant:continue
         product=products.get(pid)
         require(product and product.get("sku")==sku,
@@ -192,16 +237,17 @@ def parse_exact_feed(feed_bytes,products,merchant,host):
             "availability":availability if price and availability else None,"matching":diagnostic}
     return len(items),evidence
 
-def capture(environ=os.environ, now=None):
+def capture(environ=os.environ, now=None, full_catalog=False):
     now=now or datetime.now(timezone.utc)
     catalog=load_rest()
+    targets=catalog_targets(catalog) if full_catalog else TARGETS
     rows=[]
     merchant_summaries={}
     for merchant,(secret_key,host) in FEEDS.items():
         secret=environ.get(secret_key,"")
         if not secret:
             merchant_summaries[merchant]={"status":"feed_secret_missing"}
-            for pid,sku,m,_,qty in TARGETS:
+            for pid,sku,m,_,qty in targets:
                 if m==merchant:
                     rows.append({"id":pid,"merchant":m,"sku":sku,"qty":qty,
                         "status":"not_configured","observed_at_utc":None})
@@ -209,10 +255,10 @@ def capture(environ=os.environ, now=None):
         try:
             url=secure_url(secret,host)
             data=read_source(url,"application/xml,text/xml",MAX_FEED)
-            item_count,found=parse_exact_feed(data,catalog,merchant,host)
+            item_count,found=parse_exact_feed(data,catalog,merchant,host,targets)
             merchant_summaries[merchant]={"status":"parsed","items":item_count,
                 "content_sha256":hashlib.sha256(data).hexdigest()}
-            for pid,sku,m,_,qty in TARGETS:
+            for pid,sku,m,_,qty in targets:
                 if m!=merchant:continue
                 product=catalog[pid]
                 quote=next(o for o in product["offers"] if o["merchant"]==m)
@@ -241,26 +287,43 @@ def capture(environ=os.environ, now=None):
                 "catalog_seller_row_not_unique","catalog_source_path_untrusted") and not re.fullmatch(r"source_http_[345]\d{2}",reason):
                 reason="unverified_feed_condition"
             merchant_summaries[merchant]={"status":reason}
-            for pid,sku,m,_,qty in TARGETS:
+            for pid,sku,m,_,qty in targets:
                 if m==merchant:rows.append({"id":pid,"sku":sku,"merchant":m,
                     "qty":qty,"status":"feed_unverified","observed_at_utc":None})
     rows.sort(key=lambda row:row["id"])
-    require(len(rows)==4,"incomplete_four_product_accounting")
+    require(len(rows)==len(targets),"incomplete_offer_accounting")
     verified=sum(row["status"] in ("same_quote","quote_changed") for row in rows)
     return {
-      "schema_version":1,"mode":"authorized_2_merchant_xml_feed_quote_evidence",
+      "schema_version":1,"mode":"authorized_existing_catalog_offer_evidence" if full_catalog else "authorized_2_merchant_xml_feed_quote_evidence",
       "observed_run_at_utc":now.isoformat(),
       "merchant_sources":merchant_summaries,"rows":rows,
-      "selected_sku_count":4,"verified":verified,
+      "selected_sku_count":len(targets),"verified":verified,
       "changed":sum(r["status"]=="quote_changed" for r in rows),
-      "unknown":4-verified,
+      "unknown":len(targets)-verified,
       "wordpress_writes":0,"affiliate_network_gets":0,
       "affiliate_clicks":0,"automatic_date_refresh":False,
       "configured_secret_values_logged":False
     }
 
+def pilot_report(full):
+    keys={(p,m) for p,_,m,_,_ in TARGETS}
+    rows=[r for r in full["rows"] if (r["id"],r["merchant"]) in keys]
+    require(len(rows)==4,"incomplete_four_product_accounting")
+    verified=sum(r["status"] in ("same_quote","quote_changed") for r in rows)
+    return {**full,"mode":"authorized_2_merchant_xml_feed_quote_evidence",
+            "rows":rows,"selected_sku_count":4,"verified":verified,
+            "changed":sum(r["status"]=="quote_changed" for r in rows),"unknown":4-verified}
+
 def main():
-    try:report=capture()
+    try:
+        full=capture(full_catalog=True)
+        report=pilot_report(full)
+        CATALOG_OUT.parent.mkdir(parents=True,exist_ok=True)
+        CATALOG_OUT.write_text(json.dumps(full,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+        print("SOLAR_CATALOG_FEED_EVIDENCE offers="+str(full["selected_sku_count"])+
+              " verified="+str(full["verified"])+" changed="+str(full["changed"])+
+              " unknown="+str(full["unknown"])+" writes=0")
+
     except (Blocked,KeyError,ValueError,TypeError):
         report={"schema_version":1,"status":"blocked_no_write",
             "wordpress_writes":0,"affiliate_clicks":0,
