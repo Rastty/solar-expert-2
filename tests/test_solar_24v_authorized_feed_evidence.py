@@ -120,4 +120,27 @@ class FeedEvidence(unittest.TestCase):
             "feed_secret_missing")
         self.assertTrue(all(row["observed_at_utc"] is None for row in report["rows"]))
 
+    def test_http_diagnostic_never_exposes_secret(self):
+        from urllib.error import HTTPError, URLError
+        url="https://www.battery.cz/export.xml?hash=fixture-private"
+        for code in (302,403,404,429,503):
+            with patch.object(m,"build_opener") as opener:
+                opener.return_value.open.side_effect=HTTPError(url,code,url,{},None)
+                with self.assertRaises(m.Blocked) as exc:
+                    m.read_source(url,"application/xml",100)
+                self.assertEqual(str(exc.exception),f"source_http_{code}")
+        with patch.object(m,"build_opener") as opener:
+            opener.return_value.open.side_effect=URLError(url)
+            with self.assertRaises(m.Blocked) as exc:
+                m.read_source(url,"application/xml",100)
+            self.assertEqual(str(exc.exception),"source_network_error")
+        env={"BATTERY_CZ_FEED_URL":url,
+             "SOLAR_IMPORT_FEED_URL":"https://www.solar-import.cz/export.xml?hash=fixture-private"}
+        with patch.object(m,"load_rest",return_value=catalog()),patch.object(
+            m,"read_source",side_effect=m.Blocked("source_http_302")):
+            report=m.capture(env)
+        self.assertEqual(report["merchant_sources"]["battery-cz"]["status"],"source_http_302")
+        self.assertEqual(report["verified"],0)
+        self.assertNotIn("fixture-private",str(report))
+
 if __name__=="__main__":unittest.main()

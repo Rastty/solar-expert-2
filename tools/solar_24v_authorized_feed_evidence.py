@@ -68,8 +68,12 @@ def read_source(url,accept,limit):
             data=r.read(limit+1)
             require(0<len(data)<=limit,"source_size_unbounded")
             return data
-    except (HTTPError,URLError,TimeoutError,OSError):
-        raise Blocked("source_unavailable_or_redirected") from None
+    except HTTPError as exc:
+        # Never include exception text, URLs, response headers or redirect targets.
+        code=exc.code
+        raise Blocked(f"source_http_{code}" if type(code) is int and 300<=code<=599 else "source_http_error") from None
+    except (URLError,TimeoutError,OSError):
+        raise Blocked("source_network_error") from None
 
 def load_rest():
     data=json.loads(read_source(REST,"application/json",MAX_REST))
@@ -217,11 +221,11 @@ def capture(environ=os.environ, now=None):
             # Never print feed URLs or token-bearing exceptions.
             reason=str(exc)
             if reason not in ("invalid_url_secret","url_not_authorized_merchant",
-                "source_unavailable_or_redirected","source_not_exact_200",
+                "source_unavailable_or_redirected","source_network_error","source_http_error","source_not_exact_200",
                 "source_size_unbounded","feed_oversize",
                 "unsafe_xml_doctype_or_entity","invalid_authorized_xml_feed",
                 "unexpected_feed_item_count","live_rest_model_identity_changed",
-                "catalog_seller_row_not_unique","catalog_source_path_untrusted"):
+                "catalog_seller_row_not_unique","catalog_source_path_untrusted") and not re.fullmatch(r"source_http_[345]\d{2}",reason):
                 reason="unverified_feed_condition"
             merchant_summaries[merchant]={"status":reason}
             for pid,sku,m,_,qty in TARGETS:
