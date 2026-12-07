@@ -43,8 +43,8 @@ test('full catalog source and public-runtime mirror are equal and status totals 
   assert.equal(current.counts.future_dated,0);
   assert.equal(current.counts.unknown,0);
   assert.equal(current.counts.stale,0);
-  assert.equal(current.counts.fresh,9);
-  assert.equal(current.counts.expiring_soon,49);
+  assert.equal(current.counts.fresh,11);
+  assert.equal(current.counts.expiring_soon,47);
   assert.equal(result.counts.stale,0,'No expired merchant evidence in final source as of November 20');
   assert.ok(result.attention.every(x=>x.state!=='fresh'));
   assert.ok(result.attention.every(x=>x.kind==='bundle'||x.kind==='product'));
