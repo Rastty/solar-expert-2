@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 import {createHash} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 const SITE='https://solar-expert.cz';
-const OLD='969c0d6e27fa1940710b598468eaf346b042d5d2';
+const OLD='28068a55c52e71a0bb5f6064fbd23ec6b0d6491e';
 const NEW='ca8ac01b70e6a018c0f4b6efe05f38a152e526db';
 const source=readFileSync('assets/js/bundle-composer-charge-reviewed.js');
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
@@ -15,6 +15,8 @@ let browser;
 try{
  browser=await chromium.launch();
  for(const path of ['/','/solarni-sestava-na-chatu/']){
+  let baseline;
+  for(const mode of ['live_baseline','reviewed_replacement']){
   const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:375,height:812}});
   let observed=null,replaced=0;
   await ctx.route('**/*',async r=>{
@@ -33,6 +35,7 @@ try{
        }
        return r.fulfill({response:res,body});
      }
+     if(mode==='live_baseline')return r.fulfill({response:res,body});
      replaced++;
      return r.fulfill({response:res,body:source});
    }
@@ -42,9 +45,34 @@ try{
   page.on('pageerror',e=>errors.push(String(e.message)));
   assert.equal((await page.goto(SITE+path,{waitUntil:'domcontentloaded'})).status(),200);
   await page.waitForFunction(()=>{const e=document.querySelector('#builder[x-data="solarExpertBuilder()"]'),s=e&&window.Alpine?.$data(e);return e&&s&&!s.catalogLoading&&!s.catalogError&&s.catalog?.length>0;},null,{timeout:35000});
-  report.pages.push({path,observed_asset_blob:observed,replaced});
+  report.pages.push({path,mode,observed_asset_blob:observed,replaced});
   assert.equal(observed,OLD,'Live composer differs from reviewed baseline; do not overwrite');
-  assert.equal(replaced,1,'Exact live asset replacement once');
+  assert.equal(replaced,mode==='live_baseline'?0:1,'Exact live asset replacement only in candidate preview');
+  const current=await page.evaluate(()=>{
+    const B=window.SolarExpertBundleComposer,s=window.Alpine.$data(document.querySelector('#builder[x-data="solarExpertBuilder()"]'));
+    const products=Array.from(s.catalog);
+    const sizing={voltage:48,batteryKwh:2,inverterW:3000,peak:5000,panelWp:1000,mpptA:30};
+    const integrated=B.compose(products,sizing,Array.from(s.bundleDeals||[])).filter(b=>b.integratedMppt&&b.inverter?.id?.startsWith('inverter-growatt-'));
+    s.preset('chata');s.calc();
+    return {guard:B.__seGrowattPVGuardV1===true,chargeGuard:typeof B.batteryChargeCompatible==='function',
+      integrated:integrated.map(b=>({id:b.inverter.id,complete:b.complete===true,pvIscVerified:b.pvIscVerified===true})),
+      baselineWh:s.result?.energyWh,baselineComplete:s.completeBundles?.length??0,
+      buyerPath:Boolean(s.primaryShoppingList&&s.primaryShoppingList.total>0)};
+  });
+  Object.assign(report.pages.at(-1),current);
+  assert.equal(current.guard,true,'Existing live Growatt protection must remain attached');
+  assert(current.integrated.every(b=>!b.complete&&!b.pvIscVerified),'Unverified Growatt cannot become purchasable');
+  assert.equal(current.baselineWh,1448);
+  assert.equal(errors.length,0);
+  if(mode==='live_baseline'){
+    baseline=current;
+    assert.equal(current.integrated.length,2,'Confirm both existing Growatt provisional paths');
+    await ctx.close();
+    continue;
+  }
+  assert.equal(current.chargeGuard,true);
+  if(baseline.buyerPath)assert.equal(current.buyerPath,true,'Previously shoppable cottage path must remain');
+
   const proof=await page.evaluate(additions=>{
     const B=window.SolarExpertBundleComposer;
     const s=window.Alpine.$data(document.querySelector('#builder[x-data="solarExpertBuilder()"]'));
@@ -74,6 +102,7 @@ try{
   assert.equal(proof.baselineWh,1448);
   assert.equal(errors.length,0);
   await ctx.close();
+  }
  }
  report.status='browser_verified';
  console.log('SOLAR_CHARGE_PREVIEW '+JSON.stringify(report));
