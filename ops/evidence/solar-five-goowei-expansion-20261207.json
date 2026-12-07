@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "source_seed_blob": "a17d3da92be9b308587957f289674f114c8040af",
+  "source_batteries_blob": "7c809e47138ede0cbc704f52a4d43ea546a93b5e",
+  "source_live_runtime_blob": "ca8ac01b70e6a018c0f4b6efe05f38a152e526db",
+  "observed_at_utc": "2026-12-07T11:14:28.145272+00:00",
+  "chargers": [
+    {
+      "id": "inverter-victron-12-375",
+      "sku": "E6722",
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
+    },
+    {
+      "id": "inverter-victron-24-375",
+      "sku": "E6723",
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
+    },
+    {
+      "id": "inverter-victron-12-500",
+      "sku": "E6725",
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
+    },
+    {
+      "id": "inverter-victron-24-500",
+      "sku": "E6726",
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
+    },
+    {
+      "id": "inverter-victron-12-800",
+      "sku": "E6920",
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
+    },
+    {
+      "id": "inverter-victron-24-800",
+      "sku": "E6921",
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
+    }
+  ],
+  "production_release_authorized": false
+}
