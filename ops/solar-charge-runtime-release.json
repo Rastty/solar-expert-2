@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_existing_growatt_guard_charge_runtime_put",
   "source_blob_sha1": "ca8ac01b70e6a018c0f4b6efe05f38a152e526db"
