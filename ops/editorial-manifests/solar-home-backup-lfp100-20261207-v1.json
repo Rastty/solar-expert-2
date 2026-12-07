@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-home-backup-lfp100-20261207-v1",
+  "slug": "zalozni-zdroj-elektriny-pro-domacnost",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "Záložní zdroj elektřiny pro domácnost: UPS, baterie a FVE při výpadku",
+  "excerpt": "Jak vybrat záložní zdroj pro domácnost? Srovnejte UPS, baterii, elektrocentrálu a FVE. Výpočet kapacity na 8, 24, 48 a 72 hodin a kontrola nabídky.",
+  "source_commit": "cd2b8daa9b33e31ff5902396d648358e38f79593",
+  "source_file": "content/rewrites/zalozni-zdroj-elektriny-pro-domacnost.html",
+  "source_sha256": "3431e8bcda3ef590ccc690a19485624dee51a7f3b223e8bc4516cefcf17de5f5",
+  "post_id": 1664,
+  "expected_current_sha256": "33ca0820a179817e3f665d2a8e5d9548b0374eb7a93ffcd2adf132628ce1e055",
+  "expected_modified_gmt": "2026-12-06T15:15:13"
+}
