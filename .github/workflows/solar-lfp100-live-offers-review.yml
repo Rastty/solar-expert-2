@@ -1,0 +1,38 @@
+name: Solar LiFePO4 100Ah live offer review
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'content/snippets/lfp100-offers-v3-live.php'
+      - 'scripts/solar_lfp100_live_offers_fixture.php'
+      - 'scripts/solar_lfp100_live_offers_review.mjs'
+      - '.github/workflows/solar-lfp100-live-offers-review.yml'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          php -l scripts/solar_lfp100_live_offers_fixture.php
+          { printf '<?php\n'; cat content/snippets/lfp100-offers-v3-live.php; } >/tmp/lfp100-snippet.php
+          php -l /tmp/lfp100-snippet.php
+          php scripts/solar_lfp100_live_offers_fixture.php >/tmp/lfp100-live-offers-fallback.html
+          php scripts/solar_lfp100_live_offers_fixture.php --approved-fixture >/tmp/lfp100-live-offers-approved.html
+          test -s /tmp/lfp100-live-offers-approved.html
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_lfp100_live_offers_review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-lfp100-live-offers-review-${{ github.run_id }}
+          path: |
+            artifacts/lfp100-live-review.json
+            artifacts/lfp100-*.png
+          retention-days: 21
