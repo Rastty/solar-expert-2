@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_existing_caravan_mpp75_put",
   "source_blob_sha1": "0a82aa0838436f91e97ec783206b54ee2280da6b"
