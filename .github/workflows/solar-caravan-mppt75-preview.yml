@@ -1,0 +1,34 @@
+name: Solar caravan 75/15 buyer path review
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'content/snippets/caravan-panel-decision-v2-mppt75.php'
+      - 'scripts/solar_caravan_mppt75_preview.php'
+      - 'scripts/solar_caravan_mppt75_browser.mjs'
+      - '.github/workflows/solar-caravan-mppt75-preview.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          { printf '<?php\n'; cat content/snippets/caravan-panel-decision-v2-mppt75.php; } >/tmp/caravan-mppt75.php
+          php -l /tmp/caravan-mppt75.php
+          php scripts/solar_caravan_mppt75_preview.php >/tmp/caravan-mppt75-fallback.html
+          php scripts/solar_caravan_mppt75_preview.php --approved >/tmp/caravan-mppt75-approved.html
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_caravan_mppt75_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-caravan-mppt75-preview-${{ github.run_id }}
+          path: artifacts/caravan-mppt75-preview.json
+          retention-days: 21
