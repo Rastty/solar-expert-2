@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "source": "owner_uploaded_heureka_xml",
+  "received_date": "2026-12-07",
+  "merchant_export_generated_at": null,
+  "prior_online_evidence_run": 47808051076,
+  "production_release_authorized": false,
+  "sources": [
+    {
+      "merchant": "battery-cz",
+      "items": 2455,
+      "sha256": "0df31f1af84d079f66d9bb51ec3bab46d50783bf6e21390993313343c20f7e89"
+    },
+    {
+      "merchant": "solar-import-cz",
+      "items": 351,
+      "sha256": "51bf38dc2dde6b30b351a00465471ee4984a447e9d6f834651883278c893b28c"
+    }
+  ],
+  "rows": [
+    {
+      "id": "inverter-victron-24-1200",
+      "sku": "E7540",
+      "merchant": "battery-cz",
+      "name": "Victron Energy 24V/230V 1000W ph24/1200",
+      "price_czk": 7431,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.battery.cz/menic-napeti-sinus-victron-energy-phoenix-ve-direct-1200va-24v/",
+      "ean": "8719076041375",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "inverter-rogerele-rep1000-12",
+      "sku": "E7927",
+      "merchant": "battery-cz",
+      "name": "Rogerele Sinusový REP1000-12 1000W 12V USB port",
+      "price_czk": 2890,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.battery.cz/rogerele-sinusovy-menic-napeti-rep1000-12--1000w/",
+      "ean": "8595669503631",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "inverter-rogerele-rep1500-24",
+      "sku": "E7934",
+      "merchant": "battery-cz",
+      "name": "Rogerele Sinusový REP1500-24 1500W 24V USB port",
+      "price_czk": 4190,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.battery.cz/rogerele-sinusovy-menic-napeti-rep1500-24--1500w/",
+      "ean": "8595669503242",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "inverter-rogerele-rep2000-24",
+      "sku": "E7935",
+      "merchant": "battery-cz",
+      "name": "Rogerele Sinusový REP2000-24 2000W 24V USB port",
+      "price_czk": 4990,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.battery.cz/rogerele-sinusovy-menic-napeti-rep2000-24--2000w/",
+      "ean": "8595669503259",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "inverter-growatt-48-3500",
+      "sku": "E8053",
+      "merchant": "battery-cz",
+      "name": "Growatt 3,5kW 48V SPF 3500ES",
+      "price_czk": 11990,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.battery.cz/growatt-spf-3500es-menic-3-5kw-48v/",
+      "ean": "8592457242079",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "inverter-kosun-48-3000",
+      "sku": "E8203",
+      "merchant": "battery-cz",
+      "name": "Kosun Měnič napětí výkon 3000W čistý sinus UPS DC48V/AC230V USB černo-zelený KOS3000-48",
+      "price_czk": 7990,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.battery.cz/kosun-menic-napeti-s-nabijeckou-dc48v-ac230v--3000w/",
+      "ean": "8595669503761",
+      "classification": "manual_model_review_required"
+    },
+    {
+      "id": "battery-goowei-12-100",
+      "sku": "E8282",
+      "merchant": "battery-cz",
+      "name": "GOOWEI ENERGY CNLFP100-12.8 100Ah 12.8V",
+      "price_czk": 8650,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp100-12-8--100ah--12-8v/",
+      "ean": "8595669504003",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "battery-goowei-12-200",
+      "sku": "E8284",
+      "merchant": "battery-cz",
+      "name": "GOOWEI ENERGY CNLFP200-12.8 200Ah 12.8V",
+      "price_czk": 14690,
+      "delivery_date": "14",
+      "availability": "on_request",
+      "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp200-12-8--200ah--12-8v/",
+      "ean": "8595669504027",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "battery-goowei-24-50",
+      "sku": "E8285",
+      "merchant": "battery-cz",
+      "name": "GOOWEI ENERGY CNLFP50-25.6 50Ah 25.6V",
+      "price_czk": 8650,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp50-25-6--50ah--25-6v/",
+      "ean": "8595669504034",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "battery-goowei-24-100",
+      "sku": "E8286",
+      "merchant": "battery-cz",
+      "name": "GOOWEI ENERGY CNLFP100-25.6 100Ah 25.6V",
+      "price_czk": 14690,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp100-25-6--100ah--25-6v/",
+      "ean": "8595669504041",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "inverter-kosun-12-1000",
+      "sku": "E8689",
+      "merchant": "battery-cz",
+      "name": "KOSUN měnič napětí KSC1000PPT-212 1000W 12V",
+      "price_czk": 4990,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.battery.cz/kosun-menic-napeti-s-nabijeckou-a-mppt-regulatorem-dc12v-ac230v--1000w/",
+      "ean": "",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "inverter-victron-48-1200",
+      "sku": "E8930",
+      "merchant": "battery-cz",
+      "name": "Victron Energy Phoenix 48V/230V 1000W ph48/1200ve",
+      "price_czk": 7623,
+      "delivery_date": "7",
+      "availability": "on_request",
+      "source_url": "https://www.battery.cz/victron-energy-menic-napeti-sinus-ve-direct-1200va-48v/",
+      "ean": "8719076041429",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "battery-seplos-pusung-48",
+      "sku": "E7884",
+      "merchant": "solar-import-cz",
+      "name": "SEPLOS PUSUNG-S 48V 5kWh",
+      "price_czk": 21834,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.solar-import.cz/seplos/seplos-lithiova-baterie-pusung-s-48v-5kwh--bms-a-can-komunikace/",
+      "ean": "8592457238102",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "battery-seplos-polo-w-48",
+      "sku": "E8190",
+      "merchant": "solar-import-cz",
+      "name": "SEPLOS POLO-W 48V 5kWh",
+      "price_czk": 20990,
+      "delivery_date": "14",
+      "availability": "on_request",
+      "source_url": "https://www.solar-import.cz/seplos/seplos-lithiova-nastenna-baterie-polo-w--48v-5kwh-s-bms/",
+      "ean": "8592457247029",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "battery-goowei-12-100",
+      "sku": "E8282",
+      "merchant": "solar-import-cz",
+      "name": "Goowei Energy CNLFP100-12.8 100Ah 12.8V",
+      "price_czk": 8650,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.solar-import.cz/goowei-energy-2/goowei-energy-trakcni-baterie--lifepo4--cnlfp100-12-8--100ah--12-8v/",
+      "ean": "8595669504003",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "battery-goowei-12-200",
+      "sku": "E8284",
+      "merchant": "solar-import-cz",
+      "name": "Goowei Energy CNLFP200-12.8 200Ah 12.8V",
+      "price_czk": 14690,
+      "delivery_date": "14",
+      "availability": "on_request",
+      "source_url": "https://www.solar-import.cz/goowei-energy-2/goowei-energy-trakcni-baterie--lifepo4--cnlfp200-12-8--200ah--12-8v/",
+      "ean": "8595669504027",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "battery-goowei-24-50",
+      "sku": "E8285",
+      "merchant": "solar-import-cz",
+      "name": "Goowei Energy CNLFP50-25.6 50Ah 25.6V",
+      "price_czk": 8650,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.solar-import.cz/goowei-energy-2/goowei-energy-trakcni-baterie--lifepo4--cnlfp50-25-6--50ah--25-6v/",
+      "ean": "8595669504034",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "battery-goowei-24-100",
+      "sku": "E8286",
+      "merchant": "solar-import-cz",
+      "name": "Goowei Energy CNLFP100-25.6 100Ah 25.6V",
+      "price_czk": 14690,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.solar-import.cz/goowei-energy-2/goowei-energy-trakcni-baterie--lifepo4--cnlfp100-25-6--100ah--25-6v/",
+      "ean": "8595669504041",
+      "classification": "corroborates_prior_reviewed_live_offer"
+    },
+    {
+      "id": "battery-pylontech-us5000",
+      "sku": "E8221",
+      "merchant": "solar-import-cz",
+      "name": "PylonTech LiFePO4 4,8kWh 48V US5000",
+      "price_czk": 22900,
+      "delivery_date": "0",
+      "availability": "in_stock",
+      "source_url": "https://www.solar-import.cz/baterie/pylontech-us5000-lithiova-baterie-48v-4-8kwh/",
+      "ean": "8592457242789",
+      "classification": "manual_model_review_required"
+    }
+  ]
+}
