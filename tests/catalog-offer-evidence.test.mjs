@@ -32,10 +32,10 @@ function transport(routes) {
   return {calls,get};
 }
 
-test('inventory reconciles the 58 exact seller URLs, including unavailable deals, with SKU and approval',()=>{
+test('inventory reconciles the 68 exact seller URLs, including unavailable deals, with SKU and approval',()=>{
   const rows=expectedSources(catalog);
-  assert.equal(rows.length,58);
-  assert.equal(rows.reduce((n,row)=>n+row.expected.length,0),58);
+  assert.equal(rows.length,68);
+  assert.equal(rows.reduce((n,row)=>n+row.expected.length,0),68);
   assert(rows.some(row=>row.bundles.includes('deal-battery-polo-w-growatt6000')&&
     row.expected[0].availability==='on_request'));
   assert(rows.every(row=>/^https:\/\/www\.(battery\.cz|solar-import\.cz|vselektro\.eu)\//.test(row.source_url)));
