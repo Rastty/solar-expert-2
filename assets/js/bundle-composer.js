@@ -407,6 +407,7 @@ window.SolarExpertBundleComposer = {
                  ...(Number(sizing.batteryPeakDcW||0)>Number(sizing.batteryDcW||0) ? ['Povolený vybíjecí proud BMS při rozběhu: dokud není výrobní špičková specifikace doložena, použit konzervativní trvalý limit baterie.'] : []),
                 ...(batteryBank.quantity > 1 ? ['paralelní bateriové propojení / sběrnice a jištění každé větve'] : []),
                 'aktuální dostupnost a affiliate URL',
+                ...(battery.charge_limit_required===true ? ['Před spuštěním nastavit profil LiFePO4 podle výrobce, bez ekvalizace, dodržet povolené nabíjecí napětí a teplotu; neověřená další nabíječka není součástí výpočtu.'] : []),
                 ...(!panelPlan.pvIscVerified ? ['Absolutní PV Isc limit konkrétní revize integrovaného MPPT není doložen: nákup této sestavy je pozastaven.'] : [])
               ]
             };
@@ -483,7 +484,8 @@ window.SolarExpertBundleComposer = {
                 'BMS ↔ měnič komunikace',
                  ...(Number(sizing.batteryPeakDcW||0)>Number(sizing.batteryDcW||0) ? ['Povolený vybíjecí proud BMS při rozběhu: dokud není výrobní špičková specifikace doložena, použit konzervativní trvalý limit baterie.'] : []),
                 ...(batteryBank.quantity > 1 ? ['paralelní bateriové propojení / sběrnice a jištění každé větve'] : []),
-                'aktuální dostupnost a affiliate URL'
+                'aktuální dostupnost a affiliate URL',
+                ...(battery.charge_limit_required===true ? ['Před spuštěním nastavit profil LiFePO4 podle výrobce, bez ekvalizace, dodržet povolené nabíjecí napětí a teplotu; neověřená další nabíječka není součástí výpočtu.'] : [])
               ]
             };
             if(candidate.priceComplete)return candidate;
