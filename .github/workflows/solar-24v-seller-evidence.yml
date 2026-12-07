@@ -8,6 +8,8 @@ on:
       - 'tools/solar_24v_authorized_feed_evidence.py'
       - 'tests/test_solar_24v_authorized_feed_evidence.py'
       - '.github/workflows/solar-24v-seller-evidence.yml'
+      - 'scripts/solar_verified_quote_renewal_preview.py'
+      - 'ops/solar-verified-quote-renewal-20261207.json'
   push:
     branches: [main]
     paths:
@@ -32,6 +34,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Strict source parser, SKU and no-click contract
         run: |
           node --check tools/solar-24v-seller-evidence.mjs
@@ -41,7 +44,20 @@ jobs:
         env:
           BATTERY_CZ_FEED_URL: ${{ secrets.BATTERY_CZ_FEED_URL }}
           SOLAR_IMPORT_FEED_URL: ${{ secrets.SOLAR_IMPORT_FEED_URL }}
-        run: python tools/solar_24v_authorized_feed_evidence.py
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == pull_request ]] && ! git diff --quiet HEAD^1 HEAD -- ops/solar-verified-quote-renewal-20261207.json; then
+            python -m tools.solar_24v_authorized_feed_evidence --preview-renewal
+            php -l artifacts/solar-verified-quote-renewal-preview.php
+            jq -e '.status == "preview_verified" and .renewed_offers == 17 and
+              .availability_changes == 1 and .price_changes == 0 and
+              .wordpress_writes == 0 and .affiliate_clicks == 0 and
+              .release_authorized == false and (.rows|length) == 17 and
+              .old_catalog_sha256 != .new_catalog_sha256' artifacts/solar-verified-quote-renewal-preview.json >/dev/null
+          else
+            python -m tools.solar_24v_authorized_feed_evidence
+          fi
       - name: Exact bounded authorized-feed evidence, zero WordPress or affiliate writes
         if: success()
         run: |
@@ -95,6 +111,7 @@ jobs:
           path: |
             artifacts/solar-24v-authorized-feed-evidence.json
             artifacts/solar-authorized-catalog-feed-evidence.json
+            artifacts/solar-verified-quote-renewal-preview.json
             artifacts/solar-24v-retailer-evidence.json
           retention-days: 21
           if-no-files-found: warn
