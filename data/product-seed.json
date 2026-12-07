@@ -1026,7 +1026,10 @@
           "source_url": "https://www.battery.cz/menic-napeti-sinus-victron-energy-phoenix-ve-direct-375va-12v/",
           "verified_at": "2026-12-07"
         }
-      ]
+      ],
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
     },
     {
       "id": "inverter-victron-24-375",
@@ -1062,7 +1065,10 @@
           "source_url": "https://www.battery.cz/menic-napeti-sinus-victron-energy-phoenix-ve-direct-375va-24v/",
           "verified_at": "2026-12-07"
         }
-      ]
+      ],
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
     },
     {
       "id": "inverter-victron-12-500",
@@ -1098,7 +1104,10 @@
           "source_url": "https://www.battery.cz/menic-napeti-sinus-victron-energy-phoenix-ve-direct-500va-12v/",
           "verified_at": "2026-12-07"
         }
-      ]
+      ],
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
     },
     {
       "id": "inverter-victron-24-500",
@@ -1134,7 +1143,10 @@
           "source_url": "https://www.battery.cz/menic-napeti-sinus-victron-energy-phoenix-ve-direct-500va-24v/",
           "verified_at": "2026-12-07"
         }
-      ]
+      ],
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
     },
     {
       "id": "inverter-victron-12-800",
@@ -1170,7 +1182,10 @@
           "source_url": "https://www.battery.cz/menic-napeti-sinus-victron-energy-phoenix-ve-direct-800va-12v/",
           "verified_at": "2026-12-07"
         }
-      ]
+      ],
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
     },
     {
       "id": "inverter-victron-24-800",
@@ -1204,6 +1219,264 @@
           "price_czk": 5901,
           "availability": "in_stock",
           "source_url": "https://www.battery.cz/menic-napeti-sinus-victron-energy-phoenix-ve-direct-800va-24v/",
+          "verified_at": "2026-12-07"
+        }
+      ],
+      "charger": false,
+      "charger_evidence_url": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/installation.html",
+      "charger_verified_at": "2026-12-07"
+    },
+    {
+      "id": "battery-goowei-12-20",
+      "type": "battery",
+      "merchant": "battery-cz",
+      "sku": "E8278",
+      "tier": "reference",
+      "name": "GOOWEI ENERGY CNLFP20-12.8 12,8 V 20 Ah",
+      "manufacturer_part_number": "CNLFP20-12.8",
+      "ean": "8595669503969",
+      "system_voltage_class": 12,
+      "nominal_voltage_v": 12.8,
+      "capacity_ah": 20,
+      "energy_wh": 256,
+      "max_discharge_a": 20,
+      "max_charge_a": 10,
+      "charge_limit_required": true,
+      "parallel_max_units": 1,
+      "chemistry": "LiFePO4",
+      "charge_voltage_min_v": 14.4,
+      "charge_voltage_max_v": 14.6,
+      "charge_temperature_min_c": 0,
+      "charge_temperature_max_c": 45,
+      "discharge_temperature_min_c": -10,
+      "discharge_temperature_max_c": 50,
+      "technical_source_url": "https://www.battery-import.cz/user/documents/Datasheet_Goowei_Energy-CNLFP_Lithium_v2311.pdf",
+      "technical_manual_url": "https://www.solar-import.cz/user/documents/Navod_Goowei_Energy_CNLFP_v2.pdf",
+      "technical_verified_at": "2026-12-07",
+      "technical_note": "Pro automatické sestavy pouze jeden kus. Použít výrobcem povolený nabíjecí profil LiFePO4, proud pod výrobním maximem; konzervativní limit dle nižšího z datového listu a feedu. Bez domýšleného špičkového BMS proudu. Před instalací ověřit teplotu, konkrétní nastavení regulátoru a jištění.",
+      "availability": "in_stock",
+      "price_czk_snapshot": 2390,
+      "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp20-12-8--20ah--12-8v/",
+      "price_czk": 2390,
+      "price_mode": "snapshot",
+      "verified_at": "2026-12-07",
+      "offers": [
+        {
+          "merchant": "battery-cz",
+          "price_czk": 2390,
+          "availability": "in_stock",
+          "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp20-12-8--20ah--12-8v/",
+          "verified_at": "2026-12-07"
+        },
+        {
+          "merchant": "solar-import-cz",
+          "price_czk": 2390,
+          "availability": "in_stock",
+          "source_url": "https://www.solar-import.cz/goowei-energy-2/goowei-energy-trakcni-baterie--lifepo4--cnlfp20-12-8--20ah--12-8v/",
+          "verified_at": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "id": "battery-goowei-12-38",
+      "type": "battery",
+      "merchant": "battery-cz",
+      "sku": "E8279",
+      "tier": "reference",
+      "name": "GOOWEI ENERGY CNLFP38-12.8 12,8 V 38 Ah",
+      "manufacturer_part_number": "CNLFP38-12.8",
+      "ean": "8595669503976",
+      "system_voltage_class": 12,
+      "nominal_voltage_v": 12.8,
+      "capacity_ah": 38,
+      "energy_wh": 486.4,
+      "max_discharge_a": 20,
+      "max_charge_a": 19,
+      "charge_limit_required": true,
+      "parallel_max_units": 1,
+      "chemistry": "LiFePO4",
+      "charge_voltage_min_v": 14.4,
+      "charge_voltage_max_v": 14.6,
+      "charge_temperature_min_c": 0,
+      "charge_temperature_max_c": 45,
+      "discharge_temperature_min_c": -10,
+      "discharge_temperature_max_c": 50,
+      "technical_source_url": "https://www.battery-import.cz/user/documents/Datasheet_Goowei_Energy-CNLFP_Lithium_v2311.pdf",
+      "technical_manual_url": "https://www.solar-import.cz/user/documents/Navod_Goowei_Energy_CNLFP_v2.pdf",
+      "technical_verified_at": "2026-12-07",
+      "technical_note": "Pro automatické sestavy pouze jeden kus. Použít výrobcem povolený nabíjecí profil LiFePO4, proud pod výrobním maximem; konzervativní limit dle nižšího z datového listu a feedu. Bez domýšleného špičkového BMS proudu. Před instalací ověřit teplotu, konkrétní nastavení regulátoru a jištění.",
+      "availability": "in_stock",
+      "price_czk_snapshot": 3690,
+      "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp38-12-8--38ah--12-8v/",
+      "price_czk": 3690,
+      "price_mode": "snapshot",
+      "verified_at": "2026-12-07",
+      "offers": [
+        {
+          "merchant": "battery-cz",
+          "price_czk": 3690,
+          "availability": "in_stock",
+          "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp38-12-8--38ah--12-8v/",
+          "verified_at": "2026-12-07"
+        },
+        {
+          "merchant": "solar-import-cz",
+          "price_czk": 3690,
+          "availability": "in_stock",
+          "source_url": "https://www.solar-import.cz/goowei-energy-2/goowei-energy-trakcni-baterie--lifepo4--cnlfp38-12-8--38ah--12-8v/",
+          "verified_at": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "id": "battery-goowei-12-50",
+      "type": "battery",
+      "merchant": "battery-cz",
+      "sku": "E8280",
+      "tier": "reference",
+      "name": "GOOWEI ENERGY CNLFP50-12.8 12,8 V 50 Ah",
+      "manufacturer_part_number": "CNLFP50-12.8",
+      "ean": "8595669503983",
+      "system_voltage_class": 12,
+      "nominal_voltage_v": 12.8,
+      "capacity_ah": 50,
+      "energy_wh": 640,
+      "max_discharge_a": 40,
+      "max_charge_a": 25,
+      "charge_limit_required": true,
+      "parallel_max_units": 1,
+      "chemistry": "LiFePO4",
+      "charge_voltage_min_v": 14.4,
+      "charge_voltage_max_v": 14.6,
+      "charge_temperature_min_c": 0,
+      "charge_temperature_max_c": 45,
+      "discharge_temperature_min_c": -10,
+      "discharge_temperature_max_c": 50,
+      "technical_source_url": "https://www.battery-import.cz/user/documents/Datasheet_Goowei_Energy-CNLFP_Lithium_v2311.pdf",
+      "technical_manual_url": "https://www.solar-import.cz/user/documents/Navod_Goowei_Energy_CNLFP_v2.pdf",
+      "technical_verified_at": "2026-12-07",
+      "technical_note": "Pro automatické sestavy pouze jeden kus. Použít výrobcem povolený nabíjecí profil LiFePO4, proud pod výrobním maximem; konzervativní limit dle nižšího z datového listu a feedu. Bez domýšleného špičkového BMS proudu. Před instalací ověřit teplotu, konkrétní nastavení regulátoru a jištění.",
+      "availability": "in_stock",
+      "price_czk_snapshot": 4790,
+      "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp50-12-8--50ah--12-8v/",
+      "price_czk": 4790,
+      "price_mode": "snapshot",
+      "verified_at": "2026-12-07",
+      "offers": [
+        {
+          "merchant": "battery-cz",
+          "price_czk": 4790,
+          "availability": "in_stock",
+          "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp50-12-8--50ah--12-8v/",
+          "verified_at": "2026-12-07"
+        },
+        {
+          "merchant": "solar-import-cz",
+          "price_czk": 4790,
+          "availability": "in_stock",
+          "source_url": "https://www.solar-import.cz/goowei-energy-2/goowei-energy-trakcni-baterie--lifepo4--cnlfp50-12-8--50ah--12-8v/",
+          "verified_at": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "id": "battery-goowei-12-75",
+      "type": "battery",
+      "merchant": "battery-cz",
+      "sku": "E8281",
+      "tier": "reference",
+      "name": "GOOWEI ENERGY CNLFP75-12.8 12,8 V 75 Ah",
+      "manufacturer_part_number": "CNLFP75-12.8",
+      "ean": "8595669503990",
+      "system_voltage_class": 12,
+      "nominal_voltage_v": 12.8,
+      "capacity_ah": 75,
+      "energy_wh": 947.2,
+      "max_discharge_a": 60,
+      "max_charge_a": 37.5,
+      "charge_limit_required": true,
+      "parallel_max_units": 1,
+      "chemistry": "LiFePO4",
+      "charge_voltage_min_v": 14.4,
+      "charge_voltage_max_v": 14.6,
+      "charge_temperature_min_c": 0,
+      "charge_temperature_max_c": 45,
+      "discharge_temperature_min_c": -10,
+      "discharge_temperature_max_c": 50,
+      "technical_source_url": "https://www.battery-import.cz/user/documents/Datasheet_Goowei_Energy-CNLFP_Lithium_v2311.pdf",
+      "technical_manual_url": "https://www.solar-import.cz/user/documents/Navod_Goowei_Energy_CNLFP_v2.pdf",
+      "technical_verified_at": "2026-12-07",
+      "technical_note": "Pro automatické sestavy pouze jeden kus. Použít výrobcem povolený nabíjecí profil LiFePO4, proud pod výrobním maximem; konzervativní limit dle nižšího z datového listu a feedu. Bez domýšleného špičkového BMS proudu. Před instalací ověřit teplotu, konkrétní nastavení regulátoru a jištění.",
+      "availability": "in_stock",
+      "price_czk_snapshot": 6490,
+      "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp75-12-8--75ah--12-8v/",
+      "price_czk": 6490,
+      "price_mode": "snapshot",
+      "verified_at": "2026-12-07",
+      "offers": [
+        {
+          "merchant": "battery-cz",
+          "price_czk": 6490,
+          "availability": "in_stock",
+          "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp75-12-8--75ah--12-8v/",
+          "verified_at": "2026-12-07"
+        },
+        {
+          "merchant": "solar-import-cz",
+          "price_czk": 6490,
+          "availability": "in_stock",
+          "source_url": "https://www.solar-import.cz/goowei-energy-2/goowei-energy-trakcni-baterie--lifepo4--cnlfp75-12-8--75ah--12-8v/",
+          "verified_at": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "id": "battery-goowei-12-250",
+      "type": "battery",
+      "merchant": "battery-cz",
+      "sku": "E8287",
+      "tier": "reference",
+      "name": "GOOWEI ENERGY CNLFP250-12.8 12,8 V 250 Ah",
+      "manufacturer_part_number": "CNLFP250-12.8",
+      "ean": "8595669504058",
+      "system_voltage_class": 12,
+      "nominal_voltage_v": 12.8,
+      "capacity_ah": 250,
+      "energy_wh": 3200,
+      "max_discharge_a": 120,
+      "max_charge_a": 120,
+      "charge_limit_required": true,
+      "parallel_max_units": 1,
+      "chemistry": "LiFePO4",
+      "charge_voltage_min_v": 14.4,
+      "charge_voltage_max_v": 14.6,
+      "charge_temperature_min_c": 0,
+      "charge_temperature_max_c": 45,
+      "discharge_temperature_min_c": -10,
+      "discharge_temperature_max_c": 50,
+      "technical_source_url": "https://www.battery-import.cz/user/documents/Datasheet_Goowei_Energy-CNLFP_Lithium_v2311.pdf",
+      "technical_manual_url": "https://www.solar-import.cz/user/documents/Navod_Goowei_Energy_CNLFP_v2.pdf",
+      "technical_verified_at": "2026-12-07",
+      "technical_note": "Pro automatické sestavy pouze jeden kus. Použít výrobcem povolený nabíjecí profil LiFePO4, proud pod výrobním maximem; konzervativní limit dle nižšího z datového listu a feedu. Bez domýšleného špičkového BMS proudu. Před instalací ověřit teplotu, konkrétní nastavení regulátoru a jištění.",
+      "availability": "in_stock",
+      "price_czk_snapshot": 18250,
+      "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp250-12-8--250ah--12-8v/",
+      "price_czk": 18250,
+      "price_mode": "snapshot",
+      "verified_at": "2026-12-07",
+      "offers": [
+        {
+          "merchant": "battery-cz",
+          "price_czk": 18250,
+          "availability": "in_stock",
+          "source_url": "https://www.battery.cz/goowei-energy-trakcni-baterie--lifepo4--cnlfp250-12-8--250ah--12-8v/",
+          "verified_at": "2026-12-07"
+        },
+        {
+          "merchant": "solar-import-cz",
+          "price_czk": 18250,
+          "availability": "in_stock",
+          "source_url": "https://www.solar-import.cz/goowei-energy-2/goowei-energy-trakcni-baterie--lifepo4--cnlfp250-12-8--250ah--12-8v/",
           "verified_at": "2026-12-07"
         }
       ]

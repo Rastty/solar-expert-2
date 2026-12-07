@@ -12,10 +12,10 @@ const liveOfferCount=rows=>rows.reduce((n,p)=>n+
 const sumOffers=liveOfferCount(catalog.products)+liveOfferCount(catalog.bundle_deals);
 
 test('catalog inventories every verified shop offer including bundle deals, never affiliate redirects',()=>{
-  assert.equal(catalog.products.length,30);
-  assert.equal(sumOffers,58);
-  assert.equal(offered.length,58,'All 58 live offers must have distinct merchant source destinations');
-  assert.equal(offered.length,58,'Do not silently drop offer-level retailer URLs');
+  assert.equal(catalog.products.length,35);
+  assert.equal(sumOffers,68);
+  assert.equal(offered.length,68,'All 68 live offers must have distinct merchant source destinations');
+  assert.equal(offered.length,68,'Do not silently drop offer-level retailer URLs');
   assert.equal(new Set(offered.map(x=>x.merchant+'|'+x.source_url)).size,offered.length);
   assert(offered.every(x=>validateMerchantSource(x.merchant,x.source_url).ok));
   assert(offered.some(x=>x.bundles.length));
