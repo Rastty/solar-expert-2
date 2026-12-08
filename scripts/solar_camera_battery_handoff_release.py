@@ -9,7 +9,7 @@ NEW=ROOT/'content/snippets/camera-autonomy-v2.php'
 CONTROL=ROOT/'ops/solar-camera-battery-handoff-release.json'
 RECEIPT=ROOT/'artifacts/camera-battery-handoff-release.json'
 MODE='one_existing_camera_autonomy_put'
-BLOB='0a739312f45a7c9963b37d63b9a56f2011cf417e'
+BLOB='ff12cd8f015f439ccec13f6bb60b792261b0ecc3'
 def blob(p):
     b=p.read_bytes()
     return hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
@@ -22,7 +22,7 @@ OLD_CODE=OLD.read_text()
 MARKER='data-se-camera-battery-handoff-v1="1"'
 TARGET='/solarni-panel-pro-wifi-kameru-a-router-na-chate/'
 COMPARE='/lifepo4-baterie-12v-100ah-srovnani/'
-PRESET='/vyber-baterii/?scenario=camera24h'
+PRESET='/vyber-baterii/'
 TARGETS=(TARGET,COMPARE,'/vyber-baterii/','/','/solarni-sestava-na-chatu/')
 from urllib import request
 from html.parser import HTMLParser
