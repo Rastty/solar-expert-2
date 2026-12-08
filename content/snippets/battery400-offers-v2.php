@@ -34,6 +34,15 @@ function solar_expert_battery400_offers_v1($content) {
     return substr($content,0,$offset).$block.substr($content,$offset);
 }
 add_filter('the_content','solar_expert_battery400_offers_v1',20);
+/** Keep the separate existing recharge calculator's manual selector link honest. */
+add_filter('the_content',function($content){
+ if(is_admin()||!is_singular('post')||!in_the_loop()||!is_main_query()||!is_string($content))return $content;
+ $p=get_queried_object();
+ if(!($p instanceof WP_Post)||$p->post_name!=='jakou-baterii-k-solarnimu-panelu-400w'||strpos($content,'data-se-battery400-recharge-v1="1"')===false)return $content;
+ $old='<a href="/vyber-baterii/?scenario=panel400">Prověřit napětí a proud</a>';
+ $new='<a href="/vyber-baterii/">Prověřit napětí a proud – vlastní zadání</a>';
+ return substr_count($content,$old)===1?str_replace($old,$new,$content):$content;
+},24);
 add_action('wp_footer',function(){
     $post=get_queried_object();
     if(!is_singular('post')||!($post instanceof WP_Post)||$post->post_name!=='jakou-baterii-k-solarnimu-panelu-400w') return;
