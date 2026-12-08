@@ -1,0 +1,132 @@
+name: Solar camera battery buying handoff - source-locked reversible WP Snippet
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/solar-camera-battery-handoff-release.yml'
+      - 'scripts/solar_camera_battery_handoff_release.py'
+      - 'content/snippets/camera-autonomy-v2.php'
+      - 'ops/solar-camera-battery-handoff-release.json'
+      - 'content/snippets/camera-autonomy-v1.php'
+      - 'scripts/solar_camera_battery_handoff_browser.mjs'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/solar-camera-battery-handoff-release.yml'
+      - 'scripts/solar_camera_battery_handoff_release.py'
+      - 'content/snippets/camera-autonomy-v2.php'
+      - 'ops/solar-camera-battery-handoff-release.json'
+      - 'content/snippets/camera-autonomy-v1.php'
+      - 'scripts/solar_camera_battery_handoff_browser.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('solar-camera-battery-handoff-pr-{0}', github.event.pull_request.number) || 'solar-editorial-wp-single-writer' }}
+  cancel-in-progress: false
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Python and immutable PHP source
+        run: |
+          python -m py_compile scripts/solar_camera_battery_handoff_release.py
+          node --check scripts/solar_camera_battery_handoff_browser.mjs
+      - name: WordPress Code Snippets exact PHP source syntax
+        run: |
+          python - <<'PY'
+          from scripts.solar_camera_battery_handoff_release import w
+          from pathlib import Path
+          Path('/tmp/solar-camera-battery-handoff.php').write_text('<?php\n'+w.PHP_CODE)
+          PY
+          php -l /tmp/solar-camera-battery-handoff.php
+      - name: Review immutable source identity on draft and activation PRs (no WP writes on PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          jq -e '.schema_version==1 and (.enabled|type)=="boolean"
+            and .revision==1 and .mode=="one_existing_camera_autonomy_put"
+            and .source_blob_sha1=="0a739312f45a7c9963b37d63b9a56f2011cf417e" ' ops/solar-camera-battery-handoff-release.json >/dev/null
+
+      - name: Current public article preflight and indexability (GET only)
+        if: github.event_name == 'pull_request'
+        run: python -c "from scripts.solar_camera_battery_handoff_release import check_public; check_public(False)"
+      - name: Preview exact updated camera guide on actual public pages (no credentials or writes)
+        if: github.event_name == 'pull_request'
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_camera_battery_handoff_browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && always()
+        with:
+          name: solar-camera-battery-handoff-preview-${{ github.run_id }}
+          path: artifacts/camera-battery-handoff-*
+          retention-days: 7
+          if-no-files-found: warn
+  one-shot-activate:
+    needs: offline-contract
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Only exactly one independent disarmed-to-armed control change authorizes WP writes
+        id: gate
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'armed=false' >> "$GITHUB_OUTPUT"
+          [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
+          [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
+          [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-camera-battery-handoff-release.json' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/camera-autonomy-v2.php")" == '0a739312f45a7c9963b37d63b9a56f2011cf417e' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/camera-autonomy-v2.php")" == '0a739312f45a7c9963b37d63b9a56f2011cf417e' ]] || exit 0
+          git show "$BEFORE:ops/solar-camera-battery-handoff-release.json" |
+            jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
+              "mode":"one_existing_camera_autonomy_put",
+              "source_blob_sha1":"0a739312f45a7c9963b37d63b9a56f2011cf417e"}' >/dev/null
+          jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
+            "mode":"one_existing_camera_autonomy_put",
+            "source_blob_sha1":"0a739312f45a7c9963b37d63b9a56f2011cf417e"}' ops/solar-camera-battery-handoff-release.json >/dev/null
+          echo 'armed=true' >> "$GITHUB_OUTPUT"
+      - name: One exact existing Code Snippets PUT with CAS; never retry
+        if: steps.gate.outputs.armed == 'true'
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+        run: python -m scripts.solar_camera_battery_handoff_release
+      - name: Verify live camera guide layout without affiliate navigation
+        if: steps.gate.outputs.armed == 'true'
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_camera_battery_handoff_browser.mjs --live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-camera-battery-handoff-browser-${{ github.run_id }}
+          path: artifacts/camera-battery-handoff-*
+          retention-days: 7
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-camera-battery-handoff-receipt-${{ github.run_id }}
+          path: artifacts/solar-camera-battery-handoff-release.json
+          retention-days: 14
+          if-no-files-found: warn
