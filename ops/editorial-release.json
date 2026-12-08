@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-home-backup-lfp100-20261207-v1.json",
-  "activation_revision": 34,
-  "notice": "REV34 exact existing WP #1664 post_update, reviewed source #701 and immutable manifest #702; authenticated original SHA/modified CAS, encrypted prewrite, one POST, authenticated/public readback; never replay. No new post, theme, catalog or affiliate events; 24h new-post cadence unchanged."
+  "manifest": "ops/editorial-manifests/solar-lfp100-buyer-decision-20261208-v1.json",
+  "activation_revision": 35,
+  "notice": "REV35 existing WP #1665 post_update, reviewed #704 and #705, authenticated original source CAS, encrypted rollback, one POST, authenticated/public readback; never replay. No new post, theme, catalog or affiliate events; preserve 24h new-post cadence."
 }
