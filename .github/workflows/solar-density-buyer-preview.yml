@@ -1,4 +1,4 @@
-name: Solar power density buyer article preview (read only)
+name: Solar power density buyer article production verification (read only)
 on:
   pull_request:
     branches: [main]
@@ -30,8 +30,8 @@ jobs:
           test -f package.json || npm init -y >/dev/null
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
-      - name: Render power density existing article revision locally against public article shell; GET only
-        run: node scripts/solar_density_buyer_review.mjs
+      - name: Verify published power density article and existing lead without injection; GET only
+        run: node scripts/solar_density_buyer_review.mjs --public
       - uses: actions/upload-artifact@v4
         if: always()
         with:

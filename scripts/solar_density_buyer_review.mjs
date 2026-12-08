@@ -3,7 +3,8 @@ import {chromium} from 'playwright';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 const SITE='https://solar-expert.cz',slug='/fotovoltaika-vykon-na-m2/';
 const body=readFileSync('content/rewrites/fotovoltaika-vykon-na-m2.html','utf8');
-const report={status:'not_verified',mode:'local_revision_on_exact_public_shell',wordpress_writes:0,affiliate_clicks:0,targets:[],viewports:[]};
+const publicMode=process.argv.includes('--public');
+const report={status:'not_verified',mode:publicMode?'public_production_no_injection':'local_revision_on_exact_public_shell',wordpress_writes:0,affiliate_clicks:0,targets:[],viewports:[]};
 mkdirSync('artifacts',{recursive:true});let browser;
 try{
  browser=await chromium.launch();
@@ -21,8 +22,27 @@ try{
  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),SITE+slug);
  const article=page.locator('article.se-content');assert.equal(await article.count(),1);
  report.old=await article.evaluate(el=>({words:(el.innerText.match(/\p{L}+(?:[-–]\p{L}+)*/gu)||[]).length,heading:el.querySelector('h1')?.textContent||'',leadLinks:el.querySelectorAll('a[data-se-lead-id],a[rel~="sponsored"]').length}));
- assert.ok(report.old.words<1800,'Existing article already comprehensive; review before rewriting');
- await article.evaluate((el,body)=>{const h=el.querySelector('h1')?.outerHTML||'';el.innerHTML=h+body;},body);
+ if(publicMode){
+  assert.equal(rows[0].id,702);assert.ok(Date.parse(rows[0].modified_gmt+'Z')>Date.parse('2026-10-07T11:20:06Z'),'Public REST still reports old revision');
+  assert.equal(await article.locator('.se-density-guide').count(),1);
+  report.publicProof=await article.evaluate((el,body)=>{
+   const actual=el.querySelector('.se-density-guide'),expected=new DOMParser().parseFromString(body,'text/html').querySelector('.se-density-guide');
+   const norm=s=>s.replace(/\s+/gu,' ').trim();
+   const headingSignature=root=>[...root.querySelectorAll('h2')].map(h=>[h.id,norm(h.textContent)]);
+   const paragraphs=root=>[...root.querySelectorAll('p')].map(p=>norm(p.textContent));
+   const a=paragraphs(actual).filter(Boolean),b=paragraphs(expected).filter(Boolean);
+   let cursor=0;for(const p of a){if(p===b[cursor])cursor++;}
+   const exactSourceParagraphs=cursor===b.length;
+   const fallback='https://www.eon.cz/domacnosti/usporne-technologie/solar/';
+   const lead=[...document.querySelectorAll('main a[data-se-lead-id="eon-solar"],article a[data-se-lead-id="eon-solar"]')].filter(a=>a.getClientRects().length>0&&getComputedStyle(a).visibility==='visible');
+   const exactLead=lead.filter(a=>a.getAttribute('data-se-fallback')===fallback&&a.getAttribute('data-se-placement')==='solar_legacy_article'&&a.hasAttribute('href')&&/Získat druhou nabídku FVE/i.test(a.innerText)&&/proviz/i.test(a.closest('aside')?.innerText||''));
+   return {headingsMatch:JSON.stringify(headingSignature(actual))===JSON.stringify(headingSignature(expected)),paragraphCount:a.length,expectedParagraphCount:b.length,exactSourceParagraphs,openingMatch:a[0]===b[0],closingMatch:a.at(-1)===b.at(-1),visibleEonLeadCount:lead.length,exactLeadCount:exactLead.length,robots:document.querySelector('meta[name=robots]')?.content||'',leadDisclosure:/proviz/i.test(el.innerText)};
+  },body);
+  const p=report.publicProof;assert.ok(p.headingsMatch&&p.exactSourceParagraphs&&p.paragraphCount<=p.expectedParagraphCount+1&&p.openingMatch&&p.closingMatch&&p.visibleEonLeadCount===1&&p.exactLeadCount===1&&!/noindex/i.test(p.robots)&&p.leadDisclosure,JSON.stringify(p));
+ }else{
+  assert.ok(report.old.words<1800,'Existing article already comprehensive; review before rewriting');
+  await article.evaluate((el,body)=>{const h=el.querySelector('h1')?.outerHTML||'';el.innerHTML=h+body;},body);
+ }
  for(const width of [375,1280]){
   await page.setViewportSize({width,height:900});
   const proof=await page.evaluate(()=>{
