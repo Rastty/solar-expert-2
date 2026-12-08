@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-ecoflow-anker-comparison-20261208-v1.json",
-  "activation_revision": 37,
-  "notice": "REV37 new EcoFlow DELTA 3 Plus vs Anker SOLIX C1000 Gen 2 comparison, reviewed #654/#698, immutable source, exact absent slug/page and rolling 24h authenticated gate, private encrypted prewrite, one POST only. Hold merge until 2026-12-08T15:17:39Z or later and fresh control review; never replay."
+  "manifest": "ops/editorial-manifests/solar-air-air-existing-buyer-20261208-v1.json",
+  "activation_revision": 38,
+  "notice": "REV38 existing WP1591 body-only revision; reviewed #728/#729/#730/#732; rev37 completed wp_verified at 2026-12-08T15:19:00Z. Fresh exact authenticated baseline CAS, title and original conditional E.ON lead preservation, encrypted prewrite, one POST, public/auth readback. Never replay."
 }
