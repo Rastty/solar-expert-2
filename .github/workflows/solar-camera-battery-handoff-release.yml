@@ -52,7 +52,7 @@ jobs:
         run: |
           jq -e '.schema_version==1 and (.enabled|type)=="boolean"
             and .revision==1 and .mode=="one_existing_camera_autonomy_put"
-            and .source_blob_sha1=="0a739312f45a7c9963b37d63b9a56f2011cf417e" ' ops/solar-camera-battery-handoff-release.json >/dev/null
+            and .source_blob_sha1=="ff12cd8f015f439ccec13f6bb60b792261b0ecc3" ' ops/solar-camera-battery-handoff-release.json >/dev/null
 
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
@@ -93,15 +93,15 @@ jobs:
           [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-camera-battery-handoff-release.json' ]] || exit 0
-          [[ "$(git rev-parse "$BEFORE:content/snippets/camera-autonomy-v2.php")" == '0a739312f45a7c9963b37d63b9a56f2011cf417e' ]] || exit 0
-          [[ "$(git rev-parse "$AFTER:content/snippets/camera-autonomy-v2.php")" == '0a739312f45a7c9963b37d63b9a56f2011cf417e' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/camera-autonomy-v2.php")" == 'ff12cd8f015f439ccec13f6bb60b792261b0ecc3' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/camera-autonomy-v2.php")" == 'ff12cd8f015f439ccec13f6bb60b792261b0ecc3' ]] || exit 0
           git show "$BEFORE:ops/solar-camera-battery-handoff-release.json" |
             jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
               "mode":"one_existing_camera_autonomy_put",
-              "source_blob_sha1":"0a739312f45a7c9963b37d63b9a56f2011cf417e"}' >/dev/null
+              "source_blob_sha1":"ff12cd8f015f439ccec13f6bb60b792261b0ecc3"}' >/dev/null
           jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
             "mode":"one_existing_camera_autonomy_put",
-            "source_blob_sha1":"0a739312f45a7c9963b37d63b9a56f2011cf417e"}' ops/solar-camera-battery-handoff-release.json >/dev/null
+            "source_blob_sha1":"ff12cd8f015f439ccec13f6bb60b792261b0ecc3"}' ops/solar-camera-battery-handoff-release.json >/dev/null
           echo 'armed=true' >> "$GITHUB_OUTPUT"
       - name: One exact existing Code Snippets PUT with CAS; never retry
         if: steps.gate.outputs.armed == 'true'
