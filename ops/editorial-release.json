@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-lfp100-buyer-decision-20261208-v1.json",
-  "activation_revision": 35,
-  "notice": "REV35 existing WP #1665 post_update, reviewed #704 and #705, authenticated original source CAS, encrypted rollback, one POST, authenticated/public readback; never replay. No new post, theme, catalog or affiliate events; preserve 24h new-post cadence."
+  "manifest": "ops/editorial-manifests/solar-density-existing-buyer-20261208-v1.json",
+  "activation_revision": 36,
+  "notice": "REV36 existing WP #702 post_update, reviewed #723/#724/#725, exact authenticated source CAS, encrypted prewrite, one body-only POST, public/auth readback; never replay. Preserve existing lead/slug and new-post cadence."
 }
