@@ -238,6 +238,40 @@ class FeedEvidence(unittest.TestCase):
         self.assertFalse(m.model_name_qualified("GOOWEI ENERGY CNLFP200-12.8",m.BATTERY_MODELS["battery-goowei-12-20"][1]))
 
 
+    def test_explicit_identifier_conflicts_never_refresh_a_quote(self):
+        pid="inverter-victron-12-375"
+        sku,tokens=m.CATALOG_MODELS[pid]
+        source="https://www.battery.cz/example-375/"
+        products={pid:{"id":pid,"sku":sku,"ean":"8719076045366",
+            "manufacturer_part_number":"PIN121371200","offers":[{"merchant":"battery-cz","source_url":source}]}}
+        targets=((pid,sku,"battery-cz",tokens,1),)
+        base=xml_item(sku,"Victron Energy 12V/230V 300W ph12/375",source,"2623")
+        def row(fields):
+            return base.replace("</SHOPITEM>",fields+"</SHOPITEM>")
+        for fields,expected in [
+            ("","verified_feed_quote"),
+            ("<EAN>8719076045366</EAN><MPN>PIN121371200</MPN>","verified_feed_quote"),
+            ("<EAN>8719076045367</EAN>","explicit_identifier_conflict"),
+            ("<MPN>PIN121371210</MPN>","explicit_identifier_conflict"),
+            ("<EAN>8719076045366</EAN><GTIN>8719076045367</GTIN>","explicit_identifier_conflict"),
+            ("<PRODUCTNO>seller-local</PRODUCTNO>","verified_feed_quote"),
+        ]:
+            with self.subTest(fields=fields):
+                _,found=m.parse_exact_feed(("<SHOP>"+row(fields)+"</SHOP>").encode(),
+                    products,"battery-cz","www.battery.cz",targets)
+                result=found[pid]
+                self.assertEqual(result["status"],expected)
+                if expected=="explicit_identifier_conflict":
+                    self.assertIsNone(result["price_czk"])
+                    self.assertIsNone(result["availability"])
+                    self.assertEqual(result["matching"]["explicit_identifier_conflict_count"],1)
+        # One apparently correct record cannot hide a contradictory same-path revision.
+        _,found=m.parse_exact_feed(("<SHOP>"+row("<EAN>8719076045366</EAN>")+
+            row("<MPN>PIN121371210</MPN>")+"</SHOP>").encode(),products,
+            "battery-cz","www.battery.cz",targets)
+        self.assertEqual(found[pid]["status"],"explicit_identifier_conflict")
+        self.assertIsNone(found[pid]["price_czk"])
+
     def test_exact_kosun_dc48v_model(self):
         pid="inverter-kosun-48-3000"
         sku,tokens=m.CATALOG_MODELS[pid]

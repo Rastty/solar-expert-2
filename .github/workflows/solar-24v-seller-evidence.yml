@@ -40,7 +40,16 @@ jobs:
           node --check tools/solar-24v-seller-evidence.mjs
           node --test tests/solar-24v-seller-evidence.test.mjs
           python -m unittest discover -s tests -p 'test_solar_24v_authorized_feed_evidence.py' -v
+      - name: Enforce existing merchant access hold before any external requests
+        id: access
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'allowed=false' >> "$GITHUB_OUTPUT"
+          echo 'Merchant source access held after HTTP403; offline parser checks only. Resume in separately reviewed change after merchant approval.'
+          echo 'SOLAR_MERCHANT_ACCESS status=held no_merchant_requests=true'
       - name: Authorized XML feeds (existing reviewed catalog plus exact 4-SKU pilot)
+        if: steps.access.outputs.allowed == 'true'
         env:
           BATTERY_CZ_FEED_URL: ${{ secrets.BATTERY_CZ_FEED_URL }}
           SOLAR_IMPORT_FEED_URL: ${{ secrets.SOLAR_IMPORT_FEED_URL }}
@@ -59,7 +68,7 @@ jobs:
             python -m tools.solar_24v_authorized_feed_evidence
           fi
       - name: Exact bounded authorized-feed evidence, zero WordPress or affiliate writes
-        if: success()
+        if: success() && steps.access.outputs.allowed == 'true'
         run: |
           jq -e '
             .schema_version == 1
@@ -85,7 +94,7 @@ jobs:
             and .configured_secret_values_logged == false
           ' artifacts/solar-authorized-catalog-feed-evidence.json >/dev/null
       - name: Operational evidence gate - never report unverified feeds as renewed prices
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.access.outputs.allowed == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -101,10 +110,10 @@ jobs:
           fi
           echo "SOLAR_24V_FEED_GATE status=four_exact_sources_verified no_price_or_date_mutation=true"
       - name: Optional blocked original HTML direct-source diagnostic (manual only)
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && steps.access.outputs.allowed == 'true'
         run: node tools/solar-24v-seller-evidence.mjs
       - name: Upload bounded source-identification and quote changes (no page HTML)
-        if: always()
+        if: always() && steps.access.outputs.allowed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: solar-24v-retailer-evidence-${{ github.run_id }}

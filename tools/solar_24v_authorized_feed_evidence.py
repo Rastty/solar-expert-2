@@ -8,6 +8,8 @@ GitHub mutations or updates quote verified_at automatically.
 
 Only same-merchant exact product path PLUS source-model tokens PLUS a live
 gross CZK price PLUS explicit stock state qualifies for dated evidence.
+An explicit contradictory EAN/GTIN or manufacturer MPN rejects that candidate,
+even if its merchant path and display name match.
 Missing, incomplete, blocked, ambiguous and changed data never renew dates.
 """
 from __future__ import annotations
@@ -235,6 +237,20 @@ def canonical_path(url,expected_host):
     except (TypeError,ValueError):
         return None
 
+def explicit_identifier_conflict(item,product):
+    """Reject explicit contradictory identifiers; absent identifiers are not proof.
+    Heureka ITEM_ID and PRODUCTNO can be seller-local, not manufacturer MPN.
+    """
+    for expected_key,tags in (("ean",{"EAN","GTIN","GTIN13"}),
+                              ("manufacturer_part_number",{"MPN","MANUFACTURER_PART_NUMBER"})):
+        expected=product.get(expected_key)
+        if not isinstance(expected,str) or not expected.strip():continue
+        supplied=[child.text.strip() for child in item
+                  if local(child.tag) in tags and child.text and child.text.strip()]
+        if any(value.upper()!=expected.strip().upper() for value in supplied):
+            return True
+    return False
+
 def parse_exact_feed(feed_bytes,products,merchant,host,targets=TARGETS):
     require(len(feed_bytes)<=MAX_FEED,"feed_oversize")
     require(b"<!DOCTYPE" not in feed_bytes.upper() and
@@ -257,7 +273,7 @@ def parse_exact_feed(feed_bytes,products,merchant,host,targets=TARGETS):
         target_path=canonical_path(quoted.get("source_url"),host)
         require(target_path is not None,"catalog_source_path_untrusted")
         matches=[]
-        path_count=model_count=sku_count=0
+        path_count=model_count=sku_count=conflict_count=0
         for item in items:
             link=item_field(item,"URL","LINK")
             name=item_field(item,"PRODUCTNAME","PRODUCT","TITLE")
@@ -267,6 +283,9 @@ def parse_exact_feed(feed_bytes,products,merchant,host,targets=TARGETS):
             model_count+=int(model_match)
             sku_count+=int(item_field(item,"ITEM_ID","PRODUCTNO","MPN")==sku)
             if not (path_match and model_match):continue
+            if explicit_identifier_conflict(item,product):
+                conflict_count+=1
+                continue
             price=money(item_field(item,"PRICE_VAT","PRICE"))
             # The generic PRICE field is ambiguous VAT treatment; only
             # Heureka PRICE_VAT and Google price with explicit CZK are valid.
@@ -277,6 +296,11 @@ def parse_exact_feed(feed_bytes,products,merchant,host,targets=TARGETS):
             availability=stock(item)
             matches.append((price,availability))
         diagnostic={"exact_path_count":path_count,"model_token_count":model_count,"catalog_sku_field_count":sku_count,"combined_match_count":len(matches)}
+        if conflict_count:
+            diagnostic['explicit_identifier_conflict_count']=conflict_count
+            evidence[pid]={'status':'explicit_identifier_conflict','price_czk':None,
+                'availability':None,'matching':diagnostic}
+            continue
         if len(matches)!=1:
             evidence[pid]={"status":"not_unique_exact_sku_url" if matches else
                 "exact_model_and_path_not_found","price_czk":None,
