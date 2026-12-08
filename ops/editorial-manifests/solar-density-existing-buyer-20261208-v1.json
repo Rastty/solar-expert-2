@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-density-existing-buyer-20261208-v1",
+  "slug": "fotovoltaika-vykon-na-m2",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "Výkon fotovoltaiky na m²: kolik elektřiny opravdu získáte",
+  "excerpt": "Výkon fotovoltaiky na m²: výpočet Wp, počtu panelů, skutečné plochy střechy, roční výroby a ekonomiky výkonnějších modulů.",
+  "source_commit": "e0b802f52ff9ac35b18921aee46655ce69249ce3",
+  "source_file": "content/rewrites/fotovoltaika-vykon-na-m2.html",
+  "source_sha256": "8084cdb2674d26406717dc1d3323fbf55bc40ae07ecbad5950f1c8585c5757d7",
+  "post_id": 702,
+  "expected_current_sha256": "1f0b8ab7b8010251855ab4d009231581afac0d300d6ddef1f3036d5a4cfcb775",
+  "expected_modified_gmt": "2026-10-07T11:20:06"
+}
