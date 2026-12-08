@@ -32,7 +32,7 @@ try{
   assert.ok(proof.within&&!proof.overflow&&!proof.pageOverflow&&proof.buttonHeight>=44);assert.deepEqual(proof.links,['/vyber-baterii/','/mppt-kalkulacka/','/kolik-stoji-fotovoltaika/#kontrola-domovni-fve']);
   const [download]=await Promise.all([page.waitForEvent('download'),dl.click()]);const content=readFileSync(await download.path(),'utf8');
   assert.ok(content.includes('Zadané parametry:')&&content.includes('Jednotlivé kontroly:')&&content.includes('Vyžádejte si od dodavatele')&&content.includes('Vyžaduje doplnění / ověření'));
-  await root.locator('#se-quote-daily-kwh').fill('4.2');assert.equal(await dl.isDisabled(),true);
+  await root.locator('[x-model.number="dailyKwh"]').fill('4.2');assert.equal(await dl.isDisabled(),true);
   assert.ok(await root.getByText('Zobrazený výsledek patří předchozímu výpočtu',{exact:false}).isVisible());
   await check.click();await page.waitForFunction(()=>!document.querySelector('[data-se-quote-download]').disabled);
   const [updated]=await Promise.all([page.waitForEvent('download'),dl.click()]);const newer=readFileSync(await updated.path(),'utf8');assert.ok(newer.includes('Denní spotřeba (kWh): 4.2')&&!newer.includes('Denní spotřeba (kWh): 2.5'));
