@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-08",
+  "scope": "technical evidence for 24V >2kW inverter selector gap; not an approved runtime catalog entry",
+  "status": "technical_candidate_revision_and_authorized_current_offer_required",
+  "production_release_authorized": false,
+  "source": {
+    "file": "ops/evidence/solar-owner-feed-expansion-candidates-20261207.json",
+    "blob_sha1": "a54d1fe27bd2b351999dbb06491ca8a8837b9432",
+    "received_date": "2026-12-07",
+    "merchant_export_generated_at": null,
+    "sku": "E7936",
+    "ean": "8595669503266",
+    "model": "ROGERELE REP3000-24",
+    "archived_offers": [
+      {
+        "merchant": "battery-cz",
+        "price_czk": 6990,
+        "delivery_date": "0",
+        "source_url": "https://www.battery.cz/rogerele-sinusovy-menic-napeti-rep3000-24--3000w/"
+      }
+    ],
+    "archived_offer_is_current_quote": false
+  },
+  "technical": {
+    "dc_nominal_v": 24,
+    "ac_nominal_v": 230,
+    "ac_frequency_hz": 50,
+    "rated_w": 3000,
+    "listed_peak_w": 6000,
+    "waveform": "pure_sine",
+    "dc_range_v": [
+      20,
+      31
+    ],
+    "maximum_efficiency_pct": 92,
+    "peak_duration_s": null,
+    "no_load_current_a": null,
+    "temperature_derating": null,
+    "manufacturer_family": "REP3000",
+    "family_230v_order_code": "REP3000-242",
+    "exact_hardware_revision_verified": false,
+    "source_urls": [
+      "https://rogerele.com/productdetail/3000w-pure-sine-wave-inverter.html",
+      "https://rogerele.com/newsdetail/battery-inverter-match-12v-24v-48v-to-3000w-load.html",
+      "https://www.solarsun.cz/user/documents/upload/ROGERELE_manual_CZv4.pdf",
+      "https://www.easybat.cz/fotovoltaika/rogerele-sinusovy-menic-napeti-rep3000-24--3000w/",
+      "https://www.battery-import.eu/rogerele-pure-sine-voltage-invertor-rep3000-24--3000w/"
+    ],
+    "source_conflicts": [
+      "Czech manual p6 (screenshot reviewed) lists 5 s peak, <0.51 A idle and 395×180×130 mm; manufacturer family page lists no peak duration, <0.7 A idle and 415×205×95 mm; merchant EAN/SKU identity page lists 510 mA and 415×205×95 mm. Do not mix hardware revisions or claim certified surge duration, idle consumption or dimensions.",
+      "Other distributor i4wifi lists same name REP3000-24 with DIFFERENT EAN 8592457236597; not interchangeable with owner-feed EAN."
+    ]
+  },
+  "example_dc_current": {
+    "assumed_efficiency": 0.9,
+    "load_w": 3000,
+    "at_24v_a": 138.89,
+    "at_21v_a": 158.73,
+    "at_20v_a": 166.67,
+    "qualification": "Illustration only; not cable, BMS, fuse or installation sizing. Use minimum loaded voltage, actual efficiency and current installation manual."
+  },
+  "admission": {
+    "current_price_czk": null,
+    "current_stock": null,
+    "merchant_access": "held under #145; no direct requests or retries",
+    "affiliate_mapping_verified_for_this_exact_destination": false,
+    "requirements": [
+      "Obtain exact hardware revision and manufacturer/distributor-confirmed current datasheet matching SKU/EAN, thermal derating and allowed surge duration.",
+      "Obtain authorized fresh merchant observation, VAT/price and availability proof; no stale date renewal.",
+      "Verify approved exact affiliate mapping, preserve fallback disclosure; no fabricated tracking IDs.",
+      "Use existing reviewed catalog contract and rollback path; do not weaken BMS/voltage/surge guards or present candidate as a match."
+    ]
+  }
+}
