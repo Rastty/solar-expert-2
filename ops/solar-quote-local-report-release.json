@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_reversible_quote_local_report",
+  "source_blob_sha1": "226b55c3a7b1d17dac2bb75b9249211897765498"
+}
