@@ -608,5 +608,86 @@ class HeatpumpNoiseUpdateTests(unittest.TestCase):
             self.assertEqual(json.loads(e.RECEIPT.read_text())["status"], "already_live_verified")
 
 
+
+class AirAirScopeTests(unittest.TestCase):
+    def setUp(self):
+        self.lead = ('<p>Partnerský odkaz může přinést provizi.</p>'
+                     '<a data-se-lead-id="eon-heat-pump" data-se-placement="air_air_to_air_water_decision" '
+                     'data-se-fallback="' + e.AIR_AIR_FALLBACK + '" href="' + e.AIR_AIR_FALLBACK + '">Nabídka vzduch–voda</a>')
+        self.html = article() + self.lead
+        self.m = manifest(self.html, kind="post_update")
+        self.m.update(post_id=1591, slug=e.AIR_AIR_SLUG, category_slug="tepelna-cerpadla",
+                      title=e.AIR_AIR_TITLE, source_file="content/rewrites/" + e.AIR_AIR_SLUG + ".html",
+                      operation_id="solar-air-air-existing-buyer-20261208-v1",
+                      expected_current_sha256="5500a320d0acf316f62c2f7937aff12be75f315b4dd70f6658635da87cbab048",
+                      expected_modified_gmt="2026-10-07T11:20:08")
+
+    def test_exact_identity_baseline_title_and_lead_only(self):
+        e.validate_manifest(self.m)
+        e.validate_html(self.html, e.AIR_AIR_SLUG)
+        for key, value in (("post_id", 1592), ("slug", "jiny-tepelny-clanek"),
+                           ("category_slug", "solarni-panely"), ("kind", "post_create"),
+                           ("kind", "post_append"), ("title", "Unapproved replacement title"),
+                           ("expected_current_title", e.AIR_AIR_TITLE),
+                           ("expected_modified_gmt", "2026-10-08T11:20:08"),
+                           ("expected_current_sha256", "0" * 64),
+                           ("operation_id", "solar-air-air-other-revision-20261208")):
+            with self.subTest(key=key), self.assertRaises(e.Blocked):
+                e.validate_manifest({**self.m, key: value})
+        for body in (article(), self.html + self.lead,
+                     self.html.replace("air_air_to_air_water_decision", "other"),
+                     self.html.replace(e.AIR_AIR_FALLBACK, "https://example.org/"),
+                     self.html + '<a data-se-lead-id="other" href="https://example.org/">Other</a>'):
+            with self.assertRaises(e.Blocked):
+                e.validate_html(body, e.AIR_AIR_SLUG)
+
+    def test_body_only_and_no_replay_with_title_and_lead_guard(self):
+        old = "<p>Existing content</p>" + self.lead
+        # Synthetic baseline in direct prepare/apply calls; manifest validation
+        # independently checks the exact real baseline above.
+        m = {**self.m, "expected_current_sha256": e.sha(old)}
+        record = {"id": 1591, "slug": m["slug"], "status": "publish",
+                  "modified_gmt": m["expected_modified_gmt"],
+                  "link": e.SITE + "/" + m["slug"] + "/", "categories": [71],
+                  "content": {"raw": old}, "title": {"raw": e.AIR_AIR_TITLE}}
+        writes = []
+        def wp(method, route, *, query=None, body=None):
+            if method == "GET":
+                if route == "/wp/v2/categories":
+                    self.assertEqual(query["slug"], "tepelna-cerpadla")
+                    return [{"id": 71, "slug": "tepelna-cerpadla"}]
+                if route == "/wp/v2/posts":
+                    self.assertEqual(query["slug"], m["slug"])
+                    return [record.copy()]
+                self.assertEqual(route, "/wp/v2/posts/1591")
+                return record.copy()
+            self.assertEqual(method, "POST")
+            self.assertEqual(route, "/wp/v2/posts/1591")
+            self.assertEqual(set(body), {"content"})
+            writes.append(body)
+            record.update(content={"raw": body["content"]}, modified_gmt="2026-12-08T15:15:00")
+            return record.copy()
+        digest = e.sha(e.canonical(m))
+        with tempfile.TemporaryDirectory() as temp, \
+             patch.object(e, "BACKUP", Path(temp)/"backup.json"), \
+             patch.object(e, "RECEIPT", Path(temp)/"receipt.json"), \
+             patch.object(e, "github_source", return_value=self.html), \
+             patch.object(e, "wp", side_effect=wp), \
+             patch.object(e, "public_probe", return_value="public_content_seen"), \
+             patch.dict(os.environ, {"SOLAR_EDITORIAL_LIVE": "YES"}):
+            e.prepare(m, digest)
+            record["title"] = {"raw": "Concurrent title"}
+            with self.assertRaises(e.Blocked):
+                e.apply(m, digest)
+            self.assertEqual(writes, [])
+            record["title"] = {"raw": e.AIR_AIR_TITLE}
+            e.apply(m, digest)
+            self.assertEqual(len(writes), 1)
+            self.assertEqual(record["title"]["raw"], e.AIR_AIR_TITLE)
+            e.apply(m, digest)
+            self.assertEqual(len(writes), 1)
+            self.assertEqual(json.loads(e.RECEIPT.read_text())["status"], "already_live_verified")
+
+
 if __name__ == "__main__":
     unittest.main()
