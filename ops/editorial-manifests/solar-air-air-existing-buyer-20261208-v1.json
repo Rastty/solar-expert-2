@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-air-air-existing-buyer-20261208-v1",
+  "slug": "tepelne-cerpadlo-vzduch-vzduch",
+  "expected_status": "publish",
+  "category_slug": "tepelna-cerpadla",
+  "title": "Nejlepší tepelné čerpadlo vzduch–vzduch: jak vybrat v roce 2026",
+  "excerpt": "Jak vybrat tepelné čerpadlo vzduch–vzduch podle tepelné ztráty místností, výkonu v mrazu, sezónní účinnosti a skutečných nákladů na vytápění.",
+  "source_commit": "2d9ac5f7758449c4876876cbad9e67761df47677",
+  "source_file": "content/rewrites/tepelne-cerpadlo-vzduch-vzduch.html",
+  "source_sha256": "25a46734d76a47ba6f2905d8d102902fd6e75cedaaecc8ca4f0878c7a8071fbe",
+  "post_id": 1591,
+  "expected_current_sha256": "5500a320d0acf316f62c2f7937aff12be75f315b4dd70f6658635da87cbab048",
+  "expected_modified_gmt": "2026-10-07T11:20:08"
+}
