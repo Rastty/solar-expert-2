@@ -38,6 +38,7 @@ assert BLOB==SOURCE_BLOB,'Source file changed after review'
 assert '<?php' not in PHP_CODE and 'add_action(' in PHP_CODE
 MARKER='data-se-quote-local-report-v1'
 POST_ATTEMPTS=0
+READBACK_ONLY=False
 SNIPPET_ID=None
 
 class Blocked(RuntimeError):pass
@@ -55,7 +56,7 @@ def wp(method,path,user,password,body=None):
                    'active':False,'desc':DESC})
     activate=(method=='POST' and body is None and SNIPPET_ID is not None and
               path==f'/code-snippets/v1/snippets/{SNIPPET_ID}/activate')
-    require(get or create or activate,'Forbidden REST operation')
+    require((get or create or activate) and (not READBACK_ONLY or get),'Forbidden REST operation')
     require(bool(user and password),'Missing WordPress credentials')
     auth=base64.b64encode((user+':'+password).encode()).decode()
     req=request.Request(API+path,method=method,
@@ -98,7 +99,7 @@ def public(path):
             return raw.decode('utf-8')
     except (error.HTTPError,error.URLError,OSError,TimeoutError):
         raise Blocked('Public page unavailable; no write') from None
-def check_public(after):
+def check_public(after,recovery=False):
     global BASELINE
     marker='id="se-quote-local-report-v1"'
     html=public(TARGET)
@@ -107,6 +108,13 @@ def check_public(after):
     h=inspect_head(head.group(0))
     require(h['canonicals']==[SITE+TARGET] and len(h['titles'])==1 and not any('noindex' in str(x).lower() for x in h['robots']),'Public canonical/indexability changed')
     require(html.count(marker)==int(after),'Public report marker mismatch')
+    if after:
+        pattern=r'<script id="se-quote-local-report-v1">[\s\S]*?</script>'
+        expected=re.findall(pattern,PHP_CODE)
+        observed=re.findall(pattern,html)
+        require(len(expected)==len(observed)==1 and expected==observed,'Public report exact script mismatch')
+        # The script itself contains the native selector string; count markup only.
+        html=html.replace(observed[0],'',1)
     counts={k:html.count(v) for k,v in {'root':'x-data="solarExpertQuoteChecker()"','result_ref':'x-ref="quoteResult"','result_title':'id="se-quote-result-title"','summary':'class="se-quote-summary"','checks':'class="se-checks"','formgrid':'class="se-formgrid"','daily_id':'id="se-quote-daily-kwh"','lead':'data-se-lead-id="eon-solar"'}.items()}
     print('QUOTE_NATIVE_MARKERS '+json.dumps(counts,sort_keys=True))
     require(counts['root']==1 and counts['summary']==1 and counts['checks']==1,'Public Quote Checker native template changed')
@@ -114,13 +122,15 @@ def check_public(after):
     root=re.search(r'<div\b[^>]*x-data="solarExpertQuoteChecker\(\)"[^>]*>[\s\S]*?<div class="se-checks">',html)
     require(root is not None,'Public native result source missing')
     digest=hashlib.sha256(root.group(0).encode()).hexdigest()
-    if after:require(BASELINE==digest,'Public native form changed')
-    else:BASELINE=digest
+    if after and not recovery:require(BASELINE==digest,'Public native form changed')
+    elif not after:BASELINE=digest
+    if recovery:require(after,'Recovery must observe existing public source')
     for path in PAGES[1:]:
         other=public(path)
         require(marker not in other,'Public scope leakage')
         if path=='/kolik-stoji-fotovoltaika/':require('id="kontrola-domovni-fve"' in other,'Public domestic offer anchor missing')
-    print('Public quote report scope and native form verified after='+str(after))
+    print('Public quote report scope and native form verified after='+str(after)+' recovery='+str(recovery))
+    return digest
 
 def readback(user,password,active):
     require(type(SNIPPET_ID) is int and SNIPPET_ID>0,'Snippet ID not established')
@@ -210,7 +220,29 @@ def execute(user,password):
     receipt('wp_verified',scoped_live_html_source=True,
             local_report_source_verified=True,native_form_preserved=True,canonical_verified=True)
 
+def recover_existing():
+    """Only GET the exact snippet from the prior blocked receipt; never replay."""
+    global SNIPPET_ID,READBACK_ONLY,RECEIPT
+    READBACK_ONLY=True
+    SNIPPET_ID=120
+    RECEIPT=ROOT/'artifacts/quote-local-report-recovery.json'
+    try:
+        readback(os.getenv('SOLAR_WP_USER','').strip(),os.getenv('SOLAR_WP_APP_PASSWORD','').strip(),True)
+        digest=check_public(True,recovery=True)
+        require(POST_ATTEMPTS==0,'Forbidden recovery mutation')
+        receipt('wp_readback_verified',authenticated_active_source=True,
+                exact_public_script=True,scope_verified=True,native_form_sha256=digest,
+                before_digest_unavailable=True,prior_run=48070459950,
+                prior_receipt_artifact=16170879598,recovery_get_only=True)
+    except (Blocked,OSError,ValueError,TypeError,KeyError) as exc:
+        receipt('blocked_readback_no_retry',reason=str(exc)[:120] if isinstance(exc,Blocked) else type(exc).__name__)
+        sys.exit(2)
+
 def main():
+    if sys.argv[1:]==['--recover-existing-120']:
+        recover_existing()
+        return
+    require(not sys.argv[1:],'Forbidden invocation')
     try:execute(os.getenv('SOLAR_WP_USER','').strip(),
                 os.getenv('SOLAR_WP_APP_PASSWORD','').strip())
     except (Blocked,OSError,ValueError,TypeError,KeyError) as exc:
