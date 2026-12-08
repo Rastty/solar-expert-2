@@ -37,7 +37,7 @@ try{
   await check.click();await page.waitForFunction(()=>!document.querySelector('[data-se-quote-download]').disabled);
   const [updated]=await Promise.all([page.waitForEvent('download'),dl.click()]);const newer=readFileSync(await updated.path(),'utf8');assert.ok(newer.includes('Denní spotřeba (kWh): 4.2')&&!newer.includes('Denní spotřeba (kWh): 2.5'));
   await panel.screenshot({path:'artifacts/quote-local-report-'+width+'.png'});
-  await root.getByRole('button',{name:'Vymazat výsledek'}).click();assert.equal(await panel.isVisible(),false);
+  await root.getByRole('button',{name:'Vymazat výsledek'}).click();await panel.waitFor({state:'hidden',timeout:5000});assert.equal(await dl.isDisabled(),true);assert.equal(await panel.isVisible(),false);
   assert.deepEqual(errors,[]);report.viewports.push({...proof,download:true,changedInputBlocked:true,recomputed:true,reset:true});
   await ctx.close();
  }
