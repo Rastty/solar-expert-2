@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_existing_camera_autonomy_put",
+  "source_blob_sha1": "0a739312f45a7c9963b37d63b9a56f2011cf417e"
+}
