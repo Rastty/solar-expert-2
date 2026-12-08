@@ -221,6 +221,64 @@ def density_main() -> int:
     print("SOLAR_DENSITY_CAS "+json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 0 if result["status"] == "verified_current_published_post" else 2
 
+AIR_AIR_OUTPUT = publisher.ROOT / "artifacts/solar-air-air-existing-body-readonly.json"
+
+def inspect_air_air() -> dict:
+    """Discover one exact published heat-pump article, read body fingerprint only."""
+    slug = "tepelne-cerpadlo-vzduch-vzduch"
+    result = {"schema_version": 1, "slug": slug,
+              "observed_at_utc": datetime.now(timezone.utc).isoformat(),
+              "status": "unknown_or_unavailable", "writes": 0,
+              "publish_authorized": False, "theme_deploy_authorized": False}
+    try:
+        cat = publisher.category_id("tepelna-cerpadla")
+        rows = publisher.slug_posts(slug)
+        publisher.require(len(rows) == 1 and rows[0].get("slug") == slug and
+                          type(rows[0].get("id")) is int and rows[0]["id"] > 0,
+                          "Ambiguous or missing air-air article")
+        post_id = rows[0]["id"]
+        current = publisher.post(post_id)
+        publisher.canonical_post(current, {"kind": "post_update", "post_id": post_id, "slug": slug}, cat)
+        modified = current.get("modified_gmt")
+        publisher.parse_wp_gmt_utc(modified)
+        body = publisher.raw(current)
+        publisher.require(bool(body.strip()), "Empty current source")
+        class AirLeadCounter(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.exact = 0
+                self.other = 0
+            def handle_starttag(self, tag, attrs):
+                if tag != "a":
+                    return
+                a = dict(attrs)
+                fallback = "https://www.eon.cz/domacnosti/usporne-technologie/tepelne-cerpadlo/"
+                if (a.get("data-se-lead-id") == "eon-heat-pump" and
+                        a.get("data-se-placement") == "air_air_to_air_water_decision" and
+                        a.get("data-se-fallback") == fallback and a.get("href") == fallback):
+                    self.exact += 1
+                elif a.get("data-se-lead-id") or "sponsored" in (a.get("rel") or "").split():
+                    self.other += 1
+        parser = AirLeadCounter()
+        parser.feed(body)
+        result.update(status="verified_current_published_post", post_id=post_id,
+                      current_source_sha256=publisher.sha(body), modified_gmt=modified,
+                      title=publisher.raw_title(current),
+                      raw_exact_conditional_heatpump_leads=parser.exact,
+                      raw_other_sponsored_links=parser.other,
+                      buyer_route_counts=buyer_route_counts(body))
+    except (publisher.Blocked, OSError, ValueError, TypeError, KeyError, AttributeError):
+        pass
+    return result
+
+def air_air_main() -> int:
+    result = inspect_air_air()
+    AIR_AIR_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    AIR_AIR_OUTPUT.write_text(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2)+"\n", encoding="utf-8")
+    print("SOLAR_AIR_AIR_CAS "+json.dumps(result, ensure_ascii=False, sort_keys=True))
+    return 0 if result["status"] == "verified_current_published_post" else 2
+
+
 def main() -> int:
     result = inspect()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -237,4 +295,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(density_main() if sys.argv[1:] == ["--density-only"] else main() if not sys.argv[1:] else 2)
+    raise SystemExit(density_main() if sys.argv[1:] == ["--density-only"] else air_air_main() if sys.argv[1:] == ["--air-air-only"] else main() if not sys.argv[1:] else 2)
