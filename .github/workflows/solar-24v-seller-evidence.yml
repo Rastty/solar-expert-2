@@ -48,6 +48,16 @@ jobs:
           echo 'allowed=false' >> "$GITHUB_OUTPUT"
           echo 'Merchant source access held after HTTP403; offline parser checks only. Resume in separately reviewed change after merchant approval.'
           echo 'SOLAR_MERCHANT_ACCESS status=held no_merchant_requests=true'
+      - name: Actual production consumer-route date evidence (first-party GET only)
+        run: python -m tools.solar_24v_authorized_feed_evidence --runtime-age
+      - name: Preserve actual runtime date evidence, not merchant quotes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solar-runtime-catalog-age-${{ github.run_id }}
+          path: artifacts/solar-runtime-catalog-age.json
+          retention-days: 30
+          if-no-files-found: warn
       - name: Authorized XML feeds (existing reviewed catalog plus exact 4-SKU pilot)
         if: steps.access.outputs.allowed == 'true'
         env:
