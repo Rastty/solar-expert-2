@@ -96,6 +96,39 @@ def heatpump_noise_scope(m: dict) -> bool:
             and m.get("category_slug") == "tepelna-cerpadla")
 
 
+AIR_AIR_ID = 1591
+AIR_AIR_SLUG = "tepelne-cerpadlo-vzduch-vzduch"
+AIR_AIR_TITLE = "Nejlepší tepelné čerpadlo vzduch–vzduch: jak vybrat v roce 2026"
+AIR_AIR_FALLBACK = "https://www.eon.cz/domacnosti/usporne-technologie/tepelne-cerpadlo/"
+
+def air_air_scope(m: dict) -> bool:
+    return (m.get("kind") == "post_update" and m.get("post_id") == AIR_AIR_ID
+            and m.get("slug") == AIR_AIR_SLUG
+            and m.get("category_slug") == "tepelna-cerpadla")
+
+
+def air_air_lead_counts(body: str) -> tuple[int, int]:
+    class LeadCounter(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.exact = 0
+            self.other = 0
+        def handle_starttag(self, tag, attrs):
+            if tag != "a":
+                return
+            a = dict(attrs)
+            if (a.get("data-se-lead-id") == "eon-heat-pump" and
+                    a.get("data-se-placement") == "air_air_to_air_water_decision" and
+                    a.get("data-se-fallback") == AIR_AIR_FALLBACK and
+                    a.get("href") == AIR_AIR_FALLBACK):
+                self.exact += 1
+            elif a.get("data-se-lead-id") or "sponsored" in (a.get("rel") or "").split():
+                self.other += 1
+    parser = LeadCounter()
+    parser.feed(body)
+    return parser.exact, parser.other
+
+
 def validate_manifest(m: dict) -> None:
     require(type(m) is dict and m.get("schema_version") == 1, "Invalid manifest schema")
     require(m.get("authorization") == "owner_standing_editorial", "Not authorized for routine editorial")
@@ -108,7 +141,16 @@ def validate_manifest(m: dict) -> None:
     require(m.get("expected_status") == "publish", "Only published editorial posts")
     # No general permission to publish heat-pump posts: only this reviewed
     # existing article can use the separate category and title/body update.
-    if slug == HEATPUMP_NOISE_SLUG or m.get("post_id") == HEATPUMP_NOISE_ID or m.get("category_slug") == "tepelna-cerpadla":
+    if slug == AIR_AIR_SLUG or m.get("post_id") == AIR_AIR_ID:
+        require(air_air_scope(m), "Air-air update outside reviewed exact identity")
+        require(m.get("title") == AIR_AIR_TITLE and "expected_current_title" not in m,
+                "Air-air title must remain unchanged")
+        require(m.get("operation_id") == "solar-air-air-existing-buyer-20261208-v1",
+                "Only the reviewed air-air revision is authorized")
+        require(m.get("expected_current_sha256") == "5500a320d0acf316f62c2f7937aff12be75f315b4dd70f6658635da87cbab048"
+                and m.get("expected_modified_gmt") == "2026-10-07T11:20:08",
+                "Air-air revision requires exact authenticated baseline")
+    elif slug == HEATPUMP_NOISE_SLUG or m.get("post_id") == HEATPUMP_NOISE_ID or m.get("category_slug") == "tepelna-cerpadla":
         require(heatpump_noise_scope(m), "Heat-pump update outside reviewed exact identity")
         require(m.get("expected_current_title") == HEATPUMP_NOISE_OLD_TITLE
                 and m.get("title") == HEATPUMP_NOISE_NEW_TITLE,
@@ -226,6 +268,9 @@ def validate_html(body: str, slug: str) -> None:
     else:
         require("Voc" in body and "Isc" in body,
                 "Electrical buyer claim requires actual voltage and current caveats")
+    if slug == AIR_AIR_SLUG:
+        require(air_air_lead_counts(body) == (1, 0) and "proviz" in body.lower(),
+                "Original conditional E.ON lead and disclosure must remain unique")
     require("<script" not in body.lower() and "<?php" not in body.lower(),
             "Executable code is forbidden in editorial WordPress content")
 
@@ -497,6 +542,9 @@ def check_existing(m: dict, source: str, cat: int, *, for_update: bool) -> tuple
         current = post(m["post_id"])
         canonical_post(current, m, cat)
         current_body = raw(current)
+        if air_air_scope(m):
+            require(raw_title(current) == AIR_AIR_TITLE, "Air-air original title drift")
+            require(air_air_lead_counts(current_body) == (1, 0), "Air-air original lead drift")
         if current_body == source:
             if heatpump_noise_scope(m):
                 require(raw_title(current) == m["title"], "Existing new body but wrong title; no replay")
@@ -562,7 +610,7 @@ def verify_after(m: dict, expected_sha: str, cat: int, post_id: int) -> tuple[bo
     for attempt in range(3):
         last = post(post_id)
         canonical_post(last, m, cat)
-        if sha(raw(last)) == expected_sha and (not heatpump_noise_scope(m) or raw_title(last) == m["title"]):
+        if sha(raw(last)) == expected_sha and (not (heatpump_noise_scope(m) or air_air_scope(m)) or raw_title(last) == m["title"]):
             rows = slug_posts(m["slug"])
             require(len(rows) == 1 and rows[0].get("id") == post_id,
                     "Postwrite slug uniqueness not established")
