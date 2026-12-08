@@ -390,7 +390,67 @@ def pilot_report(full):
             "rows":rows,"selected_sku_count":4,"verified":verified,
             "changed":sum(r["status"]=="quote_changed" for r in rows),"unknown":4-verified}
 
+def runtime_age_report(data, now=None):
+    """Report actual consumer-route date evidence only, not current merchant truth."""
+    now=now or datetime.now(timezone.utc)
+    require(now.tzinfo is not None,"naive_runtime_observation")
+    rows=checked_catalog(data)
+    require(frozenset(rows)==EXPANDED_IDS,"expanded_rest_catalog_cohort_changed")
+    bundles=data.get("bundle_deals")
+    require(isinstance(bundles,list),"runtime_bundle_cohort_missing")
+    counts={k:0 for k in ("fresh","expiring_soon","stale","unknown","future_dated")}
+    groups={}
+    seen=set()
+    for kind,records in (("product",list(rows.values())),("bundle",bundles)):
+        for p in records:
+            require(isinstance(p,dict) and isinstance(p.get("id"),str),"runtime_record_identity")
+            offers=p.get("offers")
+            if not offers and p.get("availability") in ("discontinued","unavailable"):continue
+            require(isinstance(offers,list) and len(offers)>0,"runtime_offer_rows_missing")
+            for o in offers:
+                require(isinstance(o,dict) and o.get("merchant") in (*FEEDS,"vselektro-eu"),"runtime_merchant_identity")
+                key=(kind,p["id"],o["merchant"])
+                require(key not in seen,"runtime_duplicate_offer")
+                seen.add(key)
+                group=groups.setdefault(kind+"_"+o["merchant"],{k:0 for k in counts})
+                date=o.get("verified_at")
+                state="unknown"
+                if type(o.get("price_czk")) in (int,float) and o["price_czk"]>0 and isinstance(date,str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",date):
+                    try:
+                        age=(now.astimezone(timezone.utc).date()-datetime.strptime(date,"%Y-%m-%d").date()).days
+                        state="future_dated" if age<0 else "stale" if age>30 else "expiring_soon" if age>=24 else "fresh"
+                    except ValueError:pass
+                counts[state]+=1
+                group[state]+=1
+    return {"schema_version":1,"status":"observed_runtime_dates","route":EXPANDED_REST,
+        "observed_at_utc":now.astimezone(timezone.utc).isoformat(),
+        "catalog_product_count":len(rows),"bundle_count":len(bundles),
+        "authorized_feed_product_offer_count":len(catalog_targets(rows)),
+        "offer_count":len(seen),"counts":counts,"by_kind_merchant":groups,
+        "catalog_sha256":hashlib.sha256(json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest(),
+        "semantics":"stored offer evidence age only; not verified current retailer price or stock",
+        "legacy_theme_health_comparable":False,"merchant_access_status":"held",
+        "merchant_requests":0,"wordpress_writes":0,"affiliate_clicks":0,
+        "automatic_date_refresh":False,"release_authorized":False}
+
+def capture_runtime_age():
+    path=Path("artifacts/solar-runtime-catalog-age.json")
+    path.parent.mkdir(parents=True,exist_ok=True)
+    try:
+        data,_=load_expanded()
+        report=runtime_age_report(data)
+    except (Blocked,ValueError,TypeError,KeyError,OSError) as exc:
+        report={"schema_version":1,"status":"blocked_no_runtime_evidence","route":EXPANDED_REST,
+            "reason":str(exc) if isinstance(exc,Blocked) else type(exc).__name__,
+            "merchant_requests":0,"wordpress_writes":0,"affiliate_clicks":0,
+            "automatic_date_refresh":False,"release_authorized":False}
+    path.write_text(json.dumps(report,ensure_ascii=False,sort_keys=True,indent=2)+"\n")
+    print("SOLAR_RUNTIME_CATALOG_AGE "+json.dumps(report,sort_keys=True,separators=(",",":")))
+    return report["status"]=="observed_runtime_dates"
+
 def main():
+    if sys.argv[1:]==["--runtime-age"]:
+        sys.exit(0 if capture_runtime_age() else 2)
     try:
         # Preserve the historical exact legacy renewal-preview contract.
         # Ordinary evidence uses the actual expanded consumer route.
