@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_existing_offgrid_entry_points_put",
+  "source_blob_sha1": "f8e080d9f3c0ff62a1fb9591da26298371405a43"
+}
