@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-air-air-existing-buyer-20261208-v1.json",
-  "activation_revision": 38,
-  "notice": "REV38 existing WP1591 body-only revision; reviewed #728/#729/#730/#732; rev37 completed wp_verified at 2026-12-08T15:19:00Z. Fresh exact authenticated baseline CAS, title and original conditional E.ON lead preservation, encrypted prewrite, one POST, public/auth readback. Never replay."
+  "manifest": "ops/editorial-manifests/solar-system-voltage-20261209-v1.json",
+  "activation_revision": 39,
+  "notice": "DRAFT REV39 voltage buyer guide, reviewed #709/#710. Never merge before 2026-12-09T15:19:01Z AND fresh authenticated rolling 24h and absence gate; recheck current activation revision and concurrent changes, renumber/rebase if necessary. One source-locked post only, encrypted prewrite, never replay."
 }
