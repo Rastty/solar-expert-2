@@ -54,8 +54,10 @@ jobs:
           node --test tests/catalog-offer-evidence.test.mjs
       - name: Review every exact seller price-evidence date, including bundles
         run: node tools/catalog-freshness.mjs
-      - name: Recheck exact merchant SKU, CZK price and visible stock (read-only)
-        run: node tools/catalog-offer-evidence.mjs
+      - name: Merchant source access hold (no external retailer requests)
+        run: |
+          echo "SOLAR_MERCHANT_ACCESS status=held no_merchant_requests=true"
+          echo "Direct merchant evidence paused pending reviewed authorized access; local evidence dates remain unchanged." >> "$GITHUB_STEP_SUMMARY"
       - name: Audit public live theme byte hashes against dev HEAD (GET only)
         shell: bash
         run: |
@@ -235,11 +237,15 @@ jobs:
             ($source[0]) as $s | ($live[0]) as $p |
             {
               checked_at_utc: $s.checked_at_utc,
-              measurement: "read_only_catalog_evidence_date_comparison_not_verified_merchant_price",
+              measurement: "legacy_theme_vs_dev_evidence_date_diagnostic_not_current_consumer_catalog",
+              comparable_to_current_consumer_catalog: false,
+              actual_consumer_route: "/wp-json/solar-quote-overlay/v2/catalog-charge-safe",
+              current_runtime_evidence_workflow: "solar-24v-seller-evidence.yml",
               source_branch: "dev",
               dev: {total: $s.total_offers, fresh_or_expiring: ($s.counts.fresh + $s.counts.expiring_soon), stale: $s.counts.stale, unknown_or_future: ($s.counts.unknown + $s.counts.future_dated)},
               production: {build_marker: $p.build_marker, total: $p.catalog_price_snapshots, fresh: $p.catalog_price_fresh, stale: $p.catalog_price_stale, unknown: $p.catalog_price_verification_unknown},
-              catalog_age_parity: (($s.total_offers == $p.catalog_price_snapshots) and (($s.counts.fresh + $s.counts.expiring_soon) == $p.catalog_price_fresh) and ($s.counts.stale == $p.catalog_price_stale) and (($s.counts.unknown + $s.counts.future_dated) == $p.catalog_price_verification_unknown)),
+              legacy_theme_vs_dev_age_counts_equal: (($s.total_offers == $p.catalog_price_snapshots) and (($s.counts.fresh + $s.counts.expiring_soon) == $p.catalog_price_fresh) and ($s.counts.stale == $p.catalog_price_stale) and (($s.counts.unknown + $s.counts.future_dated) == $p.catalog_price_verification_unknown)),
+              catalog_age_parity: null,
               buyer_events_7d: {
                 semantics: "aggregate_events_not_unique_users_or_commissions",
                 exposures: ($p.outcome_scoreboard.days_7.tool_exposures // null),
@@ -319,17 +325,15 @@ jobs:
             echo '::warning::Live legacy WordPress sync preconditions are incomplete; do not stage a mutating first-theme migration.'
           fi
           rm -f artifacts/solar-production-health-readonly.json
-          if [[ "$(jq -r '.catalog_age_parity' artifacts/solar-live-vs-dev-catalog.json)" != 'true' ]]; then
-            echo '::warning::Live Solar Expert price-snapshot age differs from verified dev catalog. Theme/data deployment is NOT authorized here; investigate exact source and release gate.'
-          fi
+          echo '::notice::Legacy theme and dev age counts are not current consumer-route parity. See solar-runtime-catalog-age evidence from the existing 24V workflow; no deployment or price refresh authorized.'
           {
-            echo '## Solar Expert: real production vs source freshness'
+            echo '## Solar Expert: legacy theme health vs dev source (not current consumer route)'
             echo ''
             echo '| Environment | Total offer snapshots | Fresh or expiring | Stale | Unknown |'
             echo '|---|---:|---:|---:|---:|'
-            jq -r '"| dev source | \(.dev.total) | \(.dev.fresh_or_expiring) | \(.dev.stale) | \(.dev.unknown_or_future) |", "| LIVE production | \(.production.total) | \(.production.fresh) | \(.production.stale) | \(.production.unknown) |"' artifacts/solar-live-vs-dev-catalog.json
+            jq -r '"| dev source | \(.dev.total) | \(.dev.fresh_or_expiring) | \(.dev.stale) | \(.dev.unknown_or_future) |", "| Legacy theme health | \(.production.total) | \(.production.fresh) | \(.production.stale) | \(.production.unknown) |"' artifacts/solar-live-vs-dev-catalog.json
             echo ''
-            echo 'These are evidence-age categories, not newly checked merchant prices, confirmed stock, visitor counts, or paid conversions. No WordPress writes or theme deploy.'
+            echo 'These legacy/dev evidence-age categories are NOT comparable to the current charge-safe consumer catalog. They are not newly checked merchant prices, confirmed stock, visitor counts, or paid conversions. See the existing 24V evidence workflow for actual runtime dates. No WordPress writes or theme deploy.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Verify actual Starlink Mini article to battery and MPPT journey (GET only)
         shell: bash
@@ -427,7 +431,6 @@ jobs:
           name: solar-catalog-freshness-${{ github.run_id }}
           path: |
             artifacts/catalog-freshness.json
-            artifacts/catalog-offer-evidence.json
             artifacts/solar-live-vs-dev-catalog.json
             artifacts/solar-first-transition-sync-preconditions-readonly.json
             artifacts/solar-live-vs-dev-theme-sources.json
