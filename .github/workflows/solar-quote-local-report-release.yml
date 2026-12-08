@@ -50,7 +50,7 @@ jobs:
         run: |
           jq -e '.schema_version==1 and (.enabled|type)=="boolean"
             and .revision==1 and .mode=="one_reversible_quote_local_report"
-            and .source_blob_sha1=="3d4ba74c87c9a7bfd8f0fa306011e351b53ca1ec" ' ops/solar-quote-local-report-release.json >/dev/null
+            and .source_blob_sha1=="154d9c3af1da334f8799adcdf5a49f98eb3699d2" ' ops/solar-quote-local-report-release.json >/dev/null
 
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
@@ -91,15 +91,15 @@ jobs:
           [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-quote-local-report-release.json' ]] || exit 0
-          [[ "$(git rev-parse "$BEFORE:content/snippets/quote-local-report-v1.php")" == '3d4ba74c87c9a7bfd8f0fa306011e351b53ca1ec' ]] || exit 0
-          [[ "$(git rev-parse "$AFTER:content/snippets/quote-local-report-v1.php")" == '3d4ba74c87c9a7bfd8f0fa306011e351b53ca1ec' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/quote-local-report-v1.php")" == '154d9c3af1da334f8799adcdf5a49f98eb3699d2' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/quote-local-report-v1.php")" == '154d9c3af1da334f8799adcdf5a49f98eb3699d2' ]] || exit 0
           git show "$BEFORE:ops/solar-quote-local-report-release.json" |
             jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
               "mode":"one_reversible_quote_local_report",
-              "source_blob_sha1":"3d4ba74c87c9a7bfd8f0fa306011e351b53ca1ec"}' >/dev/null
+              "source_blob_sha1":"154d9c3af1da334f8799adcdf5a49f98eb3699d2"}' >/dev/null
           jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
             "mode":"one_reversible_quote_local_report",
-            "source_blob_sha1":"3d4ba74c87c9a7bfd8f0fa306011e351b53ca1ec"}' ops/solar-quote-local-report-release.json >/dev/null
+            "source_blob_sha1":"154d9c3af1da334f8799adcdf5a49f98eb3699d2"}' ops/solar-quote-local-report-release.json >/dev/null
           echo 'armed=true' >> "$GITHUB_OUTPUT"
       - name: One scoped inactive snippet create and activate; never retry
         if: steps.gate.outputs.armed == 'true'
