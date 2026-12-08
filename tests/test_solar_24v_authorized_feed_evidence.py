@@ -272,6 +272,36 @@ class FeedEvidence(unittest.TestCase):
         self.assertEqual(found[pid]["status"],"explicit_identifier_conflict")
         self.assertIsNone(found[pid]["price_czk"])
 
+    def test_runtime_age_measures_exact_live_cohort_without_fallback_dates(self):
+        rows=[]
+        for pid,(sku,tokens) in m.CATALOG_MODELS.items():
+            merchants=["battery-cz"] if pid in m.NEW_MODELS or pid=="inverter-rogerele-rep1500-24" else ["battery-cz","solar-import-cz"]
+            row={"id":pid,"sku":sku,"verified_at":"2026-12-08",
+                 "offers":[{"merchant":merchant,"price_czk":100,"verified_at":"2026-11-07"} for merchant in merchants]}
+            if pid in m.BATTERY_MODELS:row.update(charge_limit_required=True,parallel_max_units=1)
+            rows.append(row)
+        rows.append({"id":"panel-dah-555","availability":"discontinued"})
+        rows[0]["offers"][0]["verified_at"]="2026-12-09"
+        rows[1]["offers"][0].pop("verified_at")
+        rows[2]["offers"][0]["verified_at"]="2026-11-14"
+        rows[3]["offers"][0]["verified_at"]="2026-12-07"
+        data={"products":rows,"bundle_deals":[{"id":"fixture","offers":[{"merchant":"battery-cz","price_czk":100,"verified_at":"2026-11-08"}]}]}
+        now=datetime(2026,12,8,12,tzinfo=timezone.utc)
+        with patch.object(m,"read_source") as reader:
+            report=m.runtime_age_report(data,now)
+            reader.assert_not_called()
+        self.assertEqual(report["catalog_product_count"],35)
+        self.assertEqual(report["authorized_feed_product_offer_count"],61)
+        self.assertEqual(report["offer_count"],62)
+        self.assertEqual(report["counts"],{"fresh":1,"expiring_soon":2,"stale":57,"unknown":1,"future_dated":1})
+        self.assertFalse(report["legacy_theme_health_comparable"])
+        self.assertEqual(report["merchant_requests"],0)
+        self.assertFalse(report["automatic_date_refresh"])
+        self.assertNotIn("source_url",str(report))
+        with self.assertRaises(m.Blocked):m.runtime_age_report({"products":rows[:-1],"bundle_deals":[]},now)
+        data["bundle_deals"][0]["offers"]*=2
+        with self.assertRaises(m.Blocked):m.runtime_age_report(data,now)
+
     def test_exact_kosun_dc48v_model(self):
         pid="inverter-kosun-48-3000"
         sku,tokens=m.CATALOG_MODELS[pid]
