@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_create",
+  "operation_id": "solar-system-voltage-20261209-v1",
+  "slug": "ostrovni-fotovoltaika-12v-24v-nebo-48v",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "Ostrovní fotovoltaika 12 V, 24 V, nebo 48 V? Jak vybrat systémové napětí",
+  "excerpt": "Porovnejte 12V, 24V a 48V ostrovní sestavy podle výkonu, proudu baterie, spotřeby a možnosti rozšíření. Praktické výpočty a výběr komponent.",
+  "source_commit": "474e9d13e7d746cbff4ccf840d997051f9f844b0",
+  "source_file": "content/rewrites/ostrovni-fotovoltaika-12v-24v-nebo-48v.html",
+  "source_sha256": "b538f17b76ec7bf61e2e1f500badbb30d15771388bf30693a4503aacc566fb38",
+  "expect_absent": true
+}
