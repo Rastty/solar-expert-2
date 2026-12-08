@@ -29,7 +29,7 @@ RECEIPT=ROOT/'artifacts/solar-quote-local-report-release.json'
 NAME='Solar Expert Quote Checker local report v1'
 DESC='Local supplier-ready report with stale input guard'
 MODE='one_reversible_quote_local_report'
-SOURCE_BLOB='3d4ba74c87c9a7bfd8f0fa306011e351b53ca1ec'
+SOURCE_BLOB='154d9c3af1da334f8799adcdf5a49f98eb3699d2'
 SOURCE_PATH=ROOT/'content/snippets/quote-local-report-v1.php'
 PHP_CODE=SOURCE_PATH.read_text(encoding='utf-8')
 BYTES=PHP_CODE.encode('utf-8')
