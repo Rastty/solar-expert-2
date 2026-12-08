@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-density-existing-buyer-20261208-v1.json",
-  "activation_revision": 36,
-  "notice": "REV36 existing WP #702 post_update, reviewed #723/#724/#725, exact authenticated source CAS, encrypted prewrite, one body-only POST, public/auth readback; never replay. Preserve existing lead/slug and new-post cadence."
+  "manifest": "ops/editorial-manifests/solar-ecoflow-anker-comparison-20261208-v1.json",
+  "activation_revision": 37,
+  "notice": "REV37 new EcoFlow DELTA 3 Plus vs Anker SOLIX C1000 Gen 2 comparison, reviewed #654/#698, immutable source, exact absent slug/page and rolling 24h authenticated gate, private encrypted prewrite, one POST only. Hold merge until 2026-12-08T15:17:39Z or later and fresh control review; never replay."
 }
