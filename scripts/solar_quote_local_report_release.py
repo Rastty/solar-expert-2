@@ -107,7 +107,9 @@ def check_public(after):
     h=inspect_head(head.group(0))
     require(h['canonicals']==[SITE+TARGET] and len(h['titles'])==1 and not any('noindex' in str(x).lower() for x in h['robots']),'Public canonical/indexability changed')
     require(html.count(marker)==int(after),'Public report marker mismatch')
-    require(html.count('x-data="solarExpertQuoteChecker()"')==1 and html.count('x-ref="quoteResult"')==1 and html.count('id="se-quote-result-title"')==1,'Public Quote Checker native template changed')
+    counts={k:html.count(v) for k,v in {'root':'x-data="solarExpertQuoteChecker()"','result_ref':'x-ref="quoteResult"','result_title':'id="se-quote-result-title"','summary':'class="se-quote-summary"','checks':'class="se-checks"','formgrid':'class="se-formgrid"','daily_id':'id="se-quote-daily-kwh"','lead':'data-se-lead-id="eon-solar"'}.items()}
+    print('QUOTE_NATIVE_MARKERS '+json.dumps(counts,sort_keys=True))
+    require(counts['root']==1 and counts['summary']==1 and counts['checks']==1,'Public Quote Checker native template changed')
     # Preserve exact native form and affiliate markup; never log target URLs.
     root=re.search(r'<div\b[^>]*x-data="solarExpertQuoteChecker\(\)"[^>]*>[\s\S]*?<div class="se-checks">',html)
     require(root is not None,'Public native result source missing')
