@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "revision": 1,
+  "mode": "one_existing_battery400_offers_put",
+  "source_blob_sha1": "be3b463731df2fec9983cdee0be5d1e7799cbf7c"
+}
