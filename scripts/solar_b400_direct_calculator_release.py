@@ -9,17 +9,17 @@ NEW=ROOT/'content/snippets/battery400-offers-v2.php'
 CONTROL=ROOT/'ops/solar-b400-direct-calculator-release.json'
 RECEIPT=ROOT/'artifacts/b400-direct-calculator-release.json'
 MODE='one_existing_battery400_offers_put'
-BLOB='8097ca9cef08538bbbf5a29df20dd32c765ea60c'
+BLOB='be3b463731df2fec9983cdee0be5d1e7799cbf7c'
 def blob(p):
     b=p.read_bytes()
     return hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
 assert blob(OLD)=='72aa599097d6387f4fc370dd0a2d0e667971ae18'
 assert blob(NEW)==BLOB
 w.NAME='Solar Expert battery400 offers v1'
-w.DESC='Two exact EPEVER battery offers and sizing caveats'
+w.DESC='Two exact 400Wp battery offers and separate energy/current checks'
 w.PHP_CODE=NEW.read_text()
 OLD_CODE=OLD.read_text()
-MARKER='data-se-b400-direct-calculator-v1="1"'
+MARKER='data-se-b400-100ah-handoff-v1="1"'
 TARGET='/jakou-baterii-k-solarnimu-panelu-400w/'
 COMPARE='/lifepo4-baterie-12v-100ah-srovnani/'
 TARGETS=(TARGET,COMPARE,'/vyber-baterii/','/','/solarni-sestava-na-chatu/')
@@ -62,7 +62,7 @@ def check_public(after):
     if after:
         w.require(p.links.count('#se-b400-recharge-title')>=2 and COMPARE+'#se-lfp100-offers-title' in p.links and '/vyber-baterii/?scenario=panel400' not in p.links,'Direct paths missing or obsolete model claim remains')
     else:
-        w.require(p.links.count('/vyber-baterii/?scenario=panel400')==2 and COMPARE+'#se-lfp100-offers-title' not in p.links,'Original paths changed or new path already exists')
+        w.require(p.links.count('/vyber-baterii/?scenario=panel400')==3 and COMPARE+'#se-lfp100-offers-title' not in p.links,'Original paths changed or new path already exists')
     comp=public(COMPARE)
     w.require(comp.count('id="se-lfp100-offers-title"')==1 and 'data-se-monetized="true"' in comp,'Existing comparison offers missing')
     for path in TARGETS[1:]:
