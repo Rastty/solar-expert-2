@@ -30,11 +30,15 @@ try{
    const norm=s=>s.replace(/\s+/gu,' ').trim();
    const headingSignature=root=>[...root.querySelectorAll('h2')].map(h=>[h.id,norm(h.textContent)]);
    const paragraphs=root=>[...root.querySelectorAll('p')].map(p=>norm(p.textContent));
-   const a=paragraphs(actual),b=paragraphs(expected);
-   const lead=[...el.querySelectorAll('a[href]')].filter(a=>{const u=new URL(a.href);return (u.hostname==='www.eon.cz'||u.hostname==='eon.cz')&&a.getClientRects().length>0;});
-   return {headingsMatch:JSON.stringify(headingSignature(actual))===JSON.stringify(headingSignature(expected)),paragraphCount:a.length,expectedParagraphCount:b.length,openingMatch:a[0]===b[0],closingMatch:a.at(-1)===b.at(-1),visibleEonLeadCount:lead.length,robots:document.querySelector('meta[name=robots]')?.content||'',leadDisclosure:/proviz/i.test(el.innerText)};
+   const a=paragraphs(actual).filter(Boolean),b=paragraphs(expected).filter(Boolean);
+   let cursor=0;for(const p of a){if(p===b[cursor])cursor++;}
+   const exactSourceParagraphs=cursor===b.length;
+   const fallback='https://www.eon.cz/domacnosti/usporne-technologie/solar/';
+   const lead=[...document.querySelectorAll('main a[data-se-lead-id="eon-solar"],article a[data-se-lead-id="eon-solar"]')].filter(a=>a.getClientRects().length>0&&getComputedStyle(a).visibility==='visible');
+   const exactLead=lead.filter(a=>a.getAttribute('data-se-fallback')===fallback&&a.getAttribute('data-se-placement')==='solar_legacy_article'&&a.hasAttribute('href')&&/Získat druhou nabídku FVE/i.test(a.innerText)&&/proviz/i.test(a.closest('aside')?.innerText||''));
+   return {headingsMatch:JSON.stringify(headingSignature(actual))===JSON.stringify(headingSignature(expected)),paragraphCount:a.length,expectedParagraphCount:b.length,exactSourceParagraphs,openingMatch:a[0]===b[0],closingMatch:a.at(-1)===b.at(-1),visibleEonLeadCount:lead.length,exactLeadCount:exactLead.length,robots:document.querySelector('meta[name=robots]')?.content||'',leadDisclosure:/proviz/i.test(el.innerText)};
   },body);
-  const p=report.publicProof;assert.ok(p.headingsMatch&&p.paragraphCount===p.expectedParagraphCount&&p.openingMatch&&p.closingMatch&&p.visibleEonLeadCount===1&&!/noindex/i.test(p.robots)&&p.leadDisclosure,JSON.stringify(p));
+  const p=report.publicProof;assert.ok(p.headingsMatch&&p.exactSourceParagraphs&&p.paragraphCount<=p.expectedParagraphCount+1&&p.openingMatch&&p.closingMatch&&p.visibleEonLeadCount===1&&p.exactLeadCount===1&&!/noindex/i.test(p.robots)&&p.leadDisclosure,JSON.stringify(p));
  }else{
   assert.ok(report.old.words<1800,'Existing article already comprehensive; review before rewriting');
   await article.evaluate((el,body)=>{const h=el.querySelector('h1')?.outerHTML||'';el.innerHTML=h+body;},body);
