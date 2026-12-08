@@ -8,8 +8,10 @@ add_action('wp_footer',function(){
  function init(){
  const root=document.querySelector('[x-data="solarExpertQuoteChecker()"]');
  if(!root||document.querySelector('[data-se-quote-local-report-v1]'))return;
- const result=root.querySelector('[x-ref="quoteResult"]'), checks=root.querySelector('.se-checks');
- if(!result||!checks||!root.contains(checks))return;
+ const summaries=root.querySelectorAll('.se-quote-summary'), checkLists=root.querySelectorAll('.se-checks');
+ if(summaries.length!==1||checkLists.length!==1)return;
+ const result=summaries[0].parentElement,checks=checkLists[0];
+ if(!result||!result.contains(checks)||!root.contains(result)||result===root)return;
  const fields=[...root.querySelectorAll('.se-formgrid input,.se-formgrid select')];
  if(fields.length!==12)return;
  const buttons=[...root.querySelectorAll('button')],calc=buttons.find(b=>(b.getAttribute('@click')||b.getAttribute('x-on:click')||'').includes('evaluate()'));
@@ -29,7 +31,7 @@ add_action('wp_footer',function(){
  function current(){return window.Alpine&&typeof Alpine.$data==='function'?Alpine.$data(root):null;}
  function invalidate(message){snapshot=null;button.disabled=true;status.textContent=message;}
  function formatField(f){
-  const label=root.querySelector('label[for="'+f.id+'"]');
+  const label=f.id?root.querySelector('label[for="'+f.id+'"]')||f.closest('.se-field')?.querySelector('label'):f.closest('.se-field')?.querySelector('label');
   return (label?label.textContent.trim():f.id)+': '+(f.tagName==='SELECT'?(f.selectedOptions[0]?.textContent.trim()||'nezadáno'):(f.value||'nezadáno'));
  }
  function build(){
