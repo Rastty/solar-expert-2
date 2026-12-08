@@ -125,6 +125,27 @@ class FingerprintsReadOnlyContract(unittest.TestCase):
             self.assertIsNone(row["current_source_sha256"])
         self.assertEqual(result["writes"], 0)
 
+    def test_density_exact_readonly_identity_and_native_lead_count(self):
+        raw = '<p>Private runtime body</p><a data-se-lead-id="eon-solar" href="https://example.invalid/">Lead</a>'
+        post = {"id":702,"slug":"fotovoltaika-vykon-na-m2","status":"publish",
+                "link":publisher.SITE+"/fotovoltaika-vykon-na-m2/","categories":[3],
+                "modified_gmt":"2026-10-07T11:20:06","title":{"raw":"Public title"},
+                "content":{"raw":raw}}
+        with patch.object(publisher,"category_id",return_value=3), patch.object(publisher,"post",return_value=post) as read, patch.object(publisher,"slug_posts",return_value=[post]):
+            row=evidence.inspect_density()
+        read.assert_called_once_with(702)
+        self.assertEqual(row["status"],"verified_current_published_post")
+        self.assertEqual(row["raw_eon_solar_links"],1)
+        self.assertEqual(row["current_source_sha256"],publisher.sha(raw))
+        self.assertEqual(row["writes"],0)
+        self.assertFalse(row["publish_authorized"])
+        self.assertNotIn(raw,json.dumps(row))
+        self.assertNotIn("example.invalid",json.dumps(row))
+        with patch.object(publisher,"category_id",return_value=3), patch.object(publisher,"post",return_value=post), patch.object(publisher,"slug_posts",return_value=[post,post]):
+            blocked=evidence.inspect_density()
+        self.assertEqual(blocked["status"],"unknown_or_unavailable")
+        self.assertNotIn("current_source_sha256",blocked)
+
     def test_auth_failure_never_archives_private_error_or_body(self):
         with tempfile.TemporaryDirectory() as tmp, \
              patch.object(evidence, "OUTPUT", Path(tmp) / "fingerprints.json"), \

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 from datetime import datetime, timezone
@@ -170,6 +171,56 @@ def inspect() -> dict:
     return snapshot
 
 
+DENSITY_OUTPUT = publisher.ROOT / "artifacts/solar-density-existing-body-readonly.json"
+
+def inspect_density() -> dict:
+    """One exact legacy post, no raw content or outbound destination in output."""
+    slug = "fotovoltaika-vykon-na-m2"
+    result = {"schema_version": 1, "post_id": 702, "slug": slug,
+              "observed_at_utc": datetime.now(timezone.utc).isoformat(),
+              "status": "unknown_or_unavailable", "writes": 0,
+              "publish_authorized": False, "theme_deploy_authorized": False}
+    try:
+        cat = publisher.category_id()
+        current = publisher.post(702)
+        publisher.canonical_post(current, {"kind": "post_update", "post_id": 702, "slug": slug}, cat)
+        rows = publisher.slug_posts(slug)
+        publisher.require(len(rows) == 1 and rows[0].get("id") == 702, "Ambiguous slug")
+        modified = current.get("modified_gmt")
+        publisher.parse_wp_gmt_utc(modified)
+        body = publisher.raw(current)
+        publisher.require(bool(body.strip()), "Empty current source")
+        class RawLeadCounter(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.eon_solar = 0
+                self.other_sponsored = 0
+            def handle_starttag(self, tag, attrs):
+                if tag != "a": return
+                a = dict(attrs)
+                if a.get("data-se-lead-id") == "eon-solar":
+                    self.eon_solar += 1
+                elif a.get("data-se-lead-id") or "sponsored" in (a.get("rel") or "").split():
+                    self.other_sponsored += 1
+        parser = RawLeadCounter()
+        parser.feed(body)
+        result.update(status="verified_current_published_post",
+                      current_source_sha256=publisher.sha(body), modified_gmt=modified,
+                      title=publisher.raw_title(current),
+                      raw_eon_solar_links=parser.eon_solar,
+                      raw_other_sponsored_links=parser.other_sponsored,
+                      buyer_route_counts=buyer_route_counts(body))
+    except (publisher.Blocked, OSError, ValueError, TypeError, KeyError):
+        pass
+    return result
+
+def density_main() -> int:
+    result = inspect_density()
+    DENSITY_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    DENSITY_OUTPUT.write_text(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2)+"\n", encoding="utf-8")
+    print("SOLAR_DENSITY_CAS "+json.dumps(result, ensure_ascii=False, sort_keys=True))
+    return 0 if result["status"] == "verified_current_published_post" else 2
+
 def main() -> int:
     result = inspect()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -186,4 +237,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(density_main() if sys.argv[1:] == ["--density-only"] else main() if not sys.argv[1:] else 2)
