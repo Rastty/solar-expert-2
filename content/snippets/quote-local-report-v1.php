@@ -1,7 +1,7 @@
 /** Scope: existing Quote Checker page only. No storage, network or lead event. */
 add_action('wp_footer',function(){
  if(is_admin()||!is_page('quote-checker'))return;
- echo <<'SE_QUOTE_REPORT'
+ echo <<<'SE_QUOTE_REPORT'
 <script id="se-quote-local-report-v1">
 (function(){
  'use strict';
