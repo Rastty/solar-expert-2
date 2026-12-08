@@ -23,7 +23,7 @@ async function check(page,selector,mode,width){
  await page.screenshot({path:'artifacts/solar-battery-buyer-'+mode+'-'+width+'.png',fullPage:true});
  assert.ok(proof.visible&&proof.words>=1800&&proof.headings===9&&proof.navValid);
  assert.ok(!proof.rootOverflow&&!proof.pageOverflow);assert.ok(proof.figures.every(f=>f.within&&(!f.scroll||['auto','scroll'].includes(f.overflow))));
- if(mode==='liveBackup')assert.equal(proof.canonical,SITE+backup);
+ assert.equal(proof.canonical,SITE+(mode==='liveBackup'?backup:slug));
 }
 try{
  browser=await chromium.launch();
@@ -41,10 +41,11 @@ try{
   const proof=await page.evaluate(m=>({canonical:document.querySelector('link[rel=canonical]')?.href||null,offers:m?document.querySelectorAll('a[data-se-monetized="true"],a[data-se-lead-id],a[rel~="sponsored"]').length:null}),monetized);
   const rec={path,status:res?.status(),...proof};result.targets.push(rec);console.log('TARGET '+JSON.stringify(rec));assert.equal(rec.status,200);assert.equal(rec.canonical,SITE+path);if(monetized)assert.ok(rec.offers>0);
  }
- const duplicate=await ctx.request.get(SITE+'/wp-json/wp/v2/posts?slug=lifepo4-baterie-12v-100ah-srovnani&per_page=10&_fields=id,slug',{maxRedirects:0,timeout:25000});assert.equal(duplicate.status(),200);const found=await duplicate.json();assert.ok(Array.isArray(found));result.publicSlugMatches=found.length;assert.equal(found.length,0);
- const res=await page.goto(SITE+'/kolik-stoji-fotovoltaika/',{waitUntil:'domcontentloaded'});assert.equal(res.status(),200);
+ const duplicate=await ctx.request.get(SITE+'/wp-json/wp/v2/posts?slug=lifepo4-baterie-12v-100ah-srovnani&per_page=10&_fields=id,slug',{maxRedirects:0,timeout:25000});assert.equal(duplicate.status(),200);const found=await duplicate.json();assert.ok(Array.isArray(found));result.publicSlugMatches=found.length;assert.equal(found.length,1);assert.equal(found[0].id,1665);
+ const res=await page.goto(SITE+slug,{waitUntil:'domcontentloaded'});assert.equal(res.status(),200);
  const article=page.locator('article.se-content');assert.equal(await article.count(),1);
- await article.evaluate((el,body)=>{el.innerHTML='<h1>LiFePO₄ baterie 12 V 100 Ah: srovnání EPEVER, Sunstone a Victron</h1>'+body;},body);
+ assert.equal(await article.locator('.se-lfp100-guide').count(),1);
+ await article.locator('.se-lfp100-guide').evaluate((el,body)=>{const t=document.createElement('template');t.innerHTML=body;el.replaceWith(t.content);},body);
  for(const width of [375,1280])await check(page,'.se-lfp100-guide','draft',width);
  result.status='browser_verified';console.log('SOLAR_BATTERY_BUYER_REVIEW '+JSON.stringify(result));
 }finally{writeFileSync('artifacts/solar-battery-buyer-review.json',JSON.stringify(result,null,2));if(browser)await browser.close();}
