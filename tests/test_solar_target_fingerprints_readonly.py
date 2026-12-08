@@ -146,6 +146,40 @@ class FingerprintsReadOnlyContract(unittest.TestCase):
         self.assertEqual(blocked["status"],"unknown_or_unavailable")
         self.assertNotIn("current_source_sha256",blocked)
 
+    def test_air_air_exact_conditional_lead_and_no_raw_body_leak(self):
+        slug = "tepelne-cerpadlo-vzduch-vzduch"
+        fallback = "https://www.eon.cz/domacnosti/usporne-technologie/tepelne-cerpadlo/"
+        raw = ('<p>Private runtime body</p><a data-se-lead-id="eon-heat-pump" '
+               'data-se-placement="air_air_to_air_water_decision" data-se-fallback="' + fallback +
+               '" href="' + fallback + '">Conditional lead</a>')
+        post = {"id": 1778, "slug": slug, "status": "publish",
+                "link": publisher.SITE + "/" + slug + "/", "categories": [7],
+                "modified_gmt": "2026-10-07T11:20:06", "title": {"raw": "Public title"},
+                "content": {"raw": raw}}
+        with patch.object(publisher, "category_id", return_value=7) as category, \
+             patch.object(publisher, "slug_posts", return_value=[post]) as lookup, \
+             patch.object(publisher, "post", return_value=post) as read:
+            row = evidence.inspect_air_air()
+        category.assert_called_once_with("tepelna-cerpadla")
+        lookup.assert_called_once_with(slug)
+        read.assert_called_once_with(1778)
+        self.assertEqual(row["status"], "verified_current_published_post")
+        self.assertEqual(row["current_source_sha256"], publisher.sha(raw))
+        self.assertEqual(row["raw_exact_conditional_heatpump_leads"], 1)
+        self.assertEqual(row["raw_other_sponsored_links"], 0)
+        self.assertEqual(row["writes"], 0)
+        self.assertFalse(row["publish_authorized"])
+        self.assertNotIn(raw, json.dumps(row))
+        self.assertNotIn(fallback, json.dumps(row))
+        for bad_rows, bad_post in (([post, post], post), ([post], dict(post, categories=[3]))):
+            with patch.object(publisher, "category_id", return_value=7), \
+                 patch.object(publisher, "slug_posts", return_value=bad_rows), \
+                 patch.object(publisher, "post", return_value=bad_post):
+                blocked = evidence.inspect_air_air()
+            self.assertEqual(blocked["status"], "unknown_or_unavailable")
+            self.assertNotIn("current_source_sha256", blocked)
+
+
     def test_auth_failure_never_archives_private_error_or_body(self):
         with tempfile.TemporaryDirectory() as tmp, \
              patch.object(evidence, "OUTPUT", Path(tmp) / "fingerprints.json"), \

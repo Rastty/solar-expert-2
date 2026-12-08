@@ -39,6 +39,11 @@ jobs:
           SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
           SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
         run: python -m scripts.editorial_target_fingerprints_readonly --density-only
+      - name: Read exact air-air post and conditional heat-pump lead (GET only)
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+        run: python -m scripts.editorial_target_fingerprints_readonly --air-air-only
       - name: Show public-safe read-only status
         shell: bash
         run: |
@@ -64,5 +69,6 @@ jobs:
           path: |
             artifacts/solar-editorial-target-fingerprints-readonly.json
             artifacts/solar-density-existing-body-readonly.json
+            artifacts/solar-air-air-existing-body-readonly.json
           if-no-files-found: error
           retention-days: 7
