@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "technical_review_date": "2026-12-08",
+  "source_file": "ops/evidence/solar-owner-feed-expansion-candidates-20261207.json",
+  "source_blob_sha1": "a54d1fe27bd2b351999dbb06491ca8a8837b9432",
+  "production_release_authorized": false,
+  "merchant_requests": 0,
+  "quote_status": "historical_owner_export_only_no_new_quote",
+  "manufacturer_sources": {
+    "legacy_datasheet": "https://www.victronenergy.com/upload/documents/Datasheet-Inverter-VE.Direct-250VA-1600VA-EN.pdf",
+    "current_230v_manual": "https://www.victronenergy.com/media/pg/Inverter_VE.Direct_230V_-_HW15/en/technical-specifications.html",
+    "current_price_list": "https://www.victronenergy.com/media/pricelist/Pricelist_Web_Victron__EUR_C_2026-Q4_003.pdf",
+    "pages_visually_checked": [
+      {
+        "document": "legacy_datasheet",
+        "page": 2
+      },
+      {
+        "document": "current_price_list",
+        "page": 2
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "sku": "E6720",
+      "id": "inverter-victron-12-250",
+      "ean": "8719076045205",
+      "legacy_mpn": "PIN121251200",
+      "current_q4_mpn": "PIN121251210",
+      "identity_reference": "https://frenchman-marine.eu/Victron-Phoenix-12-250-VEDirect-Schuko_1",
+      "identity_status": "hold_exact_revision",
+      "dc_voltage": 12,
+      "dc_input_min_v": 9.2,
+      "dc_input_max_v": 17,
+      "max_efficiency_legacy_pct": 87,
+      "legacy_idle_w": 4.2,
+      "apparent_power_va": 250,
+      "continuous_w_25c_legacy": 200,
+      "continuous_w_40c_conservative": 175,
+      "current_manual_continuous_w_40c": 200,
+      "peak_w_legacy": 400,
+      "current_manual_peak_w": 400,
+      "current_manual_peak_duration_s": 2,
+      "ac_output_v": 230,
+      "charger": false,
+      "waveform": "pure_sine",
+      "historical_offer": {
+        "merchant": "battery-cz",
+        "price_czk": 2033,
+        "delivery_date": "0",
+        "source_url": "https://www.battery.cz/menic-napeti-sinus-victron-energy-phoenix-ve-direct-250va-12v/"
+      },
+      "merchant_export_received_date": "2026-12-07",
+      "merchant_export_generated_at": null,
+      "admission": "blocked_pending_authorized_fresh_exact_offer_and_revision",
+      "note": "Legacy and HW15 specifications differ. Use lower continuous limit; never infer legacy peak duration from current hardware. Model-level technical evidence only, not stock, quote, compatibility or release."
+    },
+    {
+      "sku": "E6919",
+      "id": "inverter-victron-24-250",
+      "ean": "8719076034025",
+      "legacy_mpn": "PIN241251200",
+      "current_q4_mpn": "PIN241251200",
+      "identity_reference": "https://klabautershop.com/Victron-Phoenix-inverter-24-250-Ve.direct-Schuko/1972038",
+      "identity_status": "technical_candidate_only",
+      "dc_voltage": 24,
+      "dc_input_min_v": 18.4,
+      "dc_input_max_v": 34,
+      "max_efficiency_legacy_pct": 88,
+      "legacy_idle_w": 5.2,
+      "apparent_power_va": 250,
+      "continuous_w_25c_legacy": 200,
+      "continuous_w_40c_conservative": 175,
+      "current_manual_continuous_w_40c": 200,
+      "peak_w_legacy": 400,
+      "current_manual_peak_w": 400,
+      "current_manual_peak_duration_s": 2,
+      "ac_output_v": 230,
+      "charger": false,
+      "waveform": "pure_sine",
+      "historical_offer": {
+        "merchant": "battery-cz",
+        "price_czk": 2251,
+        "delivery_date": "0",
+        "source_url": "https://www.battery.cz/menic-napeti-sinus-victron-energy-phoenix-ve-direct-250va-24v/"
+      },
+      "merchant_export_received_date": "2026-12-07",
+      "merchant_export_generated_at": null,
+      "admission": "blocked_pending_authorized_fresh_exact_offer_and_revision",
+      "note": "Legacy and HW15 specifications differ. Use lower continuous limit; never infer legacy peak duration from current hardware. Model-level technical evidence only, not stock, quote, compatibility or release."
+    }
+  ]
+}
