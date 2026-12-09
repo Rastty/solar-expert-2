@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_create",
+  "operation_id": "solar-balcony-800wp-20261209-v1",
+  "slug": "balkonova-fotovoltaika-800w-s-baterii",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "Balkonová fotovoltaika 800 W: vyplatí se baterie, kolik ušetříte a jak vybrat sestavu?",
+  "excerpt": "Balkonová fotovoltaika 800 Wp bez baterie i s baterií: model výroby, úspor a návratnosti, české podmínky připojení a bezpečný výběr sestavy.",
+  "source_commit": "f4aee4ad052c962c7a141fbe3906cdfec205e3fd",
+  "source_file": "content/rewrites/balkonova-fotovoltaika-800w-s-baterii.html",
+  "source_sha256": "5f6a3d20d2966cca67d944ee490f4b8013934bc558d725d41b2a6c10a890b90d",
+  "expect_absent": true
+}
