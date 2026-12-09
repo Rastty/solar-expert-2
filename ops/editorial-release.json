@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-balcony-legacy-buyer-link-20261209-v1.json",
-  "activation_revision": 40,
-  "notice": "REV40 WP806 exact body-preserving append to existing live WP1213 balcony guide. Source/manifest #762 merged 075c8f32e60d48182aa910110dd246f9ac7e6d47; one POST after fresh authenticated baseline and encrypted prewrite. Preserve all original body bytes; no new post, rolling new-post gate unchanged. Never replay."
+  "manifest": "ops/editorial-manifests/solar-system-voltage-20261209-v1.json",
+  "activation_revision": 41,
+  "notice": "DRAFT REV41 voltage buyer guide, reviewed #709/#710. Replaces stale rev39 draft #734 after existing WP1213 rev39 and WP806 rev40; no new-post cadence consumption. HOLD merge until 2026-12-09T15:19:01Z AND fresh authenticated rolling 24h and absence gate; verify rev40 final receipt, current main control, no concurrent changes. Never replay."
 }
