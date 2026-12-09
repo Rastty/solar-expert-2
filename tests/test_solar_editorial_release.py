@@ -723,5 +723,23 @@ class AirAirScopeTests(unittest.TestCase):
             self.assertEqual(json.loads(e.RECEIPT.read_text())["status"], "already_live_verified")
 
 
+class ExactMonoblockRevision(unittest.TestCase):
+    def test_exact_manifest_source_and_original_identity(self):
+        m=json.loads((e.ROOT/"ops/editorial-manifests/solar-monoblock-existing-20261209-v1.json").read_text())
+        body=(e.ROOT/m["source_file"]).read_text()
+        e.validate_manifest(m)
+        e.validate_html(body,m["slug"])
+        for bad in (dict(m,post_id=1594),dict(m,category_slug="solarni-panely"),
+                    dict(m,source_sha256="b"*64),dict(m,title="Different original title")):
+            with self.assertRaises(e.Blocked):e.validate_manifest(bad)
+        with self.assertRaises(e.Blocked):e.validate_html(body+"<p>Changed.</p>",m["slug"])
+        p={"id":1593,"slug":m["slug"],"status":"publish","link":e.SITE+"/"+m["slug"]+"/",
+           "categories":[4,1],"featured_media":0,"title":{"raw":e.MONOBLOCK_TITLE},
+           "content":{"raw":body}}
+        e.canonical_post(p,m,4)
+        for bad in (dict(p,featured_media=1),dict(p,categories=[4]),
+                    dict(p,title={"raw":"Other"}),dict(p,content={"raw":body.replace("monoblock_decision_guide","other")})):
+            with self.assertRaises(e.Blocked):e.canonical_post(bad,m,4)
+
 if __name__ == "__main__":
     unittest.main()
