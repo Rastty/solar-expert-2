@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/solar-editorial-publisher.yml"
       - "scripts/editorial_release.py"
+      - "scripts/editorial_discovery.py"
       - "scripts/editorial_credentials_check.py"
       - "tests/test_solar_editorial_release.py"
       - "tests/test_solar_editorial_credentials.py"
@@ -31,6 +32,7 @@ on:
     paths:
       - ".github/workflows/solar-editorial-publisher.yml"
       - "scripts/editorial_release.py"
+      - "scripts/editorial_discovery.py"
       - "scripts/editorial_credentials_check.py"
       - "ops/editorial-release.json"
       - "ops/editorial-manifests/**"
@@ -91,6 +93,17 @@ jobs:
               status = public_probe(SITE + "/" + name + "/", samples)
               print("SOLAR_PUBLIC_REVISION " + json.dumps({"slug": name, "status": status, "sections": len(samples), "writes": 0}))
           PY
+      - name: Actual recent article discovery and existing IndexNow status (GET only)
+        if: github.event_name == 'pull_request' && github.head_ref == 'editorial-discovery-proof-20261209'
+        run: python scripts/editorial_discovery.py --recent
+      - name: Persist public discovery evidence without credentials
+        if: github.event_name == 'pull_request' && github.head_ref == 'editorial-discovery-proof-20261209' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solar-editorial-discovery-preview-${{ github.run_id }}
+          path: artifacts/editorial-discovery.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Read-only credential guard regression (offline; fake credentials)
         run: python -m unittest discover -s tests -p 'test_solar_editorial_credentials.py' -v
       - name: Editorial 24h Wi-Fi monitoring buyer guide contract
@@ -191,6 +204,18 @@ jobs:
           SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
           SOLAR_EDITORIAL_LIVE: "YES"
         run: python scripts/editorial_release.py --apply
+      - name: Check public sitemap and discovery after verified editorial write
+        if: steps.prepare.outputs.status == 'prepared' && success()
+        continue-on-error: true
+        run: python scripts/editorial_discovery.py --receipt
+      - name: Persist discovery proof separately from irreversible write receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solar-editorial-discovery-${{ github.run_id }}
+          path: artifacts/editorial-discovery.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Persist execution receipt including blocks and ambiguous results
         if: always()
         uses: actions/upload-artifact@v4
