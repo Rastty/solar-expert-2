@@ -466,6 +466,40 @@ class PublisherTests(unittest.TestCase):
             self.assertEqual(e.public_probe(e.SITE + "/sample/", sample), "public_pending")
         self.assertEqual(e.public_probe(e.SITE + "/sample/", "příliš krátké"), "public_pending")
 
+
+    def test_revision_public_proof_rejects_stale_intro_and_wrong_scope(self):
+        intro = "<p>Stejný úvod zůstává na webu také po aktualizaci článku a sám nic nedokazuje.</p>"
+        sections = [
+            "<h2>Nová tabulka výkonu</h2><p>První nový výpočet výkonu závisí na zatížení a skutečném provozu zařízení.</p>",
+            "<h2>Nové porovnání nákladů</h2><p>Druhý výpočet rozlišuje spotřebu elektřiny a skutečné náklady domácnosti.</p>",
+            "<h2>Nová kontrola nabídky</h2><p>Poslední část ověřuje přesný model zařízení a rozsah dodávky před objednávkou.</p>",
+        ]
+        source = intro + "".join(sections)
+        samples = e.revision_public_samples(source)
+        self.assertGreaterEqual(len(samples), 3)
+        class Response:
+            status = 200
+            def __init__(self, body):
+                self.body = body
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self, limit):
+                return self.body.encode("utf-8")
+        def wrap(body):
+            return '<article class="se-content">' + body + '</article>'
+        for html, expected in (
+            (wrap(source), "public_content_seen"),
+            (wrap(intro), "public_pending"),
+            (wrap(intro) + "<aside>" + source + "</aside>", "public_pending"),
+            (wrap(intro + "".join(reversed(sections))), "public_pending"),
+            (wrap(source) + wrap(source), "public_pending"),
+        ):
+            with self.subTest(expected=expected), patch.object(e.OPENER, "open", return_value=Response(html)) as get:
+                self.assertEqual(e.public_probe(e.SITE + "/sample/", samples), expected)
+                self.assertEqual(get.call_args.args[0].get_method(), "GET")
+
     def test_postwrite_public_probe_is_get_only_and_remains_best_effort(self):
         wp = FakeWordPress()
         d = e.sha(e.canonical(self.m))
