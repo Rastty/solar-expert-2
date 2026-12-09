@@ -14,7 +14,7 @@ Missing, incomplete, blocked, ambiguous and changed data never renew dates.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
@@ -401,6 +401,7 @@ def runtime_age_report(data, now=None):
     counts={k:0 for k in ("fresh","expiring_soon","stale","unknown","future_dated")}
     groups={}
     seen=set()
+    record_offers={}
     for kind,records in (("product",list(rows.values())),("bundle",bundles)):
         for p in records:
             require(isinstance(p,dict) and isinstance(p.get("id"),str),"runtime_record_identity")
@@ -415,18 +416,59 @@ def runtime_age_report(data, now=None):
                 group=groups.setdefault(kind+"_"+o["merchant"],{k:0 for k in counts})
                 date=o.get("verified_at")
                 state="unknown"
+                age=None
+                valid_date=None
+                stale_from=None
                 if type(o.get("price_czk")) in (int,float) and o["price_czk"]>0 and isinstance(date,str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",date):
                     try:
-                        age=(now.astimezone(timezone.utc).date()-datetime.strptime(date,"%Y-%m-%d").date()).days
+                        parsed=datetime.strptime(date,"%Y-%m-%d").date()
+                        age=(now.astimezone(timezone.utc).date()-parsed).days
+                        valid_date=parsed.isoformat()
+                        stale_from=(parsed+timedelta(days=31)).isoformat()
                         state="future_dated" if age<0 else "stale" if age>30 else "expiring_soon" if age>=24 else "fresh"
-                    except ValueError:pass
+                    except (ValueError,OverflowError):
+                        age=None; valid_date=None; stale_from=None
                 counts[state]+=1
                 group[state]+=1
+                record_offers.setdefault((kind,p["id"]),[]).append({
+                    "kind":kind,"id":p["id"],"merchant":o["merchant"],"state":state,
+                    "verified_at":valid_date,"age_days":age,"stale_from_utc_date":stale_from})
+    age_current={"fresh","expiring_soon"}
+    coverage={"records_with_offers":len(record_offers),"records_without_age_current_offer":0,
+              "records_with_only_expiring_soon_offers":0,"records_with_age_current_offer":0}
+    queue=[]
+    for records in record_offers.values():
+        current=sum(x["state"] in age_current for x in records)
+        fresh=sum(x["state"]=="fresh" for x in records)
+        coverage["records_with_age_current_offer"]+=int(current>0)
+        coverage["records_without_age_current_offer"]+=int(current==0)
+        coverage["records_with_only_expiring_soon_offers"]+=int(current>0 and fresh==0)
+        for row in records:
+            state=row["state"]
+            if state=="fresh":
+                continue
+            if current==0:
+                priority=0
+                reason="no_age_current_offer_for_record"
+            elif state=="expiring_soon" and fresh==0:
+                priority=1
+                reason="only_expiring_age_current_offers"
+            elif state not in age_current:
+                priority=2
+                reason="another_age_current_offer_exists"
+            else:
+                priority=3
+                reason="fresh_alternative_exists"
+            queue.append({**row,"priority":priority,"reason":reason,
+                          "other_age_current_offer_count":current-int(state in age_current)})
+    queue.sort(key=lambda x:(x["priority"],x["stale_from_utc_date"] or "",x["kind"],x["id"],x["merchant"]))
     return {"schema_version":1,"status":"observed_runtime_dates","route":EXPANDED_REST,
         "observed_at_utc":now.astimezone(timezone.utc).isoformat(),
         "catalog_product_count":len(rows),"bundle_count":len(bundles),
         "authorized_feed_product_offer_count":len(catalog_targets(rows)),
         "offer_count":len(seen),"counts":counts,"by_kind_merchant":groups,
+        "record_age_coverage":coverage,"renewal_queue":queue,
+        "renewal_queue_semantics":"prioritize records without age-current alternatives; no actual quote, stock, sales or release authority",
         "catalog_sha256":hashlib.sha256(json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest(),
         "semantics":"stored offer evidence age only; not verified current retailer price or stock",
         "legacy_theme_health_comparable":False,"merchant_access_status":"held",
