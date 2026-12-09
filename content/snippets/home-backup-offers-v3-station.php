@@ -4,10 +4,10 @@ function solar_expert_home_backup_offers_v1($content){
  $p=get_queried_object();
  if(!($p instanceof WP_Post)||$p->ID!==1664||$p->post_name!=='zalozni-zdroj-elektriny-pro-domacnost'||strpos($content,'data-se-home-backup-offers-v1')!==false)return $content;
  // Add one ordinary internal decision link; preserve existing native body and UPS offer rendering.
- $station_anchor='<h3>Přenosná bateriová stanice</h3><p>Samostatné napájení připojených spotřebičů. Jednoduchá obsluha, omezený trvalý výkon a uložená energie; funkce EPS se liší podle modelu.</p>';
+ $station_pattern='~<h3(?:\s[^>]*)?>\s*Přenosná bateriová stanice\s*</h3>\s*<p(?:\s[^>]*)?>\s*Samostatné napájení připojených spotřebičů\. Jednoduchá obsluha, omezený trvalý výkon a uložená energie; funkce EPS se liší podle modelu\.\s*</p>~u';
  $station_cta='<a data-se-backup-station-choice="1" style="display:inline-flex;align-items:center;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-weight:700;color:#205d53" href="/ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2/">Porovnat dvě stanice kolem 1 kWh →</a>';
- if(substr_count($content,$station_anchor)===1 && strpos($content,'/ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2/')===false){
-     $content=str_replace($station_anchor,$station_anchor.$station_cta,$content);
+ if(preg_match_all($station_pattern,$content)===1 && strpos($content,'/ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2/')===false){
+     $content=preg_replace_callback($station_pattern,function($m)use($station_cta){return $m[0].$station_cta;},$content,1);
  }
  $pattern='~<h2\b[^>]*\bid="bezpecnost"[^>]*>[^<]+</h2>~u';
  if(preg_match_all($pattern,$content,$m,PREG_OFFSET_CAPTURE)!==1)return $content;
