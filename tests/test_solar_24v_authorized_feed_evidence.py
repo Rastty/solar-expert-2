@@ -332,4 +332,52 @@ class FeedEvidence(unittest.TestCase):
             _,found=m.parse_exact_feed(body,products,"battery-cz","www.battery.cz",targets)
             self.assertEqual(found[pid]["status"],expected)
 
+    def test_manual_snapshot_triage_is_offline_and_never_renews_dates(self):
+        rows=[]
+        for pid,(sku,tokens) in m.CATALOG_MODELS.items():
+            merchants=["battery-cz"] if pid in m.NEW_MODELS or pid=="inverter-rogerele-rep1500-24" else ["battery-cz","solar-import-cz"]
+            row={"id":pid,"sku":sku,"offers":[{"merchant":seller,
+                 "source_url":f"https://{m.FEEDS[seller][1]}/{sku}/",
+                 "price_czk":100,"availability":"in_stock",
+                 "verified_at":"2026-11-01"} for seller in merchants]}
+            if pid in m.BATTERY_MODELS:row.update(charge_limit_required=True,parallel_max_units=1)
+            rows.append(row)
+        rows.append({"id":"panel-dah-555","availability":"discontinued"})
+        data={"products":rows,"bundle_deals":[{"id":"fixture",
+               "offers":[{"merchant":"battery-cz","price_czk":100,"verified_at":"2026-11-01"}]}]}
+        battery=("<SHOP>"+xml_item("E8286","GOOWEI CNLFP100-25.6",
+                 "https://www.battery.cz/E8286/","14690")+"</SHOP>").encode()
+        solar=("<SHOP>"+xml_item("E8286","GOOWEI CNLFP100-25.6",
+               "https://www.solar-import.cz/wrong/","14690")+"</SHOP>").encode()
+        feeds={"battery-cz":battery,"solar-import-cz":solar}
+        now=datetime(2026,12,9,8,tzinfo=timezone.utc)
+        import copy
+        baseline=copy.deepcopy(data)
+        with patch.object(m,"read_source",side_effect=AssertionError("network forbidden")) as reader:
+            report=m.manual_snapshot_triage(data,feeds,now)
+            reader.assert_not_called()
+        self.assertEqual(data,baseline)
+        self.assertEqual(report["priority_zero_count"],62)
+        self.assertEqual(report["priority_zero_exact_archived_candidates"],1)
+        self.assertEqual(report["exact_archived_candidates"],1)
+        self.assertEqual(report["merchant_requests"],0)
+        self.assertFalse(report["release_authorized"])
+        self.assertFalse(report["automatic_date_refresh"])
+        self.assertFalse(report["catalog_snapshot_is_live_verified"])
+        self.assertTrue(all(q["observed_at_utc"] is None for q in report["rows"]))
+        self.assertTrue(all(s["merchant_export_generated_at"] is None for s in report["sources"].values()))
+        self.assertEqual(next(q for q in report["rows"] if q["id"]=="fixture")["snapshot_status"],"bundle_requires_separate_evidence")
+        matched=next(q for q in report["rows"] if q["snapshot_status"]=="exact_archived_candidate")
+        self.assertEqual(matched["snapshot_price_czk"],14690)
+        self.assertEqual(matched["verified_at"],"2026-11-01")
+        self.assertNotIn("https://",str(report))
+        with self.assertRaises(m.Blocked):m.manual_snapshot_triage(data,{"battery-cz":battery},now)
+        with self.assertRaises(m.Blocked):m.manual_snapshot_triage(data,{**feeds,"battery-cz":b"<!DOCTYPE x><SHOP/>"},now)
+
+    def test_manual_cli_invalid_arguments_do_not_start_network(self):
+        with patch.object(m.sys,"argv",["tool","--manual-snapshot","only-one"]),patch.object(m,"read_source") as reader,patch("sys.stderr"):
+            with self.assertRaises(SystemExit) as exc:m.main()
+            self.assertEqual(exc.exception.code,2)
+            reader.assert_not_called()
+
 if __name__=="__main__":unittest.main()
