@@ -86,9 +86,17 @@ def main():
             url=e.SITE+"/"+slug+"/"
             e.require(item.get("status")=="publish" and item.get("slug")==slug and item.get("link")==url,"Existing balcony identity drift")
             body=e.raw(item)
+            media=e.wp("GET","/wp/v2/posts/"+str(post_id),query={"context":"edit","_fields":"id,featured_media,title,content"})
+            e.require(media.get("id")==post_id and e.sha(e.raw(media))==e.sha(body),"Media baseline drift")
             rawdoc=Document()
             rawdoc.feed(body)
             row={"id":post_id,"url":url,"modified_gmt":item.get("modified_gmt"),"raw_sha256":e.sha(body),"raw_word_count":len(e.normalized_visible_text(body).split()),"raw_heading_count":len(re.findall(r"<h[23]\b",body,re.I)),"raw_link_count":len(rawdoc.links),"category_ids":item.get("categories"),"raw_inline_script":bool(re.search(r"<script\b",body,re.I))}
+            row["featured_media"]=media.get("featured_media")
+            row["raw_title"]=e.raw_title(media)
+            row["raw_images"]=len(re.findall(r"<img\b",body,re.I))
+            row["raw_media_blocks"]=len(re.findall(r"<!--\s*wp:(?:image|gallery|cover|media-text)|\[(?:gallery|caption|embed)\b",body,re.I))
+            row["rendered_images"]=len(re.findall(r"<img\b",media.get("content",{}).get("rendered",""),re.I))
+            row["raw_shortcodes"]=sorted(set(re.findall(r"\[([a-zA-Z][a-zA-Z0-9_-]{1,60})(?=\s|\])",body)))[:20]
             try:
                 data,headers=get("/"+slug+"/")
                 html=data.decode("utf-8","replace")
@@ -107,6 +115,17 @@ def main():
                     article_doc.feed(a)
                     row["public_internal_links"]=sorted(u for u in article_doc.links if re.fullmatch(re.escape(e.SITE)+r"/[a-z0-9/-]+/?(?:#[a-zA-Z0-9_-]+)?",u))[:30]
                     row["public_image_count"]=len(re.findall(r"<img\b",a,re.I))
+                    class PublicImages(e.HTMLParser):
+                        def __init__(self):
+                            super().__init__(convert_charrefs=True)
+                            self.images=[]
+                        def handle_starttag(self,tag,attrs):
+                            if tag!="img":return
+                            d=dict(attrs);src=d.get("src","")
+                            if isinstance(src,str) and re.fullmatch(re.escape(e.SITE)+r"/wp-content/uploads/[a-zA-Z0-9%_./-]+",src):
+                                self.images.append({"src":src,"class":d.get("class","")[:160]})
+                    imgs=PublicImages();imgs.feed(a)
+                    row["public_first_party_images"]=imgs.images[:10]
                     row["public_form_count"]=len(re.findall(r"<form\b",a,re.I))
                     row["public_lead_markers"]=len(re.findall(r'\bdata-se-lead-id=',a,re.I))
                     row["public_affiliate_markers"]=len(re.findall(r'\bdata-se-(?:affiliate|offer)[a-z-]*=',a,re.I))
