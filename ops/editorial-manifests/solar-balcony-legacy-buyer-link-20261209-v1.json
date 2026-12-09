@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_append",
+  "operation_id": "solar-balcony-legacy-buyer-link-20261209-v1",
+  "post_id": 806,
+  "slug": "instalace-malych-fotovoltaickych-systemu-na-balkony-je-popularni-v-nekolika-zemich",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "Instalace malých fotovoltaických systémů na balkony je populární v několika zemích.",
+  "excerpt": "Aktuální české podmínky připojení balkonové fotovoltaiky, vlastní spotřeba a odkaz na podrobný průvodce návratností a bateriemi.",
+  "source_commit": "f524797e4f0444d351d11c51175ac6f94e5552ea",
+  "source_file": "content/editorial-append/instalace-malych-fotovoltaickych-systemu-na-balkony-je-popularni-v-nekolika-zemich.html",
+  "source_sha256": "5a3a9c7c1f281c3791c1bb5cf3e13a92c147aeca14124d5614905af0e8ccaac0",
+  "expected_current_sha256": "3b116583ea862af1dd0b6249d1dafa21e2c599669aaac4bceeab7357a465e63f",
+  "expected_modified_gmt": "2023-10-09T13:41:25",
+  "link_target": "/solarni-panely-na-balkone-je-to-mozne/"
+}
