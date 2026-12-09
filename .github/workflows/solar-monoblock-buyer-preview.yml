@@ -1,0 +1,44 @@
+name: Solar monoblock heating buyer article preview (read only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'content/rewrites/tepelne-cerpadlo-monoblok.html'
+      - '.github/workflows/solar-monoblock-buyer-preview.yml'
+      - 'scripts/solar_monoblock_buyer_review.mjs'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check preview HTML and original lead; publisher authorization unchanged
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from scripts.editorial_release import HtmlGuard, sha
+          body=Path('content/rewrites/tepelne-cerpadlo-monoblok.html').read_text(encoding='utf-8')
+          guard=HtmlGuard(); guard.feed(body)
+          assert not guard.bad and guard.h2>=12 and guard.internal>=4 and guard.external>=2
+          assert body.count('data-se-lead-id="eon-heat-pump"')==1
+          # Preview only: no publisher authorization or shared guard change.
+          print('EDITORIAL_SOURCE_SHA256='+sha(body))
+          PY
+      - name: Install existing pinned browser runner
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Render monoblock heating existing article revision locally against public article shell; GET only
+        run: node scripts/solar_monoblock_buyer_review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-monoblock-buyer-preview-${{ github.run_id }}
+          path: artifacts/monoblock-buyer-*
+          retention-days: 7
+          if-no-files-found: warn
