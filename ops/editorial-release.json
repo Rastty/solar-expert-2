@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-balcony-existing-20261209-v1.json",
-  "activation_revision": 39,
-  "notice": "REV39 existing WP1213 body-only update, exact original title/category/inline and featured image preserved; source #759, manifest #760, authenticated original SHA/modified guard; one POST and encrypted prewrite, independent live browser. No new post, rolling new-post gate unchanged; voltage draft #734 must use next revision. Never replay."
+  "manifest": "ops/editorial-manifests/solar-balcony-legacy-buyer-link-20261209-v1.json",
+  "activation_revision": 40,
+  "notice": "REV40 WP806 exact body-preserving append to existing live WP1213 balcony guide. Source/manifest #762 merged 075c8f32e60d48182aa910110dd246f9ac7e6d47; one POST after fresh authenticated baseline and encrypted prewrite. Preserve all original body bytes; no new post, rolling new-post gate unchanged. Never replay."
 }
