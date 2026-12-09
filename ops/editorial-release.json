@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-air-air-existing-buyer-20261208-v1.json",
-  "activation_revision": 38,
-  "notice": "REV38 existing WP1591 body-only revision; reviewed #728/#729/#730/#732; rev37 completed wp_verified at 2026-12-08T15:19:00Z. Fresh exact authenticated baseline CAS, title and original conditional E.ON lead preservation, encrypted prewrite, one POST, public/auth readback. Never replay."
+  "manifest": "ops/editorial-manifests/solar-balcony-existing-20261209-v1.json",
+  "activation_revision": 39,
+  "notice": "REV39 existing WP1213 body-only update, exact original title/category/inline and featured image preserved; source #759, manifest #760, authenticated original SHA/modified guard; one POST and encrypted prewrite, independent live browser. No new post, rolling new-post gate unchanged; voltage draft #734 must use next revision. Never replay."
 }
