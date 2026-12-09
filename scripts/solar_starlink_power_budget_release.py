@@ -4,16 +4,16 @@ from pathlib import Path
 from scripts import solar_builder_recovery_buying_release as w
 from scripts.solar_serp_boundary_release import inspect_head
 ROOT=Path(__file__).resolve().parents[1]
-OLD=ROOT/'content/snippets/starlink-power-budget-v1.php'
-NEW=ROOT/'content/snippets/starlink-power-budget-v2.php'
+OLD=ROOT/'content/snippets/starlink-power-budget-v2.php'
+NEW=ROOT/'content/snippets/starlink-power-budget-v3.php'
 CONTROL=ROOT/'ops/solar-starlink-power-budget-release.json'
 RECEIPT=ROOT/'artifacts/solar-starlink-power-budget-release.json'
 MODE='one_existing_starlink_power_budget_put'
-BLOB='7a012be60cd995de9d57e199ba71017e826e3167'
+BLOB='897a6ab0e4eef7a724f0915b4678c71b4395ea0b'
 def blob(p):
     b=p.read_bytes()
     return hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
-assert blob(OLD)=='e3a3c2f63d83d003098d0b707a1c1c3ddfdb247f'
+assert blob(OLD)=='7a012be60cd995de9d57e199ba71017e826e3167'
 assert blob(NEW)==BLOB
 w.NAME='Solar Expert Starlink power budget v1'
 w.DESC='Starlink Mini portable power and solar recovery buyer comparison'
@@ -43,10 +43,13 @@ def check_public(after):
     body=block.group(0)
     w.require(all(x in body for x in ('99,9 Wh','512 Wh','1 056 Wh','2,7 h','13,7 h','28,2 h','1 656 Wh','23 dní','972 Wh/den','1,7 dne','20 V / 5 A','11–50 V','220 W','/jakou-baterii-k-solarnimu-panelu-400w/#se-battery400-offer-title','/jakou-baterii-a-mppt-k-solarnim-panelum-800w/#se-800wp-offer-title','/sady-pro-solarni-napajeni-kompletni-pruvodce/#se-complete-kit-offers-title')),'Original models or buyer links changed')
     w.require(all(x in html for x in ('/vyber-baterii/','/mppt-kalkulacka/','starlink.com/support/')),'Original source or selector links missing')
-    w.require(body.count(NEW_MARKER)==int(after) and (body.count('href="'+NEW_TARGET+'"')+body.count('href="'+w.SITE+NEW_TARGET+'"'))==int(after),'New comparison link missing or duplicate')
+    w.require(body.count(NEW_MARKER)==1 and (body.count('href="'+NEW_TARGET+'"')+body.count('href="'+w.SITE+NEW_TARGET+'"'))==1,'New comparison link missing or duplicate')
+    w.require(html.count('data-se-starlink-native-table="1"')==(3 if after else 0),'Native table wrapper count mismatch')
+    native_heads=re.findall(r'<table(?:\s[^>]*)?>\s*<thead(?:\s[^>]*)?>\s*<tr(?:\s[^>]*)?>\s*<th(?:\s[^>]*)?>\s*(Modelový průměr|Příkon při provozu 24/7|FV pole)\s*</th>.*?</table>',html,re.S)
+    w.require(sorted(native_heads)==sorted(('Modelový průměr','Příkon při provozu 24/7','FV pole')),'Exact native table HTML anchors changed')
     for path in ('/','/solarni-sestava-na-chatu/',NEW_TARGET):
         target=public(path)
-        w.require(MARKER not in target and NEW_MARKER not in target,'Scope leaked')
+        w.require(MARKER not in target and NEW_MARKER not in target and 'data-se-starlink-native-table' not in target,'Scope leaked')
         if path==NEW_TARGET:
             w.require('se-station-comparison' in target and 'id="srovnani"' in target and 'id="nakup"' in target and '/sady-pro-solarni-napajeni-kompletni-pruvodce/#se-complete-kit-offers-title' in target,'Target buyer route unavailable')
     print('STARLINK_STATION_PUBLIC after='+str(after))
@@ -84,7 +87,7 @@ def receipt(status):
     print('STARLINK_STATION_COMPARISON status='+status+' puts='+str(w.PUT_ATTEMPTS))
 def main():
     try:
-        w.require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':True,'revision':2,'mode':MODE,'source_blob_sha1':BLOB},'Control disarmed or drift')
+        w.require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':True,'revision':3,'mode':MODE,'source_blob_sha1':BLOB},'Control disarmed or drift')
         user=os.getenv('SOLAR_WP_USER','').strip();password=os.getenv('SOLAR_WP_APP_PASSWORD','').strip()
         preflight(user,password)
         st,_=w.wp('PUT',f'/code-snippets/v1/snippets/{w.SNIPPET_ID}',user,password,{'name':w.NAME,'code':w.PHP_CODE,'scope':'global','active':True,'desc':w.DESC})
