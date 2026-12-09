@@ -8,7 +8,7 @@ on:
       - 'scripts/solar_home_buyer_discovery_release.py'
       - 'content/snippets/offgrid-entry-points-v2.php'
       - 'ops/solar-home-buyer-discovery-release.json'
-      - 'content/snippets/offgrid-entry-points-v1.php'
+      - 'content/snippets/offgrid-entry-points-v3.php'
       - 'scripts/solar_home_buyer_discovery_browser.mjs'
   push:
     branches: [main]
@@ -17,7 +17,7 @@ on:
       - 'scripts/solar_home_buyer_discovery_release.py'
       - 'content/snippets/offgrid-entry-points-v2.php'
       - 'ops/solar-home-buyer-discovery-release.json'
-      - 'content/snippets/offgrid-entry-points-v1.php'
+      - 'content/snippets/offgrid-entry-points-v3.php'
       - 'scripts/solar_home_buyer_discovery_browser.mjs'
 
 permissions:
@@ -51,8 +51,8 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           jq -e '.schema_version==1 and (.enabled|type)=="boolean"
-            and .revision==1 and .mode=="one_existing_offgrid_entry_points_put"
-            and .source_blob_sha1=="f8e080d9f3c0ff62a1fb9591da26298371405a43" ' ops/solar-home-buyer-discovery-release.json >/dev/null
+            and .revision==2 and .mode=="one_existing_offgrid_entry_points_put"
+            and .source_blob_sha1=="04161bb0d0927e54adf5f19acb3f298b089acabf" ' ops/solar-home-buyer-discovery-release.json >/dev/null
 
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
@@ -93,15 +93,15 @@ jobs:
           [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-home-buyer-discovery-release.json' ]] || exit 0
-          [[ "$(git rev-parse "$BEFORE:content/snippets/offgrid-entry-points-v2.php")" == 'f8e080d9f3c0ff62a1fb9591da26298371405a43' ]] || exit 0
-          [[ "$(git rev-parse "$AFTER:content/snippets/offgrid-entry-points-v2.php")" == 'f8e080d9f3c0ff62a1fb9591da26298371405a43' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/offgrid-entry-points-v3.php")" == '04161bb0d0927e54adf5f19acb3f298b089acabf' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/offgrid-entry-points-v3.php")" == '04161bb0d0927e54adf5f19acb3f298b089acabf' ]] || exit 0
           git show "$BEFORE:ops/solar-home-buyer-discovery-release.json" |
-            jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
+            jq -e '. == {"schema_version":1,"enabled":false,"revision":2,
               "mode":"one_existing_offgrid_entry_points_put",
-              "source_blob_sha1":"f8e080d9f3c0ff62a1fb9591da26298371405a43"}' >/dev/null
-          jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
+              "source_blob_sha1":"04161bb0d0927e54adf5f19acb3f298b089acabf"}' >/dev/null
+          jq -e '. == {"schema_version":1,"enabled":true,"revision":2,
             "mode":"one_existing_offgrid_entry_points_put",
-            "source_blob_sha1":"f8e080d9f3c0ff62a1fb9591da26298371405a43"}' ops/solar-home-buyer-discovery-release.json >/dev/null
+            "source_blob_sha1":"04161bb0d0927e54adf5f19acb3f298b089acabf"}' ops/solar-home-buyer-discovery-release.json >/dev/null
           echo 'armed=true' >> "$GITHUB_OUTPUT"
       - name: One exact existing Code Snippets PUT with CAS; never retry
         if: steps.gate.outputs.armed == 'true'
@@ -127,6 +127,6 @@ jobs:
         if: always()
         with:
           name: solar-home-buyer-discovery-receipt-${{ github.run_id }}
-          path: artifacts/solar-home-buyer-discovery-release.json
+          path: artifacts/home-buyer-discovery-release.json
           retention-days: 14
           if-no-files-found: warn
