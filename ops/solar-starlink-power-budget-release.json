@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 3,
   "mode": "one_existing_starlink_power_budget_put",
   "source_blob_sha1": "897a6ab0e4eef7a724f0915b4678c71b4395ea0b"
