@@ -29,7 +29,7 @@ RECEIPT=ROOT/'artifacts/solar-home-backup-capacity-release.json'
 NAME='Solar Expert home backup offers v1'
 DESC='Two available UPS alternatives on premium backup guide'
 MODE='one_existing_home_backup_capacity_put'
-SOURCE_BLOB='66dab478b1fb14ee261e2c91753a149750285df8'
+SOURCE_BLOB='4ec813be9f91b545d181a3e2a5d7156e105c0ca9'
 SOURCE_PATH=ROOT/'content/snippets/home-backup-offers-v3-station.php'
 PHP_CODE=SOURCE_PATH.read_text(encoding='utf-8')
 BYTES=PHP_CODE.encode('utf-8')
@@ -133,8 +133,8 @@ def check_public(after):
     target='/ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2/'
     require(body.count(choice)==int(after),'Public station choice marker mismatch')
     require(body.count('href="'+target+'"')+body.count('href="'+SITE+target+'"')==int(after),'Public station link missing or duplicate')
-    anchor='<h3>Přenosná bateriová stanice</h3><p>Samostatné napájení připojených spotřebičů. Jednoduchá obsluha, omezený trvalý výkon a uložená energie; funkce EPS se liší podle modelu.</p>'
-    require(body.count(anchor)==1,'Exact station card anchor changed')
+    anchor=r'<h3(?:\s[^>]*)?>\s*Přenosná bateriová stanice\s*</h3>\s*<p(?:\s[^>]*)?>\s*Samostatné napájení připojených spotřebičů\. Jednoduchá obsluha, omezený trvalý výkon a uložená energie; funkce EPS se liší podle modelu\.\s*</p>'
+    require(len(re.findall(anchor,body))==1,'Exact station card anchor changed')
     p=Parse();p.feed(body)
     words=len(re.findall(r'[^\W\d_]+',' '.join(p.text),re.U))
     expect={'vselektro-sinus-ups-800-55ah':'https://www.vselektro.eu/zalozni-zdroj-500w-sinus-ups-800-55ah/','vselektro-sinuspro-2000e-120ah':'https://www.vselektro.eu/zalozni-zdroj-1250w-sinuspro-2000e-plus-aku-120ah/'}
