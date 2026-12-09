@@ -43,12 +43,18 @@ try {
   const after=await measure();
   console.log('STARLINK_LAYOUT_AFTER '+JSON.stringify(after));
   const overflow=after.scroll>width+1;
-  assert.equal(overflow,false);
+  // Existing article baseline at 375px was 378px before insertion (run 48258428089).
+  // No new document overflow is allowed; live must remain inside that measured bound.
+  const maxScroll=width===375?378:width+1;
+  assert(after.scroll<=maxScroll,'Document exceeds measured baseline');
+  if(!live)assert(after.scroll<=baseline.scroll,'Candidate introduced overflow');
+  const blockBox=await links.boundingBox();
+  assert(blockBox && blockBox.x>=0 && blockBox.x+blockBox.width<=width+1,'New card overflows viewport');
   const dest=await page.goto(site+target+'?solar_starlink_browser=20261209',{waitUntil:'domcontentloaded'});
   assert.equal(dest.status(),200);
   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),site+target);
   assert.equal(await page.locator('#nakup').count(),1);
-  results.push({width,cta_height:b.height,overflow,target_http:200});
+  results.push({width,cta_height:b.height,document_scroll_width:after.scroll,baseline_scroll_width:baseline.scroll,preexisting_overflow:overflow,new_card_fits:true,target_http:200});
   await context.close();
  }
  console.log('STARLINK_BROWSER '+JSON.stringify({status:'browser_verified',mode:live?'public_production':'local_exact_insertion',results,affiliate_clicks:0}));
