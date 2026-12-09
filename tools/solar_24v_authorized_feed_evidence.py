@@ -428,11 +428,14 @@ def runtime_age_report(data, now=None):
                         state="future_dated" if age<0 else "stale" if age>30 else "expiring_soon" if age>=24 else "fresh"
                     except (ValueError,OverflowError):
                         age=None; valid_date=None; stale_from=None
+                stored=o.get("availability")
+                stored=stored if stored in ("in_stock","on_request","out_of_stock","discontinued","unavailable") else "unknown"
                 counts[state]+=1
                 group[state]+=1
                 record_offers.setdefault((kind,p["id"]),[]).append({
                     "kind":kind,"id":p["id"],"merchant":o["merchant"],"state":state,
-                    "verified_at":valid_date,"age_days":age,"stale_from_utc_date":stale_from})
+                    "verified_at":valid_date,"age_days":age,"stale_from_utc_date":stale_from,
+                    "stored_availability":stored})
     age_current={"fresh","expiring_soon"}
     coverage={"records_with_offers":len(record_offers),"records_without_age_current_offer":0,
               "records_with_only_expiring_soon_offers":0,"records_with_age_current_offer":0}
@@ -461,6 +464,21 @@ def runtime_age_report(data, now=None):
                 reason="fresh_alternative_exists"
             queue.append({**row,"priority":priority,"reason":reason,
                           "other_age_current_offer_count":current-int(state in age_current)})
+    # Keep the existing date-only queue intact; a dated on-request offer is not
+    # interchangeable with a stored in-stock quote. Neither proves real stock.
+    commercial_counts={"age_current_stored_in_stock":0,"age_current_not_stored_in_stock":0,
+                       "no_age_current_offer":0}
+    commercial_rows=[]
+    for records in record_offers.values():
+        dated=[x for x in records if x["state"] in age_current]
+        stock=[x for x in dated if x["stored_availability"]=="in_stock"]
+        state="age_current_stored_in_stock" if stock else "age_current_not_stored_in_stock" if dated else "no_age_current_offer"
+        commercial_counts[state]+=1
+        if not stock:
+            commercial_rows.append({"kind":records[0]["kind"],"id":records[0]["id"],
+                "state":state,"offers":[{"merchant":x["merchant"],"date_state":x["state"],
+                "stored_availability":x["stored_availability"]} for x in records]})
+    commercial_rows.sort(key=lambda x:(x["state"],x["kind"],x["id"]))
     queue.sort(key=lambda x:(x["priority"],x["stale_from_utc_date"] or "",x["kind"],x["id"],x["merchant"]))
     return {"schema_version":1,"status":"observed_runtime_dates","route":EXPANDED_REST,
         "observed_at_utc":now.astimezone(timezone.utc).isoformat(),
@@ -468,6 +486,8 @@ def runtime_age_report(data, now=None):
         "authorized_feed_product_offer_count":len(catalog_targets(rows)),
         "offer_count":len(seen),"counts":counts,"by_kind_merchant":groups,
         "record_age_coverage":coverage,"renewal_queue":queue,
+        "stored_commercial_coverage":{"counts":commercial_counts,"records_needing_review":commercial_rows,
+            "semantics":"age-current plus stored in_stock only; not live stock, compatibility, affiliate eligibility or quote release"},
         "renewal_queue_semantics":"prioritize records without age-current alternatives; no actual quote, stock, sales or release authority",
         "catalog_sha256":hashlib.sha256(json.dumps(data,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()).hexdigest(),
         "semantics":"stored offer evidence age only; not verified current retailer price or stock",
@@ -475,12 +495,46 @@ def runtime_age_report(data, now=None):
         "merchant_requests":0,"wordpress_writes":0,"affiliate_clicks":0,
         "automatic_date_refresh":False,"release_authorized":False}
 
+def commercial_outcome_snapshot(health):
+    """Allowlisted aggregate counts only, never raw event rows or unknown-as-zero."""
+    board=health.get("outcome_scoreboard") if isinstance(health,dict) else None
+    require(isinstance(board,dict),"outcome_scoreboard_unavailable")
+    keys=("tool_exposures","tool_activations","builder_completes","selector_engagements",
+          "quote_checker_completes","offer_exposures","affiliate_clicks","bundle_deal_exposures",
+          "bundle_deal_clicks","lead_clicks","configured_affiliate_route_clicks",
+          "direct_source_route_clicks","unknown_route_type_clicks","tool_referral_clicks")
+    def count(value):
+        return value if type(value) is int and value>=0 else None
+    windows={}
+    for days in (7,28):
+        raw=board.get("days_"+str(days))
+        require(isinstance(raw,dict),"outcome_window_unavailable")
+        result={key:count(raw.get(key)) for key in keys}
+        by_tool=raw.get("by_tool")
+        builder=by_tool.get("builder") if isinstance(by_tool,dict) else None
+        result["builder"]={key:count(builder.get(key)) if isinstance(builder,dict) else None
+                           for key in ("exposures","activations")}
+        steps=raw.get("builder_steps")
+        result["builder_steps"]={key:count(steps.get(key)) if isinstance(steps,dict) else None
+                                 for key in ("step_2","step_3","result")}
+        windows[str(days)]=result
+    tracking=health.get("funnel_tracking")
+    measurement=board.get("activation_measurement")
+    return {"status":"observed_aggregate_counts",
+        "v2_viewport_measurement":tracking=="first_party_v2" and measurement=="viewport_exposure_v2_from_0_11_79",
+        "windows":windows,"semantics":"rolling overlapping event counts, not unique visitors, orders or commissions; no causal uplift claim"}
+
 def capture_runtime_age():
     path=Path("artifacts/solar-runtime-catalog-age.json")
     path.parent.mkdir(parents=True,exist_ok=True)
     try:
         data,_=load_expanded()
         report=runtime_age_report(data)
+        try:
+            health=json.loads(read_source(SITE+"/wp-json/solar-expert/v1/health","application/json",MAX_REST))
+            report["first_party_outcome"]=commercial_outcome_snapshot(health)
+        except (Blocked,ValueError,TypeError,KeyError,OSError) as exc:
+            report["first_party_outcome"]={"status":"unavailable","error_type":type(exc).__name__}
     except (Blocked,ValueError,TypeError,KeyError,OSError) as exc:
         report={"schema_version":1,"status":"blocked_no_runtime_evidence","route":EXPANDED_REST,
             "reason":str(exc) if isinstance(exc,Blocked) else type(exc).__name__,
