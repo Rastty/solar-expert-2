@@ -6,58 +6,69 @@ on:
     paths:
       - '.github/workflows/solar-starlink-power-budget-release.yml'
       - 'scripts/solar_starlink_power_budget_release.py'
-      - 'content/snippets/starlink-power-budget-v1.php'
+      - 'content/snippets/starlink-power-budget-v2.php'
       - 'ops/solar-starlink-power-budget-release.json'
+      - 'scripts/solar_starlink_station_browser.mjs'
+      - 'content/snippets/starlink-power-budget-v1.php'
   push:
     branches: [main]
     paths:
       - '.github/workflows/solar-starlink-power-budget-release.yml'
       - 'scripts/solar_starlink_power_budget_release.py'
-      - 'content/snippets/starlink-power-budget-v1.php'
+      - 'content/snippets/starlink-power-budget-v2.php'
       - 'ops/solar-starlink-power-budget-release.json'
+      - 'scripts/solar_starlink_station_browser.mjs'
+      - 'content/snippets/starlink-power-budget-v1.php'
 
 permissions:
   contents: read
 
 concurrency:
-  group: solar-editorial-wp-single-writer
+  group: ${{ github.event_name == 'pull_request' && format('solar-starlink-station-pr-{0}', github.event.pull_request.number) || 'solar-editorial-wp-single-writer' }}
   cancel-in-progress: false
 
 jobs:
   offline-contract:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Run source-lock and WordPress synthetic no-retry contract
+      - name: Check source-locked Python and PHP syntax
         run: |
           python -m py_compile scripts/solar_starlink_power_budget_release.py
-          php -l content/snippets/starlink-power-budget-v1.php
+          php -l content/snippets/starlink-power-budget-v2.php
       - name: WordPress Code Snippets exact PHP source syntax
         run: |
           python - <<'PY'
-          from scripts.solar_starlink_power_budget_release import PHP_CODE
+          from scripts.solar_starlink_power_budget_release import w
           from pathlib import Path
-          Path('/tmp/solar-kit-buying-guide.php').write_text('<?php\n'+PHP_CODE)
+          Path('/tmp/solar-kit-buying-guide.php').write_text('<?php\n'+w.PHP_CODE)
           PY
           php -l /tmp/solar-kit-buying-guide.php
       - name: Review immutable source identity on draft and activation PRs (no WP writes on PR)
         if: github.event_name == 'pull_request'
         run: |
           jq -e '.schema_version==1 and (.enabled|type)=="boolean"
-            and .revision==1 and .mode=="one_reversible_starlink_power_budget"
-            and .source_blob_sha1=="e3a3c2f63d83d003098d0b707a1c1c3ddfdb247f" ' ops/solar-starlink-power-budget-release.json >/dev/null
+            and .revision==2 and .mode=="one_existing_starlink_power_budget_put"
+            and .source_blob_sha1=="7a012be60cd995de9d57e199ba71017e826e3167" ' ops/solar-starlink-power-budget-release.json >/dev/null
 
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
         run: python -c "from scripts.solar_starlink_power_budget_release import check_public; check_public(False)"
+      - name: Review actual article mobile and desktop candidate
+        if: github.event_name == 'pull_request'
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_starlink_station_browser.mjs
   one-shot-activate:
     needs: offline-contract
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,22 +86,29 @@ jobs:
           [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-starlink-power-budget-release.json' ]] || exit 0
-          [[ "$(git rev-parse "$BEFORE:content/snippets/starlink-power-budget-v1.php")" == 'e3a3c2f63d83d003098d0b707a1c1c3ddfdb247f' ]] || exit 0
-          [[ "$(git rev-parse "$AFTER:content/snippets/starlink-power-budget-v1.php")" == 'e3a3c2f63d83d003098d0b707a1c1c3ddfdb247f' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/starlink-power-budget-v2.php")" == '7a012be60cd995de9d57e199ba71017e826e3167' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/starlink-power-budget-v2.php")" == '7a012be60cd995de9d57e199ba71017e826e3167' ]] || exit 0
           git show "$BEFORE:ops/solar-starlink-power-budget-release.json" |
-            jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
-              "mode":"one_reversible_starlink_power_budget",
-              "source_blob_sha1":"e3a3c2f63d83d003098d0b707a1c1c3ddfdb247f"}' >/dev/null
-          jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
-            "mode":"one_reversible_starlink_power_budget",
-            "source_blob_sha1":"e3a3c2f63d83d003098d0b707a1c1c3ddfdb247f"}' ops/solar-starlink-power-budget-release.json >/dev/null
+            jq -e '. == {"schema_version":1,"enabled":false,"revision":2,
+              "mode":"one_existing_starlink_power_budget_put",
+              "source_blob_sha1":"7a012be60cd995de9d57e199ba71017e826e3167"}' >/dev/null
+          jq -e '. == {"schema_version":1,"enabled":true,"revision":2,
+            "mode":"one_existing_starlink_power_budget_put",
+            "source_blob_sha1":"7a012be60cd995de9d57e199ba71017e826e3167"}' ops/solar-starlink-power-budget-release.json >/dev/null
           echo 'armed=true' >> "$GITHUB_OUTPUT"
-      - name: Exact reversible Code Snippets create + activation, with GET-only before/after, never retry
+      - name: One exact existing Code Snippets PUT with CAS, never retry
         if: steps.gate.outputs.armed == 'true'
         env:
           SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
           SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
         run: python -m scripts.solar_starlink_power_budget_release
+      - name: Verify live comparison link in Chromium
+        if: steps.gate.outputs.armed == 'true'
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_starlink_station_browser.mjs --live
       - uses: actions/upload-artifact@v4
         if: always()
         with:
