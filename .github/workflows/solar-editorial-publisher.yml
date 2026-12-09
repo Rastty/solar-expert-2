@@ -74,6 +74,23 @@ jobs:
         run: python -m py_compile scripts/editorial_release.py scripts/editorial_credentials_check.py tests/test_solar_editorial_release.py
       - name: Safe publishing one-write regression (offline; no WP credentials)
         run: python -m unittest discover -s tests -p 'test_solar_editorial_release.py' -v
+      - name: Reconcile two latest published revisions against real public article (GET only)
+        if: github.event_name == 'pull_request' && github.head_ref == 'editorial-public-revision-proof-20261209'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from scripts.editorial_release import public_probe, revision_public_samples, sha, SITE
+          for name, digest in [
+              ("tepelne-cerpadlo-vzduch-vzduch", "25a46734d76a47ba6f2905d8d102902fd6e75cedaaecc8ca4f0878c7a8071fbe"),
+              ("ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2", "c0aad43e6e549e677f5ff8d21bdb324b1d995260bb914f43dd9f9e75a0e0792d"),
+          ]:
+              body = Path("content/rewrites", name + ".html").read_text(encoding="utf-8")
+              assert sha(body) == digest
+              samples = revision_public_samples(body)
+              status = public_probe(SITE + "/" + name + "/", samples)
+              print("SOLAR_PUBLIC_REVISION " + json.dumps({"slug": name, "status": status, "sections": len(samples), "writes": 0}))
+          PY
       - name: Read-only credential guard regression (offline; fake credentials)
         run: python -m unittest discover -s tests -p 'test_solar_editorial_credentials.py' -v
       - name: Editorial 24h Wi-Fi monitoring buyer guide contract
