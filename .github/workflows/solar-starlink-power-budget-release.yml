@@ -8,6 +8,8 @@ on:
       - 'scripts/solar_starlink_power_budget_release.py'
       - 'content/snippets/starlink-power-budget-v2.php'
       - 'ops/solar-starlink-power-budget-release.json'
+      - 'scripts/solar_starlink_station_browser.mjs'
+      - 'content/snippets/starlink-power-budget-v1.php'
   push:
     branches: [main]
     paths:
@@ -15,6 +17,8 @@ on:
       - 'scripts/solar_starlink_power_budget_release.py'
       - 'content/snippets/starlink-power-budget-v2.php'
       - 'ops/solar-starlink-power-budget-release.json'
+      - 'scripts/solar_starlink_station_browser.mjs'
+      - 'content/snippets/starlink-power-budget-v1.php'
 
 permissions:
   contents: read
@@ -26,7 +30,7 @@ concurrency:
 jobs:
   offline-contract:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,11 +57,18 @@ jobs:
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
         run: python -c "from scripts.solar_starlink_power_budget_release import check_public; check_public(False)"
+      - name: Review actual article mobile and desktop candidate
+        if: github.event_name == 'pull_request'
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_starlink_station_browser.mjs
   one-shot-activate:
     needs: offline-contract
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,6 +102,13 @@ jobs:
           SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
           SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
         run: python -m scripts.solar_starlink_power_budget_release
+      - name: Verify live comparison link in Chromium
+        if: steps.gate.outputs.armed == 'true'
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_starlink_station_browser.mjs --live
       - uses: actions/upload-artifact@v4
         if: always()
         with:
