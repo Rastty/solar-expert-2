@@ -19,7 +19,9 @@ on:
       - 'tests/test_solar_24v_authorized_feed_evidence.py'
       - '.github/workflows/solar-24v-seller-evidence.yml'
   schedule:
-    - cron: '16 6 * * 1,4'
+    # Daily first-party date evidence while retailer access is held.
+    # Any restoration of external retailer evidence needs its own cadence review.
+    - cron: '16 6 * * *'
   workflow_dispatch:
 permissions:
   contents: read
