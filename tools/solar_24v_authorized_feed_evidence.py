@@ -490,7 +490,76 @@ def capture_runtime_age():
     print("SOLAR_RUNTIME_CATALOG_AGE "+json.dumps(report,sort_keys=True,separators=(",",":")))
     return report["status"]=="observed_runtime_dates"
 
+def manual_snapshot_triage(data, feeds, now=None):
+    """Offline candidate evidence only. A file read is NOT a dated retailer quote."""
+    now=now or datetime.now(timezone.utc)
+    age=runtime_age_report(data,now)
+    products=checked_catalog(data)
+    targets=catalog_targets(products)
+    queue=age["renewal_queue"]
+    keys={(q["id"],q["merchant"]) for q in queue if q["kind"]=="product"}
+    require(set(feeds)==set(FEEDS),"manual_snapshot_sources_missing")
+    summaries={}
+    found={}
+    for merchant,(_,host) in FEEDS.items():
+        blob=feeds[merchant]
+        require(isinstance(blob,bytes) and 0<len(blob)<=MAX_FEED,"manual_snapshot_size")
+        selected=tuple(t for t in targets if t[2]==merchant and (t[0],merchant) in keys)
+        count,evidence=parse_exact_feed(blob,products,merchant,host,selected)
+        summaries[merchant]={"items":count,"sha256":hashlib.sha256(blob).hexdigest(),
+                             "merchant_export_generated_at":None}
+        found.update({(pid,merchant):q for pid,q in evidence.items()})
+    result=[]
+    for q in queue:
+        key=(q["id"],q["merchant"])
+        evidence=found.get(key) if q["kind"]=="product" else None
+        row={**q,"snapshot_price_czk":None,"snapshot_availability":None,
+             "observed_at_utc":None}
+        if evidence is None:
+            row["snapshot_status"]="bundle_requires_separate_evidence" if q["kind"]=="bundle" else "merchant_not_in_snapshot_sources"
+        elif evidence["status"]=="verified_feed_quote":
+            row.update(snapshot_status="exact_archived_candidate",
+                       snapshot_price_czk=evidence["price_czk"],
+                       snapshot_availability=evidence["availability"])
+        else:
+            row["snapshot_status"]=evidence["status"]
+        if evidence is not None:
+            row["matching"]=evidence["matching"]
+        result.append(row)
+    return {"schema_version":1,"mode":"offline_owner_snapshot_priority_triage",
+            "analysis_at_utc":now.astimezone(timezone.utc).isoformat(),
+            "catalog_snapshot_sha256":age["catalog_sha256"],
+            "catalog_snapshot_is_live_verified":False,
+            "sources":summaries,"rows":result,
+            "priority_zero_count":sum(q["priority"]==0 for q in result),
+            "priority_zero_exact_archived_candidates":sum(q["priority"]==0 and q["snapshot_status"]=="exact_archived_candidate" for q in result),
+            "exact_archived_candidates":sum(q["snapshot_status"]=="exact_archived_candidate" for q in result),
+            "semantics":"undated local files; matches are candidates only, not current prices or stock",
+            "merchant_requests":0,"wordpress_writes":0,"affiliate_clicks":0,
+            "automatic_date_refresh":False,"release_authorized":False}
+
+def bounded_local_file(path,limit):
+    with Path(path).open("rb") as stream:
+        blob=stream.read(limit+1)
+    require(0<len(blob)<=limit,"manual_snapshot_size")
+    return blob
+
+def run_manual_snapshot(paths):
+    require(len(paths)==3,"manual_snapshot_requires_three_files")
+    data=json.loads(bounded_local_file(paths[0],MAX_REST))
+    feeds={merchant:bounded_local_file(path,MAX_FEED)
+           for merchant,path in zip(FEEDS,paths[1:])}
+    report=manual_snapshot_triage(data,feeds)
+    print(json.dumps(report,ensure_ascii=False,sort_keys=True,indent=2))
+
 def main():
+    if sys.argv[1:2]==["--manual-snapshot"]:
+        try:
+            run_manual_snapshot(sys.argv[2:])
+        except (Blocked,ValueError,TypeError,KeyError,OSError):
+            print("SOLAR_MANUAL_SNAPSHOT status=blocked_no_write",file=sys.stderr)
+            sys.exit(2)
+        return
     if sys.argv[1:]==["--runtime-age"]:
         sys.exit(0 if capture_runtime_age() else 2)
     try:
