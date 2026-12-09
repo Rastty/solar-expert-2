@@ -662,8 +662,9 @@ def revision_public_samples(source: str) -> tuple[str, ...]:
         sample = " ".join(words[:22])
         if len(sample) >= 45:
             samples.append(sample)
-    tail = " ".join(normalized_visible_text(sections[-1]).split()[-22:])
-    if samples and len(tail) >= 45 and tail != samples[-1]:
+    last_words = normalized_visible_text(sections[-1]).split()
+    tail = " ".join(last_words[-22:])
+    if samples and len(last_words) >= 44 and len(tail) >= 45 and tail != samples[-1]:
         samples.append(tail)
     return tuple(samples)
 
