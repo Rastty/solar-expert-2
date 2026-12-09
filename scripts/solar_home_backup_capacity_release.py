@@ -29,8 +29,8 @@ RECEIPT=ROOT/'artifacts/solar-home-backup-capacity-release.json'
 NAME='Solar Expert home backup offers v1'
 DESC='Two available UPS alternatives on premium backup guide'
 MODE='one_existing_home_backup_capacity_put'
-SOURCE_BLOB='17f1e53b8b9dc856d49ad422870c63e5756ff95f'
-SOURCE_PATH=ROOT/'content/snippets/home-backup-offers-v2-capacity.php'
+SOURCE_BLOB='4ec813be9f91b545d181a3e2a5d7156e105c0ca9'
+SOURCE_PATH=ROOT/'content/snippets/home-backup-offers-v3-station.php'
 PHP_CODE=SOURCE_PATH.read_text(encoding='utf-8')
 BYTES=PHP_CODE.encode('utf-8')
 BLOB=hashlib.sha1(('blob '+str(len(BYTES))+'\0').encode()+BYTES).hexdigest()
@@ -85,6 +85,7 @@ def public(path):
     require(path in (
         '/zalozni-zdroj-elektriny-pro-domacnost/',
         '/zalozni-zdroj-pro-obehove-cerpadlo/',
+        '/ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2/',
         '/'), 'Forbidden public URL path')
     url=SITE+path+'?solar_home_backup_capacity_probe=20261206'
     req=request.Request(url,method='GET',headers={
@@ -101,9 +102,9 @@ def public(path):
         raise Blocked('Public article unavailable; no write') from None
 
 
-OLD_CODE=(ROOT/'content/snippets/home-backup-offers-v1.php').read_text(encoding='utf-8')
+OLD_CODE=(ROOT/'content/snippets/home-backup-offers-v2-capacity.php').read_text(encoding='utf-8')
 old_raw=OLD_CODE.encode()
-assert hashlib.sha1(('blob '+str(len(old_raw))+'\0').encode()+old_raw).hexdigest()=='a2cb5b13a7404f561cbd58e2756a69601b40f96c'
+assert hashlib.sha1(('blob '+str(len(old_raw))+'\0').encode()+old_raw).hexdigest()=='17f1e53b8b9dc856d49ad422870c63e5756ff95f'
 BASELINE=None
 class Parse(HTMLParser):
     def __init__(self):
@@ -127,7 +128,13 @@ def check_public(after):
     require(body is not None,'Public article missing');body=body.group(0)
     require(body.count('data-se-home-backup-offers-v1="1"')==1 and body.count('id="se-home-backup-offers-title"')==1,'Public existing offer missing')
     marker='data-se-home-backup-capacity-v2="1"'
-    require(body.count(marker)==(1 if after else 0),'Public correction marker mismatch')
+    require(body.count(marker)==1,'Public capacity correction missing')
+    choice='data-se-backup-station-choice="1"'
+    target='/ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2/'
+    require(body.count(choice)==int(after),'Public station choice marker mismatch')
+    require(body.count('href="'+target+'"')+body.count('href="'+SITE+target+'"')==int(after),'Public station link missing or duplicate')
+    anchor=r'<h3(?:\s[^>]*)?>\s*Přenosná bateriová stanice\s*</h3>\s*<p(?:\s[^>]*)?>\s*Samostatné napájení připojených spotřebičů\. Jednoduchá obsluha, omezený trvalý výkon a uložená energie; funkce EPS se liší podle modelu\.\s*</p>'
+    require(len(re.findall(anchor,body))==1,'Exact station card anchor changed')
     p=Parse();p.feed(body)
     words=len(re.findall(r'[^\W\d_]+',' '.join(p.text),re.U))
     expect={'vselektro-sinus-ups-800-55ah':'https://www.vselektro.eu/zalozni-zdroj-500w-sinus-ups-800-55ah/','vselektro-sinuspro-2000e-120ah':'https://www.vselektro.eu/zalozni-zdroj-1250w-sinuspro-2000e-plus-aku-120ah/'}
@@ -139,13 +146,20 @@ def check_public(after):
     require(js is not None,'Public tracking missing')
     native,n=re.subn(r'<section\b[^>]*data-se-home-backup-offers-v1="1"[^>]*>[\s\S]*?</section>','',body,count=1)
     require(n==1,'Public scope mismatch')
+    if after:
+        native,n=re.subn(r'<a\b[^>]*data-se-backup-station-choice="1"[^>]*>[^<]+</a>','',native)
+        require(n==1,'Station link normalization failed')
     signature=(head['titles'],head['canonicals'],js.group(1),tuple(re.findall(r'<h[1-4]\b[^>]*>(.*?)</h[1-4]\s*>',native,re.I|re.S)),tuple(re.findall(r'<a\b[^>]*\bhref=["\x27]([^"\x27]+)["\x27]',native,re.I)))
     require(words>=1800,'Public word count below owner minimum')
     if after:
         require(BASELINE==signature,'Public native headings, links, title or tracking changed')
-        require(all(x in body for x in ('4,0–5,6 h / 1,9–2,6 h','3SR800WA55','40 Ah','55 Ah','240 Wh','330 Wh','Ověřit kapacitu u prodejce','12,1 h / 5,7 h','/zalozni-zdroj-pro-obehove-cerpadlo/#se-heating-ups-offer-title')),'Public correction incomplete')
     else:BASELINE=signature
-    require(all(marker not in public(path) for path in ('/','/zalozni-zdroj-pro-obehove-cerpadlo/')),'Public correction scope mismatch')
+    require(all(x in body for x in ('4,0–5,6 h / 1,9–2,6 h','3SR800WA55','40 Ah','55 Ah','240 Wh','330 Wh','Ověřit kapacitu u prodejce','12,1 h / 5,7 h','/zalozni-zdroj-pro-obehove-cerpadlo/#se-heating-ups-offer-title')),'Public correction incomplete')
+    for path in ('/','/zalozni-zdroj-pro-obehove-cerpadlo/',target):
+        h=public(path)
+        require(marker not in h and choice not in h,'Public correction scope mismatch')
+        if path==target:
+            require('id="nakup"' in h and 'id="srovnani"' in h and '/sady-pro-solarni-napajeni-kompletni-pruvodce/#se-complete-kit-offers-title' in h,'Station comparison buyer path missing')
     print('HOME_BACKUP_CAPACITY_PUBLIC words='+str(words)+' corrected='+str(after)+' offers=2')
 def readback(user,password,code):
     st,row=wp('GET',f'/code-snippets/v1/snippets/{SNIPPET_ID}',user,password)
@@ -185,7 +199,7 @@ def receipt(status,**kw):
     RECEIPT.write_text(json.dumps({'status':status,'snippet_id':SNIPPET_ID,'put_attempts':PUT_ATTEMPTS,'new_snippets':0,'native_post_writes':0,'affiliate_clicks':0,**kw},indent=2)+'\n')
     print('SOLAR_HOME_BACKUP_CAPACITY status='+status+' puts='+str(PUT_ATTEMPTS))
 def execute(user,password):
-    require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':True,'revision':1,'mode':MODE,'source_blob_sha1':SOURCE_BLOB},'One-shot control disarmed or drift')
+    require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':True,'revision':2,'mode':MODE,'source_blob_sha1':SOURCE_BLOB},'One-shot control disarmed or drift')
     preflight(user,password)
     st,_=wp('PUT',f'/code-snippets/v1/snippets/{SNIPPET_ID}',user,password,{'name':NAME,'code':PHP_CODE,'scope':'global','active':True,'desc':DESC})
     require(st in (200,204),'Unexpected PUT result; no retry')

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "enabled": true,
-  "revision": 1,
+  "enabled": false,
+  "revision": 2,
   "mode": "one_existing_home_backup_capacity_put",
-  "source_blob_sha1": "17f1e53b8b9dc856d49ad422870c63e5756ff95f"
+  "source_blob_sha1": "4ec813be9f91b545d181a3e2a5d7156e105c0ca9"
 }
