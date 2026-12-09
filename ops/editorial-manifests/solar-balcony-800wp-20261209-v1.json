@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "authorization": "owner_standing_editorial",
+  "authorization": "superseded_not_authorized",
   "kind": "post_create",
   "operation_id": "solar-balcony-800wp-20261209-v1",
   "slug": "balkonova-fotovoltaika-800w-s-baterii",
@@ -11,5 +11,7 @@
   "source_commit": "f4aee4ad052c962c7a141fbe3906cdfec205e3fd",
   "source_file": "content/rewrites/balkonova-fotovoltaika-800w-s-baterii.html",
   "source_sha256": "5f6a3d20d2966cca67d944ee490f4b8013934bc558d725d41b2a6c10a890b90d",
-  "expect_absent": true
+  "expect_absent": true,
+  "review_status": "superseded_do_not_publish",
+  "review_reason": "Authenticated 2026-12-09 inventory run 48273813618 found existing balcony-topic WP posts 806 and 1213. Do not create a third competing URL. Keep source intact for a separately reviewed existing canonical update after public/authenticated evidence and editorial protection review."
 }
