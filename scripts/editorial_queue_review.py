@@ -101,6 +101,13 @@ def main():
                 if len(scoped)==1:
                     a=scoped[0]
                     row["public_article_words"]=len(e.normalized_visible_text(a).split())
+                    # Only the already-public first-party article, never authenticated raw text.
+                    row["public_article_text"]=e.normalized_visible_text(a)[:12000]
+                    article_doc=Document()
+                    article_doc.feed(a)
+                    row["public_internal_links"]=sorted(u for u in article_doc.links if re.fullmatch(re.escape(e.SITE)+r"/[a-z0-9/-]+/?(?:#[a-zA-Z0-9_-]+)?",u))[:30]
+                    row["public_image_count"]=len(re.findall(r"<img\b",a,re.I))
+                    row["public_form_count"]=len(re.findall(r"<form\b",a,re.I))
                     row["public_lead_markers"]=len(re.findall(r'\bdata-se-lead-id=',a,re.I))
                     row["public_affiliate_markers"]=len(re.findall(r'\bdata-se-(?:affiliate|offer)[a-z-]*=',a,re.I))
                     row["runtime_markers"]=sorted(set(re.findall(r'\b(data-se-[a-z0-9-]+)="1"',a)))[:50]
