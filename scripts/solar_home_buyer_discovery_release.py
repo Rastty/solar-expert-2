@@ -4,16 +4,16 @@ from pathlib import Path
 from scripts import solar_builder_recovery_buying_release as w
 from scripts.solar_serp_boundary_release import inspect_head
 ROOT=Path(__file__).resolve().parents[1]
-OLD=ROOT/'content/snippets/offgrid-entry-points-v2.php'
-NEW=ROOT/'content/snippets/offgrid-entry-points-v3.php'
+OLD=ROOT/'content/snippets/offgrid-entry-points-v3.php'
+NEW=ROOT/'content/snippets/offgrid-entry-points-v4.php'
 CONTROL=ROOT/'ops/solar-home-buyer-discovery-release.json'
 RECEIPT=ROOT/'artifacts/home-buyer-discovery-release.json'
 MODE='one_existing_offgrid_entry_points_put'
-BLOB='04161bb0d0927e54adf5f19acb3f298b089acabf'
+BLOB='36e4798ce7fa3e1e710f55b685039c36599507ec'
 def blob(p):
     b=p.read_bytes()
     return hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
-assert blob(OLD)=='f8e080d9f3c0ff62a1fb9591da26298371405a43'
+assert blob(OLD)=='04161bb0d0927e54adf5f19acb3f298b089acabf'
 assert blob(NEW)==BLOB
 w.NAME='Solar Expert offgrid entry points v1'
 w.DESC='Two scoped entry points to existing off-grid buying hub'
@@ -23,9 +23,14 @@ MARKER='data-se-home-buyer-discovery-v1="1"'
 NEW_TARGET='/ecoflow-delta-3-plus-vs-anker-solix-c1000-gen-2/'
 OLD_TARGETS=('/zalozni-zdroj-elektriny-pro-domacnost/','/lifepo4-baterie-12v-100ah-srovnani/','/solarni-panel-pro-wifi-kameru-a-router-na-chate/')
 TARGETS=(*OLD_TARGETS,NEW_TARGET)
+CATEGORY='/category/solarni-panely/'
+OTHER_CATEGORY='/category/tepelna-cerpadla/'
+CATEGORY_MARKER='data-se-offgrid-entry-points-v1="category"'
+CATEGORY_ANCHOR=r'<h2 class="se-category-archive-title">\s*Další průvodci k solárním panelům\s*</h2>'
+BASELINE=None
 from urllib import request,error
 def public(path):
-    w.require(path in ('/','/solarni-sestava-na-chatu/',*TARGETS),'Forbidden public path')
+    w.require(path in ('/','/solarni-sestava-na-chatu/',CATEGORY,OTHER_CATEGORY,*TARGETS),'Forbidden public path')
     url=w.SITE+path+'?solar_home_buyer_discovery=20261209'
     req=request.Request(url,headers={'Accept':'text/html','Cache-Control':'no-cache','User-Agent':'SolarHomeBuyerDiscovery/1.0'})
     with request.build_opener(w.NoRedirect()).open(req,timeout=25) as res:
@@ -36,23 +41,34 @@ def public(path):
     w.require(h['canonicals']==[w.SITE+path] and len(h['titles'])==1 and not any('noindex' in str(x).lower() for x in h['robots']),'Public canonical/indexability changed')
     return html
 def check_public(after):
+    global BASELINE
     home=public('/')
     w.require(home.count('data-se-offgrid-entry-points-v1="home"')==1 and 'x-data="solarExpertBuilder()"' in home,'Original homepage entry or Builder missing')
     w.require(home.count(MARKER)==1,'Existing buyer card missing or duplicated')
     block=re.search(r'<section[^>]*'+re.escape(MARKER)+r'[^>]*>.*?</section>',home,re.S)
     w.require(block is not None,'Existing buyer card identity changed')
-    links=tuple(re.findall(r'href="([^"]+)"',block.group(0)))
-    w.require(links==(TARGETS if after else OLD_TARGETS),'Exact buyer card links changed')
-    w.require(home.count('href="'+NEW_TARGET+'"')+home.count('href="'+w.SITE+NEW_TARGET+'"')==int(after),'Portable comparison link missing or duplicated')
+    w.require(tuple(re.findall(r'href="([^"]+)"',block.group(0)))==TARGETS,'Original four homepage links changed')
     builder=public('/solarni-sestava-na-chatu/')
     w.require(MARKER not in builder and 'data-se-offgrid-entry-points-v1="builder"' in builder and 'x-data="solarExpertBuilder()"' in builder,'Builder scope changed')
-    for p in TARGETS:
+    for p in (OTHER_CATEGORY,*TARGETS):
         html=public(p)
-        w.require(MARKER not in html,'Scope leaked')
-    # The new landing page must contain the reviewed decision and buying route.
+        w.require(MARKER not in html and CATEGORY_MARKER not in html,'Scope leaked')
     html=public(NEW_TARGET)
     w.require('se-station-comparison' in html and 'id="srovnani"' in html and 'id="nakup"' in html and '/sady-pro-solarni-napajeni-kompletni-pruvodce/#se-complete-kit-offers-title' in html,'Portable station buyer route unavailable')
-    print('HOME_BUYER_PUBLIC after='+str(after)+' targets=4')
+    category=public(CATEGORY)
+    w.require(len(re.findall(CATEGORY_ANCHOR,category))==1,'Exact category anchor missing or duplicated')
+    w.require(category.count(CATEGORY_MARKER)==int(after),'Category marker missing or duplicated')
+    for p in TARGETS:
+        w.require(sum(category.count(q+v+q) for q in ('"',"'") for v in (p,w.SITE+p))==int(after),'Category target duplicate or absent')
+    if after:
+        block2=re.search(r'<section[^>]*'+re.escape(CATEGORY_MARKER)+r'[^>]*>.*?</section>',category,re.S)
+        w.require(block2 is not None and tuple(re.findall(r'href="([^"]+)"',block2.group(0)))==TARGETS,'Category exact links changed')
+        category=category[:block2.start()]+category[block2.end():]
+    signature=tuple(re.findall(r'<a\b[^>]*href=["\x27]([^"\x27]+)["\x27]',category,re.I))
+    if after:w.require(BASELINE==signature,'Original category links changed')
+    else:BASELINE=signature
+    w.require(CATEGORY_MARKER not in home and CATEGORY_MARKER not in builder,'Category scope leaked')
+    print('HOME_BUYER_PUBLIC category_after='+str(after)+' targets=4 home_preserved=True builder_preserved=True')
 def preflight(user,password):
     check_public(False)
     st,plugins=w.wp('GET',w.PLUGINS,user,password)
@@ -87,7 +103,7 @@ def receipt(status):
     print('HOME_BUYER_DISCOVERY status='+status+' puts='+str(w.PUT_ATTEMPTS))
 def main():
     try:
-        w.require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':True,'revision':2,'mode':MODE,'source_blob_sha1':BLOB},'Control disarmed or drift')
+        w.require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':True,'revision':3,'mode':MODE,'source_blob_sha1':BLOB},'Control disarmed or drift')
         user=os.getenv('SOLAR_WP_USER','').strip();password=os.getenv('SOLAR_WP_APP_PASSWORD','').strip()
         preflight(user,password)
         st,_=w.wp('PUT',f'/code-snippets/v1/snippets/{w.SNIPPET_ID}',user,password,{'name':w.NAME,'code':w.PHP_CODE,'scope':'global','active':True,'desc':w.DESC})

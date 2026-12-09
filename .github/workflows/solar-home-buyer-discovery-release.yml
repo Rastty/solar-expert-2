@@ -6,18 +6,18 @@ on:
     paths:
       - '.github/workflows/solar-home-buyer-discovery-release.yml'
       - 'scripts/solar_home_buyer_discovery_release.py'
-      - 'content/snippets/offgrid-entry-points-v2.php'
-      - 'ops/solar-home-buyer-discovery-release.json'
       - 'content/snippets/offgrid-entry-points-v3.php'
+      - 'ops/solar-home-buyer-discovery-release.json'
+      - 'content/snippets/offgrid-entry-points-v4.php'
       - 'scripts/solar_home_buyer_discovery_browser.mjs'
   push:
     branches: [main]
     paths:
       - '.github/workflows/solar-home-buyer-discovery-release.yml'
       - 'scripts/solar_home_buyer_discovery_release.py'
-      - 'content/snippets/offgrid-entry-points-v2.php'
-      - 'ops/solar-home-buyer-discovery-release.json'
       - 'content/snippets/offgrid-entry-points-v3.php'
+      - 'ops/solar-home-buyer-discovery-release.json'
+      - 'content/snippets/offgrid-entry-points-v4.php'
       - 'scripts/solar_home_buyer_discovery_browser.mjs'
 
 permissions:
@@ -51,13 +51,13 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           jq -e '.schema_version==1 and (.enabled|type)=="boolean"
-            and .revision==2 and .mode=="one_existing_offgrid_entry_points_put"
-            and .source_blob_sha1=="04161bb0d0927e54adf5f19acb3f298b089acabf" ' ops/solar-home-buyer-discovery-release.json >/dev/null
+            and .revision==3 and .mode=="one_existing_offgrid_entry_points_put"
+            and .source_blob_sha1=="36e4798ce7fa3e1e710f55b685039c36599507ec" ' ops/solar-home-buyer-discovery-release.json >/dev/null
 
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
         run: python -c "from scripts.solar_home_buyer_discovery_release import check_public; check_public(False)"
-      - name: Preview exact updated homepage on actual public pages (no credentials or writes)
+      - name: Preview exact updated category on actual public pages (no credentials or writes)
         if: github.event_name == 'pull_request'
         run: |
           test -f package.json || npm init -y >/dev/null
@@ -93,15 +93,15 @@ jobs:
           [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-home-buyer-discovery-release.json' ]] || exit 0
-          [[ "$(git rev-parse "$BEFORE:content/snippets/offgrid-entry-points-v3.php")" == '04161bb0d0927e54adf5f19acb3f298b089acabf' ]] || exit 0
-          [[ "$(git rev-parse "$AFTER:content/snippets/offgrid-entry-points-v3.php")" == '04161bb0d0927e54adf5f19acb3f298b089acabf' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/offgrid-entry-points-v4.php")" == '36e4798ce7fa3e1e710f55b685039c36599507ec' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/offgrid-entry-points-v4.php")" == '36e4798ce7fa3e1e710f55b685039c36599507ec' ]] || exit 0
           git show "$BEFORE:ops/solar-home-buyer-discovery-release.json" |
-            jq -e '. == {"schema_version":1,"enabled":false,"revision":2,
+            jq -e '. == {"schema_version":1,"enabled":false,"revision":3,
               "mode":"one_existing_offgrid_entry_points_put",
-              "source_blob_sha1":"04161bb0d0927e54adf5f19acb3f298b089acabf"}' >/dev/null
-          jq -e '. == {"schema_version":1,"enabled":true,"revision":2,
+              "source_blob_sha1":"36e4798ce7fa3e1e710f55b685039c36599507ec"}' >/dev/null
+          jq -e '. == {"schema_version":1,"enabled":true,"revision":3,
             "mode":"one_existing_offgrid_entry_points_put",
-            "source_blob_sha1":"04161bb0d0927e54adf5f19acb3f298b089acabf"}' ops/solar-home-buyer-discovery-release.json >/dev/null
+            "source_blob_sha1":"36e4798ce7fa3e1e710f55b685039c36599507ec"}' ops/solar-home-buyer-discovery-release.json >/dev/null
           echo 'armed=true' >> "$GITHUB_OUTPUT"
       - name: One exact existing Code Snippets PUT with CAS; never retry
         if: steps.gate.outputs.armed == 'true'
@@ -109,7 +109,7 @@ jobs:
           SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
           SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
         run: python -m scripts.solar_home_buyer_discovery_release
-      - name: Verify live homepage layout without affiliate navigation
+      - name: Verify live category layout without affiliate navigation
         if: steps.gate.outputs.armed == 'true'
         run: |
           test -f package.json || npm init -y >/dev/null
