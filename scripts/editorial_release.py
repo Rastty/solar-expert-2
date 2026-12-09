@@ -129,6 +129,28 @@ def air_air_lead_counts(body: str) -> tuple[int, int]:
     return parser.exact, parser.other
 
 
+BALCONY_ID = 1213
+BALCONY_SLUG = "solarni-panely-na-balkone-je-to-mozne"
+BALCONY_TITLE = "Solární panely na balkóně: je to možné?"
+BALCONY_IMAGE = SITE + "/wp-content/uploads/2023/07/solar-system-2939560_640.jpg"
+BALCONY_MEDIA = 1150
+
+def balcony_scope(m: dict) -> bool:
+    return (m.get("kind") == "post_update" and m.get("post_id") == BALCONY_ID
+            and m.get("slug") == BALCONY_SLUG and m.get("category_slug") == "solarni-panely")
+
+def balcony_images(body: str) -> list:
+    class Images(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.urls = []
+        def handle_starttag(self, tag, attrs):
+            if tag == "img":
+                self.urls.append(dict(attrs).get("src"))
+    parser = Images()
+    parser.feed(body)
+    return parser.urls
+
 def validate_manifest(m: dict) -> None:
     require(type(m) is dict and m.get("schema_version") == 1, "Invalid manifest schema")
     require(m.get("authorization") == "owner_standing_editorial", "Not authorized for routine editorial")
@@ -141,7 +163,15 @@ def validate_manifest(m: dict) -> None:
     require(m.get("expected_status") == "publish", "Only published editorial posts")
     # No general permission to publish heat-pump posts: only this reviewed
     # existing article can use the separate category and title/body update.
-    if slug == AIR_AIR_SLUG or m.get("post_id") == AIR_AIR_ID:
+    if slug == BALCONY_SLUG or m.get("post_id") == BALCONY_ID:
+        require(balcony_scope(m), "Balcony update outside exact existing identity")
+        require(m.get("title") == BALCONY_TITLE and "expected_current_title" not in m
+                and m.get("operation_id") == "solar-balcony-existing-20261209-v1",
+                "Only reviewed body-only balcony update is authorized")
+        require(m.get("expected_current_sha256") == "03ec42973e2df36d1e0e94b7c52059a163aaf94ea2168f3290c5ea96d740397f"
+                and m.get("expected_modified_gmt") == "2024-12-23T05:52:10",
+                "Balcony original baseline drift")
+    elif slug == AIR_AIR_SLUG or m.get("post_id") == AIR_AIR_ID:
         require(air_air_scope(m), "Air-air update outside reviewed exact identity")
         require(m.get("title") == AIR_AIR_TITLE and "expected_current_title" not in m,
                 "Air-air title must remain unchanged")
@@ -268,6 +298,9 @@ def validate_html(body: str, slug: str) -> None:
     else:
         require("Voc" in body and "Isc" in body,
                 "Electrical buyer claim requires actual voltage and current caveats")
+    if slug == BALCONY_SLUG:
+        require(balcony_images(body) == [BALCONY_IMAGE], "Preserve exact original inline balcony photo")
+        require("/balkonova-fotovoltaika-800w-s-baterii/" not in body, "Revoked new balcony URL in body")
     if slug == AIR_AIR_SLUG:
         require(air_air_lead_counts(body) == (1, 0) and "proviz" in body.lower(),
                 "Original conditional E.ON lead and disclosure must remain unique")
@@ -409,7 +442,7 @@ def slug_posts(slug: str) -> list:
 def post(post_id: int) -> dict:
     out = wp("GET", "/wp/v2/posts/" + str(post_id), query={
         "context": "edit",
-        "_fields": "id,slug,status,modified_gmt,link,content,categories,title",
+        "_fields": "id,slug,status,modified_gmt,link,content,categories,title" + (",featured_media" if post_id == BALCONY_ID else ""),
     })
     require(type(out) is dict and out.get("id") == post_id,
             "WordPress post identity mismatch")
@@ -440,6 +473,10 @@ def canonical_post(p: dict, m: dict, category_id: int) -> None:
             and parsed.path.rstrip("/") == "/" + m["slug"] and
             not parsed.query and not parsed.fragment, "Post permalink is not exact canonical URL")
     require(category_id in (p.get("categories") or []), "Expected category is absent")
+    if balcony_scope(m):
+        require(raw_title(p) == BALCONY_TITLE and p.get("featured_media") == BALCONY_MEDIA
+                and p.get("categories") == [2] and balcony_images(raw(p)) == [BALCONY_IMAGE],
+                "Balcony original title, category or image identity changed")
 
 
 def category_id(slug: str = "solarni-panely") -> int:
