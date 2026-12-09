@@ -649,18 +649,53 @@ def normalized_visible_text(fragment: str) -> str:
     return " ".join(" ".join(parser.parts).split())
 
 
-def public_probe(url: str, sample: str) -> str:
+def revision_public_samples(source: str) -> tuple[str, ...]:
+    """Ordered section fingerprints: an unchanged introduction cannot prove a revision."""
+    sections = re.split(r"(?=<h2\b)", source, flags=re.I)
+    samples = []
+    for section in sections:
+        visible = normalized_visible_text(section)
+        words = visible.split()
+        if len(visible) < 45:
+            continue
+        # Complete words, including each section heading and its first substantive text.
+        sample = " ".join(words[:22])
+        if len(sample) >= 45:
+            samples.append(sample)
+    last_words = normalized_visible_text(sections[-1]).split()
+    tail = " ".join(last_words[-22:])
+    if samples and len(last_words) >= 44 and len(tail) >= 45 and tail != samples[-1]:
+        samples.append(tail)
+    return tuple(samples)
+
+
+def public_probe(url: str, sample: str | tuple[str, ...]) -> str:
     # Read-only, best-effort. Cache propagation may lag; do not reissue POST.
     try:
-        expected = " ".join(sample.split())
-        if len(expected) < 45:
-            return "public_pending"  # A tiny/generic fragment is not proof.
-        req = request.Request(url, headers={"User-Agent": "SolarExpert-PostReadback/1"})
+        revision = isinstance(sample, tuple)
+        expected = tuple(" ".join(s.split()) for s in sample) if revision else (" ".join(sample.split()),)
+        if not expected or any(len(s) < 45 for s in expected) or (revision and len(expected) < 3):
+            return "public_pending"
+        req = request.Request(url, headers={"User-Agent": "SolarExpert-PostReadback/1", "Cache-Control": "no-cache"})
         with OPENER.open(req, timeout=12) as response:
-            page = response.read(350_000).decode("utf-8", errors="replace")
-            if response.status != 200:
+            page = response.read(1500001).decode("utf-8", errors="replace")
+            if response.status != 200 or len(page.encode("utf-8")) > 1500000:
                 return "public_pending"
-        return "public_content_seen" if expected in normalized_visible_text(page) else "public_pending"
+        if revision:
+            # Only the actual article, never menus, excerpts, JSON-LD or other page cards.
+            articles = re.findall(r"<article\b[^>]*>.*?</article\s*>", page, flags=re.I | re.S)
+            scoped = [a for a in articles if re.search(r'<article\b[^>]*\bclass=["\x27][^"\x27]*\bse-content\b', a, re.I)]
+            if len(scoped) != 1:
+                return "public_pending"
+            page = scoped[0]
+        visible = normalized_visible_text(page)
+        cursor = 0
+        for fragment in expected:
+            found = visible.find(fragment, cursor)
+            if found < 0:
+                return "public_pending"
+            cursor = found + len(fragment)
+        return "public_content_seen"
     except Exception:
         return "public_unavailable"
 
@@ -741,7 +776,7 @@ def apply(m: dict, manifest_sha: str) -> None:
         if m["kind"] == "post_append":
             sample = normalized_visible_text(b["append_snippet"])[-90:]
         else:
-            sample = normalized_visible_text(source.split("</h2>", 1)[0])[-90:]
+            sample = revision_public_samples(source)
         public = public_probe(after["link"], sample) if sample else "public_unavailable"
         receipt("wp_verified", operation_id=m["operation_id"], post_id=result_id,
                 canonical_url=after["link"], authenticated_readback=True,
