@@ -180,6 +180,36 @@ class FingerprintsReadOnlyContract(unittest.TestCase):
             self.assertNotIn("current_source_sha256", blocked)
 
 
+    def test_monoblock_requires_exact_published_identity_and_preserves_lead_metadata(self):
+        slug = "tepelne-cerpadlo-monoblok"
+        href = "https://www.eon.cz/domacnosti/usporne-technologie/tepelne-cerpadlo/"
+        body = ('<p>Example article</p><a data-se-lead-id="eon-heat-pump" '
+                'data-se-placement="monoblock_decision_guide" data-se-fallback="' + href +
+                '" href="' + href + '">Offer</a>')
+        post = {"id":1593,"slug":slug,"status":"publish",
+                "link":publisher.SITE+"/"+slug+"/","categories":[4,1],
+                "modified_gmt":"2026-10-07T12:05:46",
+                "title":{"raw":"Tepelné čerpadlo monoblok vs. split: co vybrat v roce 2026"},
+                "content":{"raw":body}}
+        media={"id":1593,"featured_media":0,"content":{"raw":body}}
+        with patch.object(publisher,"category_id",return_value=4), patch.object(
+            publisher,"slug_posts",return_value=[post]), patch.object(
+            publisher,"post",return_value=post), patch.object(publisher,"wp",return_value=media) as wp:
+            row=evidence.inspect_monoblock()
+            self.assertEqual(row["status"],"verified_current_published_post")
+            self.assertEqual(row["raw_exact_lead"],1)
+            self.assertEqual(row["raw_other_sponsored"],0)
+            self.assertEqual(row["featured_media"],0)
+            self.assertEqual(row["current_source_sha256"],publisher.sha(body))
+            self.assertEqual(row["writes"],0)
+            self.assertNotIn(body,json.dumps(row))
+            wp.assert_called_once_with("GET","/wp/v2/posts/1593",query={"context":"edit","_fields":"id,featured_media,content"})
+        with patch.object(publisher,"category_id",return_value=4), patch.object(
+            publisher,"slug_posts",return_value=[post]), patch.object(
+            publisher,"post",return_value=dict(post,categories=[4])), patch.object(
+            publisher,"wp",return_value=media):
+            self.assertEqual(evidence.inspect_monoblock()["status"],"unknown_or_unavailable")
+
     def test_auth_failure_never_archives_private_error_or_body(self):
         with tempfile.TemporaryDirectory() as tmp, \
              patch.object(evidence, "OUTPUT", Path(tmp) / "fingerprints.json"), \
