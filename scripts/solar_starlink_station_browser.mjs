@@ -50,11 +50,12 @@ try {
   const wrapped=page.locator('[data-se-starlink-native-table="1"]');
   assert.equal(await wrapped.count(),3);
   for(const item of native){
-   const region=wrapped.filter({has:page.getByRole('columnheader',{name:item.header,exact:true})});
+   const region=page.locator('[data-se-starlink-native-table="1"][aria-label="'+labels[item.header]+'"]');
    assert.equal(await region.count(),1);
    assert.equal(await region.getAttribute('aria-label'),labels[item.header]);
    assert.equal(await region.getAttribute('tabindex'),'0');
    const table=region.locator('table');
+   assert.equal(await table.locator('thead tr th').first().textContent().then(s=>s.trim()),item.header);
    assert.equal(await table.evaluate(el=>el.outerHTML),item.html);
    const bounds=await region.boundingBox();
    assert(bounds && bounds.x>=0 && bounds.x+bounds.width<=width+1);
