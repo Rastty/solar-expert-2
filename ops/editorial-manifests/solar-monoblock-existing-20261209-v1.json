@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-monoblock-existing-20261209-v1",
+  "post_id": 1593,
+  "slug": "tepelne-cerpadlo-monoblok",
+  "expected_status": "publish",
+  "category_slug": "tepelna-cerpadla",
+  "title": "Tepelné čerpadlo monoblok vs. split: co vybrat v roce 2026",
+  "excerpt": "Monoblok nebo split: ochrana před mrazem a výpadkem proudu, rozdíly v montáži, modelové náklady vytápění a podmínky výběru pro váš dům.",
+  "source_commit": "797e0675966b3242a45fc009346a48810b4d5069",
+  "source_file": "content/rewrites/tepelne-cerpadlo-monoblok.html",
+  "source_sha256": "9913125c32a3c53cd7ed60aa0e143a8a3bd734bfdded28926bbc4eaed620dca3",
+  "expected_current_sha256": "f6d18c0fbe010eb3852a4c532c6912846d0b3a93d01e473b06eeb2fc9f985ff3",
+  "expected_modified_gmt": "2026-10-07T12:05:46"
+}
