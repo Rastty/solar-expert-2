@@ -6,19 +6,19 @@ on:
     paths:
       - '.github/workflows/solar-starlink-power-budget-release.yml'
       - 'scripts/solar_starlink_power_budget_release.py'
-      - 'content/snippets/starlink-power-budget-v2.php'
+      - 'content/snippets/starlink-power-budget-v3.php'
       - 'ops/solar-starlink-power-budget-release.json'
       - 'scripts/solar_starlink_station_browser.mjs'
-      - 'content/snippets/starlink-power-budget-v1.php'
+      - 'content/snippets/starlink-power-budget-v2.php'
   push:
     branches: [main]
     paths:
       - '.github/workflows/solar-starlink-power-budget-release.yml'
       - 'scripts/solar_starlink_power_budget_release.py'
-      - 'content/snippets/starlink-power-budget-v2.php'
+      - 'content/snippets/starlink-power-budget-v3.php'
       - 'ops/solar-starlink-power-budget-release.json'
       - 'scripts/solar_starlink_station_browser.mjs'
-      - 'content/snippets/starlink-power-budget-v1.php'
+      - 'content/snippets/starlink-power-budget-v2.php'
 
 permissions:
   contents: read
@@ -38,7 +38,7 @@ jobs:
       - name: Check source-locked Python and PHP syntax
         run: |
           python -m py_compile scripts/solar_starlink_power_budget_release.py
-          php -l content/snippets/starlink-power-budget-v2.php
+          php -l content/snippets/starlink-power-budget-v3.php
       - name: WordPress Code Snippets exact PHP source syntax
         run: |
           python - <<'PY'
@@ -51,8 +51,8 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           jq -e '.schema_version==1 and (.enabled|type)=="boolean"
-            and .revision==2 and .mode=="one_existing_starlink_power_budget_put"
-            and .source_blob_sha1=="7a012be60cd995de9d57e199ba71017e826e3167" ' ops/solar-starlink-power-budget-release.json >/dev/null
+            and .revision==3 and .mode=="one_existing_starlink_power_budget_put"
+            and .source_blob_sha1=="897a6ab0e4eef7a724f0915b4678c71b4395ea0b" ' ops/solar-starlink-power-budget-release.json >/dev/null
 
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
@@ -86,15 +86,15 @@ jobs:
           [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-starlink-power-budget-release.json' ]] || exit 0
-          [[ "$(git rev-parse "$BEFORE:content/snippets/starlink-power-budget-v2.php")" == '7a012be60cd995de9d57e199ba71017e826e3167' ]] || exit 0
-          [[ "$(git rev-parse "$AFTER:content/snippets/starlink-power-budget-v2.php")" == '7a012be60cd995de9d57e199ba71017e826e3167' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/starlink-power-budget-v3.php")" == '897a6ab0e4eef7a724f0915b4678c71b4395ea0b' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/starlink-power-budget-v3.php")" == '897a6ab0e4eef7a724f0915b4678c71b4395ea0b' ]] || exit 0
           git show "$BEFORE:ops/solar-starlink-power-budget-release.json" |
-            jq -e '. == {"schema_version":1,"enabled":false,"revision":2,
+            jq -e '. == {"schema_version":1,"enabled":false,"revision":3,
               "mode":"one_existing_starlink_power_budget_put",
-              "source_blob_sha1":"7a012be60cd995de9d57e199ba71017e826e3167"}' >/dev/null
-          jq -e '. == {"schema_version":1,"enabled":true,"revision":2,
+              "source_blob_sha1":"897a6ab0e4eef7a724f0915b4678c71b4395ea0b"}' >/dev/null
+          jq -e '. == {"schema_version":1,"enabled":true,"revision":3,
             "mode":"one_existing_starlink_power_budget_put",
-            "source_blob_sha1":"7a012be60cd995de9d57e199ba71017e826e3167"}' ops/solar-starlink-power-budget-release.json >/dev/null
+            "source_blob_sha1":"897a6ab0e4eef7a724f0915b4678c71b4395ea0b"}' ops/solar-starlink-power-budget-release.json >/dev/null
           echo 'armed=true' >> "$GITHUB_OUTPUT"
       - name: One exact existing Code Snippets PUT with CAS, never retry
         if: steps.gate.outputs.armed == 'true'
