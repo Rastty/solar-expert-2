@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-balcony-existing-20261209-v1",
+  "post_id": 1213,
+  "slug": "solarni-panely-na-balkone-je-to-mozne",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "Solární panely na balkóně: je to možné?",
+  "excerpt": "Balkonová fotovoltaika 800 Wp bez baterie i s baterií: model výroby, úspor a návratnosti, české podmínky připojení a bezpečný výběr sestavy.",
+  "source_commit": "3780c90811d4ae622a9ed7c228c9a72ba472babe",
+  "source_file": "content/rewrites/solarni-panely-na-balkone-je-to-mozne.html",
+  "source_sha256": "6a7a0ab92e89fdfdb591c5a7da59f647001e24da601b222517b0de8c9f5dbf18",
+  "expected_current_sha256": "03ec42973e2df36d1e0e94b7c52059a163aaf94ea2168f3290c5ea96d740397f",
+  "expected_modified_gmt": "2024-12-23T05:52:10"
+}
