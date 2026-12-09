@@ -24,6 +24,9 @@ try {
   const scope=page.locator('[data-se-starlink-power-budget-v1="1"]');
   assert.equal(await scope.count(),1);
   const links=scope.locator('[data-se-starlink-station-comparison="1"]');
+  const measure=()=>page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(el=>{const b=el.getBoundingClientRect();return b.width>0&&b.right>innerWidth+1&&getComputedStyle(el).position!=='fixed'}).slice(0,20).map(el=>({tag:el.tagName,cls:typeof el.className==='string'?el.className.slice(0,80):'',id:el.id,scroll:el.scrollWidth,client:el.clientWidth,right:Math.round(el.getBoundingClientRect().right)}))}));
+  const baseline=await measure();
+  console.log('STARLINK_LAYOUT_BASELINE '+JSON.stringify(baseline));
   if(!live){
    assert.equal(await links.count(),0);
    const heading=scope.getByRole('heading',{name:'Kolik hodin vydrží Starlink Mini na powerbance nebo stanici?',exact:true});
@@ -37,7 +40,9 @@ try {
   await link.scrollIntoViewIfNeeded();
   const b=await link.boundingBox();
   assert(b && b.height>=44 && b.x>=0 && b.x+b.width<=width+1);
-  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
+  const after=await measure();
+  console.log('STARLINK_LAYOUT_AFTER '+JSON.stringify(after));
+  const overflow=after.scroll>width+1;
   assert.equal(overflow,false);
   const dest=await page.goto(site+target+'?solar_starlink_browser=20261209',{waitUntil:'domcontentloaded'});
   assert.equal(dest.status(),200);
