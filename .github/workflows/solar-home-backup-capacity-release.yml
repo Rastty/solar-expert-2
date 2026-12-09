@@ -54,7 +54,7 @@ jobs:
         run: |
           jq -e '.schema_version==1 and (.enabled|type)=="boolean"
             and .revision==2 and .mode=="one_existing_home_backup_capacity_put"
-            and .source_blob_sha1=="66dab478b1fb14ee261e2c91753a149750285df8" ' ops/solar-home-backup-capacity-release.json >/dev/null
+            and .source_blob_sha1=="4ec813be9f91b545d181a3e2a5d7156e105c0ca9" ' ops/solar-home-backup-capacity-release.json >/dev/null
 
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
@@ -96,15 +96,15 @@ jobs:
           [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-home-backup-capacity-release.json' ]] || exit 0
-          [[ "$(git rev-parse "$BEFORE:content/snippets/home-backup-offers-v3-station.php")" == '66dab478b1fb14ee261e2c91753a149750285df8' ]] || exit 0
-          [[ "$(git rev-parse "$AFTER:content/snippets/home-backup-offers-v3-station.php")" == '66dab478b1fb14ee261e2c91753a149750285df8' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/home-backup-offers-v3-station.php")" == '4ec813be9f91b545d181a3e2a5d7156e105c0ca9' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/home-backup-offers-v3-station.php")" == '4ec813be9f91b545d181a3e2a5d7156e105c0ca9' ]] || exit 0
           git show "$BEFORE:ops/solar-home-backup-capacity-release.json" |
             jq -e '. == {"schema_version":1,"enabled":false,"revision":2,
               "mode":"one_existing_home_backup_capacity_put",
-              "source_blob_sha1":"66dab478b1fb14ee261e2c91753a149750285df8"}' >/dev/null
+              "source_blob_sha1":"4ec813be9f91b545d181a3e2a5d7156e105c0ca9"}' >/dev/null
           jq -e '. == {"schema_version":1,"enabled":true,"revision":2,
             "mode":"one_existing_home_backup_capacity_put",
-            "source_blob_sha1":"66dab478b1fb14ee261e2c91753a149750285df8"}' ops/solar-home-backup-capacity-release.json >/dev/null
+            "source_blob_sha1":"4ec813be9f91b545d181a3e2a5d7156e105c0ca9"}' ops/solar-home-backup-capacity-release.json >/dev/null
           echo 'armed=true' >> "$GITHUB_OUTPUT"
       - name: One exact existing Code Snippets PUT with CAS; never retry
         if: steps.gate.outputs.armed == 'true'
