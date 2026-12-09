@@ -221,6 +221,30 @@ jobs:
         if: steps.prepare.outputs.status == 'prepared' && success()
         continue-on-error: true
         run: python scripts/editorial_discovery.py --receipt
+      - name: Detect verified balcony body update for live browser proof
+        id: balcony_live
+        if: steps.prepare.outputs.status == 'prepared' && success()
+        run: |
+          echo 'run=false' >> "$GITHUB_OUTPUT"
+          if jq -e '.status=="wp_verified" and .operation_id=="solar-balcony-existing-20261209-v1" and .post_id==1213 and .writes==1' artifacts/editorial-release-receipt.json >/dev/null; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify actual public balcony article and original photo (GET only)
+        if: steps.balcony_live.outputs.run == 'true'
+        continue-on-error: true
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_balcony_existing_review.mjs --live
+      - name: Persist balcony production browser proof separately
+        if: steps.balcony_live.outputs.run == 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solar-balcony-live-browser-${{ github.run_id }}
+          path: artifacts/balcony-buyer-*
+          if-no-files-found: warn
+          retention-days: 14
       - name: Persist discovery proof separately from irreversible write receipt
         if: always()
         uses: actions/upload-artifact@v4
