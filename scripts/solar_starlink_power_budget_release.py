@@ -45,6 +45,8 @@ def check_public(after):
     w.require(all(x in html for x in ('/vyber-baterii/','/mppt-kalkulacka/','starlink.com/support/')),'Original source or selector links missing')
     w.require(body.count(NEW_MARKER)==1 and (body.count('href="'+NEW_TARGET+'"')+body.count('href="'+w.SITE+NEW_TARGET+'"'))==1,'New comparison link missing or duplicate')
     w.require(html.count('data-se-starlink-native-table="1"')==(3 if after else 0),'Native table wrapper count mismatch')
+    native_heads=re.findall(r'<table(?:\s[^>]*)?>\s*<thead(?:\s[^>]*)?>\s*<tr(?:\s[^>]*)?>\s*<th(?:\s[^>]*)?>\s*(Modelový průměr|Příkon při provozu 24/7|FV pole)\s*</th>.*?</table>',html,re.S)
+    w.require(sorted(native_heads)==sorted(('Modelový průměr','Příkon při provozu 24/7','FV pole')),'Exact native table HTML anchors changed')
     for path in ('/','/solarni-sestava-na-chatu/',NEW_TARGET):
         target=public(path)
         w.require(MARKER not in target and NEW_MARKER not in target and 'data-se-starlink-native-table' not in target,'Scope leaked')
