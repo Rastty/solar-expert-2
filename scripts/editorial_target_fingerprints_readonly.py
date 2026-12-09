@@ -279,6 +279,60 @@ def air_air_main() -> int:
     return 0 if result["status"] == "verified_current_published_post" else 2
 
 
+MONOBLOCK_OUTPUT = publisher.ROOT / "artifacts/solar-monoblock-existing-body-readonly.json"
+
+def inspect_monoblock() -> dict:
+    slug = "tepelne-cerpadlo-monoblok"
+    post_id = 1593
+    result = {"schema_version": 1, "slug": slug, "post_id": post_id,
+              "observed_at_utc": datetime.now(timezone.utc).isoformat(),
+              "status": "unknown_or_unavailable", "writes": 0,
+              "publish_authorized": False, "theme_deploy_authorized": False}
+    try:
+        cat = publisher.category_id("tepelna-cerpadla")
+        rows = publisher.slug_posts(slug)
+        publisher.require(len(rows) == 1 and rows[0].get("id") == post_id, "Ambiguous post")
+        p = publisher.post(post_id)
+        publisher.canonical_post(p, {"kind":"post_update","post_id":post_id,"slug":slug},cat)
+        publisher.require(cat == 4 and p.get("categories")==[4,1], "Original taxonomy drift")
+        publisher.require(publisher.raw_title(p)=="Tepelné čerpadlo monoblok vs. split: co vybrat v roce 2026","Original title drift")
+        publisher.parse_wp_gmt_utc(p.get("modified_gmt"))
+        body=publisher.raw(p)
+        media=publisher.wp("GET","/wp/v2/posts/"+str(post_id),query={"context":"edit","_fields":"id,featured_media,content"})
+        publisher.require(media.get("id")==post_id and publisher.sha(publisher.raw(media))==publisher.sha(body),"Original media read drift")
+        class Counts(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.exact=0;self.other=0;self.images=0;self.forms=0
+            def handle_starttag(self,tag,attrs):
+                a=dict(attrs)
+                if tag=="img": self.images+=1
+                if tag=="form": self.forms+=1
+                if tag!="a":return
+                fallback="https://www.eon.cz/domacnosti/usporne-technologie/tepelne-cerpadlo/"
+                if a.get("data-se-lead-id")=="eon-heat-pump" and a.get("data-se-placement")=="monoblock_decision_guide" and a.get("data-se-fallback")==fallback and a.get("href")==fallback:
+                    self.exact+=1
+                elif a.get("data-se-lead-id") or "sponsored" in (a.get("rel") or "").split():
+                    self.other+=1
+        parser=Counts();parser.feed(body)
+        result.update(status="verified_current_published_post",title=publisher.raw_title(p),
+            modified_gmt=p["modified_gmt"],current_source_sha256=publisher.sha(body),
+            categories=p["categories"],featured_media=media.get("featured_media"),
+            raw_exact_lead=parser.exact,raw_other_sponsored=parser.other,
+            raw_images=parser.images,raw_forms=parser.forms,
+            raw_media_blocks=len(re.findall(r"<!--\s*wp:(?:image|gallery|cover|media-text)|\[(?:gallery|caption|embed)\b",body,re.I)),
+            raw_word_count=len(publisher.normalized_visible_text(body).split()))
+    except (publisher.Blocked,OSError,ValueError,TypeError,KeyError,AttributeError):
+        pass
+    return result
+
+def monoblock_main() -> int:
+    result=inspect_monoblock()
+    MONOBLOCK_OUTPUT.parent.mkdir(parents=True,exist_ok=True)
+    MONOBLOCK_OUTPUT.write_text(json.dumps(result,ensure_ascii=False,sort_keys=True,indent=2)+"\n")
+    print("SOLAR_MONOBLOCK_CAS "+json.dumps(result,ensure_ascii=False,sort_keys=True))
+    return 0 if result["status"]=="verified_current_published_post" else 2
+
 def main() -> int:
     result = inspect()
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -295,4 +349,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(density_main() if sys.argv[1:] == ["--density-only"] else air_air_main() if sys.argv[1:] == ["--air-air-only"] else main() if not sys.argv[1:] else 2)
+    raise SystemExit(density_main() if sys.argv[1:] == ["--density-only"] else air_air_main() if sys.argv[1:] == ["--air-air-only"] else monoblock_main() if sys.argv[1:] == ["--monoblock-only"] else main() if not sys.argv[1:] else 2)
