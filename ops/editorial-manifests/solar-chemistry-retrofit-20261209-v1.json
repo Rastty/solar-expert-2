@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_create",
+  "operation_id": "solar-chemistry-retrofit-20261209-v1",
+  "slug": "lifepo4-vs-agm-gel-vymena-baterie",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "LiFePO₄ vs. AGM a GEL: kdy se vyplatí vyměnit baterii?",
+  "excerpt": "Porovnejte využitelnou energii, životnost a náklady výměny AGM, GEL a LiFePO₄. Ověřte kompatibilitu nabíječky, UPS, BMS a zimní provoz.",
+  "source_commit": "85d61138e2ad49532709e54e0d6f7eb871d32394",
+  "source_file": "content/rewrites/lifepo4-vs-agm-gel-vymena-baterie.html",
+  "source_sha256": "58800dc57a474106f618fb2fb397da5f9c78c144a8281690e0fee92baa7e7711",
+  "expect_absent": true
+}
