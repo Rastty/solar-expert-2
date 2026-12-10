@@ -66,6 +66,14 @@ def main():
         now=datetime.now(timezone.utc)
         newest=max((e.parse_wp_gmt_utc(row["date_gmt"]) for row in posts),default=None)
         report.update(status="reviewed",observed_at_utc=now.isoformat(),published_posts=len(posts),published_pages=len(pages),latest_post_utc=newest.isoformat() if newest else None,earliest_rolling_window_utc=(newest+timedelta(hours=24,seconds=1)).isoformat() if newest else None,rolling_window_open=newest is None or now-newest>timedelta(hours=24),candidates=[])
+        # Run the identical UTC window check used by the guarded publisher.
+        # The inventory date is informative; this explicit gate fails closed.
+        report["publisher_rolling_gate"]="blocked"
+        try:
+            e.recent_posts_gate(now_utc=now)
+            report["publisher_rolling_gate"]="clear"
+        except e.Blocked:
+            pass
         for i,m in enumerate(manifests):
             slug=m["slug"]
             collision=e.slug_posts(slug)
@@ -77,7 +85,7 @@ def main():
                     # Only emit exact public URL; never raw body or private draft details.
                     if re.fullmatch(re.escape(e.SITE)+r"/[a-z0-9-]+/",row.get("link","")):
                         related.append({"url":row["link"],"id":row["id"]})
-            report["candidates"].append({"slug":slug,"authorization":m["authorization"],"exact_post_matches_any_status":len(collision),"exact_page_matches_any_status":len(page_collision),"related_public_title_count":len(related),"related_public_urls":related[:30],"related_truncated":len(related)>30})
+            report["candidates"].append({"slug":slug,"authorization":m["authorization"],"exact_post_matches_any_status":len(collision),"exact_page_matches_any_status":len(page_collision),"related_public_title_count":len(related),"related_public_urls":related[:30],"related_truncated":len(related)>30,"candidate_clear_at_snapshot":m["authorization"]=="owner_standing_editorial" and report["publisher_rolling_gate"]=="clear" and len(collision)==0 and len(page_collision)==0 and not related})
         # Re-read two already-public balcony articles; raw bodies stay inside the runner.
         from scripts.editorial_discovery import get, Document
         report["existing_balcony"]=[]
@@ -110,7 +118,8 @@ def main():
                     a=scoped[0]
                     row["public_article_words"]=len(e.normalized_visible_text(a).split())
                     # Only the already-public first-party article, never authenticated raw text.
-                    row["public_article_text"]=e.normalized_visible_text(a)[:12000]
+                    # Full public text was inspected during the balcony reconciliation.
+                    # Do not keep duplicating it in each queue artifact or log.
                     article_doc=Document()
                     article_doc.feed(a)
                     row["public_internal_links"]=sorted(u for u in article_doc.links if re.fullmatch(re.escape(e.SITE)+r"/[a-z0-9/-]+/?(?:#[a-zA-Z0-9_-]+)?",u))[:30]
