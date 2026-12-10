@@ -1,98 +1,44 @@
 #!/usr/bin/env python3
-"""Source-locked three-article meta-description improvement. No post, title or lead mutation."""
-from __future__ import annotations
-import base64
-import hashlib
-import json
-import os
+"""One exact existing CTR snippet update; only one additional metadata row."""
+import hashlib,json,os,re,sys
 from pathlib import Path
-import re
-import sys
-import time
 from urllib import error,request
-from urllib.parse import urlparse,parse_qs
-from html.parser import HTMLParser
+from scripts import solar_builder_recovery_buying_release as w
 from scripts.solar_gsc_direct_rest_preflight import NoRedirect
 from scripts.solar_serp_boundary_release import inspect_head
-
 ROOT=Path(__file__).resolve().parents[1]
-SITE='https://solar-expert.cz'
-API=SITE+'/wp-json'
-SNIPPETS='/code-snippets/v1/snippets?context=edit&per_page=20&page='
-MAX_PAGES=20
-LAST_TOTAL=None
-LAST_PAGES=None
-LAST_REQUEST=0.0
-PLUGINS='/wp/v2/plugins?context=edit&per_page=100'
+SITE=w.SITE
 CONTROL=ROOT/'ops/solar-ctr-meta-three-pages-release.json'
 RECEIPT=ROOT/'artifacts/solar-ctr-meta-three-pages-release.json'
 NAME='Solar Expert CTR meta three pages v1'
 DESC='Three GSC-observed article descriptions; preserve title and content'
 MODE='one_reversible_ctr_meta_three_pages'
-SOURCE_BLOB='075183bebc3a5df6e5c1883af48480297e16320a'
-SOURCE_PATH=ROOT/'content/snippets/ctr-meta-three-pages-v1.php'
-PHP_CODE=SOURCE_PATH.read_text(encoding='utf-8')
-BYTES=PHP_CODE.encode('utf-8')
-BLOB=hashlib.sha1(('blob '+str(len(BYTES))+'\0').encode()+BYTES).hexdigest()
-assert BLOB==SOURCE_BLOB,'Source file changed after review'
-assert '<?php' not in PHP_CODE and 'add_filter(' in PHP_CODE
-MARKER='data-se-fve-heatpump-balance-v1'
-POST_ATTEMPTS=0
-SNIPPET_ID=None
-
-class Blocked(RuntimeError):pass
-
-def require(ok,reason):
-    if not ok:raise Blocked(reason)
-
-def wp(method,path,user,password,body=None):
-    global POST_ATTEMPTS,LAST_TOTAL,LAST_PAGES,LAST_REQUEST
-    get=(method=='GET' and body is None and
-         (path==PLUGINS or path in tuple(SNIPPETS+str(n) for n in range(1,MAX_PAGES+1)) or
-          (SNIPPET_ID is not None and path==f'/code-snippets/v1/snippets/{SNIPPET_ID}')))
-    create=(method=='POST' and path=='/code-snippets/v1/snippets' and
-            body=={'name':NAME,'code':PHP_CODE,'scope':'global',
-                   'active':False,'desc':DESC})
-    activate=(method=='POST' and body is None and SNIPPET_ID is not None and
-              path==f'/code-snippets/v1/snippets/{SNIPPET_ID}/activate')
-    require(get or create or activate,'Forbidden REST operation')
-    require(bool(user and password),'Missing WordPress credentials')
-    auth=base64.b64encode((user+':'+password).encode()).decode()
-    req=request.Request(API+path,method=method,
-        data=json.dumps(body,separators=(',',':')).encode() if body is not None else None,
-        headers={'Accept':'application/json','Content-Type':'application/json',
-                 'Authorization':'Basic '+auth,'User-Agent':'SolarCtrMetaThreePages-OneShot/1.0'})
-    delay=1.5-(time.monotonic()-LAST_REQUEST)
-    if delay>0:time.sleep(delay)
-    LAST_REQUEST=time.monotonic()
-    if method=='POST':POST_ATTEMPTS+=1
-    try:
-        with request.build_opener(NoRedirect()).open(req,timeout=30) as res:
-            raw=res.read(750001)
-            require(res.url==API+path and res.status in (200,201,204),'Unexpected WordPress response URL or status')
-            require(len(raw)<=750000,'Unexpected WordPress response exceeds 750000 bytes')
-            LAST_TOTAL=res.headers.get('X-WP-Total')
-            LAST_PAGES=res.headers.get('X-WP-TotalPages')
-            if method=='GET' and path.startswith(SNIPPETS):
-                print('Inventory page '+path.rsplit('=',1)[1]+' response bytes='+str(len(raw)))
-            if res.status==204:return res.status,{}
-            require('application/json' in res.headers.get('Content-Type','').lower(),
-                    'WordPress REST response not JSON')
-            return res.status,json.loads(raw)
-    except error.HTTPError as exc:
-        raise Blocked('WordPress REST HTTP '+str(exc.code)+'; no retry') from None
-    except (error.URLError,OSError,ValueError,TimeoutError):
-        raise Blocked('WordPress response ambiguous; no retry') from None
-
+SOURCE_BLOB='e1a386da89f1502e46398538ae26317efab9cd20'
+OLD_PATH=ROOT/'content/snippets/ctr-meta-three-pages-v1.php'
+SOURCE_PATH=ROOT/'content/snippets/ctr-meta-four-pages-v2.php'
+def blob(p):
+    b=p.read_bytes()
+    return hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
+assert blob(OLD_PATH)=='075183bebc3a5df6e5c1883af48480297e16320a'
+assert blob(SOURCE_PATH)==SOURCE_BLOB
+OLD_CODE=OLD_PATH.read_text()
+PHP_CODE=SOURCE_PATH.read_text()
+w.NAME=NAME
+w.DESC=DESC
+w.PHP_CODE=PHP_CODE
+require=w.require
+NEW_TARGET='/jak-funguje-tepelne-cerpadlo/'
+OLD_DESCRIPTION='Výparník, kompresor, kondenzátor a expanzní ventil. Jak tepelné čerpadlo přesouvá teplo, proč funguje i v zimě a co znamená COP.'
 TARGETS={
  '/navratnost-fotovoltaicke-elektrarny-v-bytovem-dome/':('Spočítejte návratnost fotovoltaiky pro SVJ: vlastní investice, roční výroba, sdílení elektřiny a tři scénáře využití. Zjistěte i dopad na rozpočet domu.',('id="se-svj-payback-title"','data-se-lead-id="eon-svj"')),
  '/tepelne-cerpadlo-vzduch-voda-jak-funguje-a-kolik-stoji/':('Porovnejte ceny tepelného čerpadla vzduch–voda s montáží, roční spotřebu a výkon v mrazu. Co prověřit v nabídce pro radiátory i podlahovku?',('id="se-airwater-price-title"','data-se-heatpump-intro-offer="v1"','id="se-hp-source-choice-title"')),
  '/kolik-se-usetri-s-fotovoltaikou/':('Kolik Kč ročně ušetří fotovoltaika? Porovnejte tři modely využití výroby 5 000 kWh, výkup přebytků a návratnost po odečtení provozních nákladů.',('Model úspory: kolik z výroby skutečně využijete?','11 000 Kč','15 000 Kč','19 000 Kč'))
 }
+TARGETS[NEW_TARGET]=('Jak tepelné čerpadlo získává teplo i v mrazu? Princip ve 4 krocích, příklad COP 4, odmrazování a vliv teploty topné vody. Co ověřit před nákupem.',('Princip ve 4 krocích','COP není perpetuum mobile','Co se děje při odmrazování','/tepelne-cerpadlo-vzduch-voda-jak-funguje-a-kolik-stoji/'))
 BASELINE={}
 def public(path):
     require(path in (*TARGETS,'/','/solarni-sestava-na-chatu/'),'Forbidden public URL path')
-    url=SITE+path+'?solar_ctr_meta_three_pages_probe=20261202'
+    url=SITE+path+'?solar_ctr_meta_three_pages_probe=20261210'
     req=request.Request(url,method='GET',headers={'Accept':'text/html','Cache-Control':'no-store,no-cache','User-Agent':'SolarCtrMetaThreePages-GETOnly/1.0'})
     try:
         with request.build_opener(NoRedirect()).open(req,timeout=25) as res:
@@ -100,7 +46,7 @@ def public(path):
             require(res.status==200 and res.url==url and len(raw)<=1500000 and 'text/html' in res.headers.get('Content-Type','').lower(),'Public HTML identity changed')
             return raw.decode('utf-8','replace')
     except (error.HTTPError,error.URLError,OSError,TimeoutError):
-        raise Blocked('Public HTML unavailable; no write') from None
+        raise w.Blocked('Public HTML unavailable; no write') from None
 def check_public(after):
     for slug in (*TARGETS,'/','/solarni-sestava-na-chatu/'):
         html=public(slug)
@@ -112,33 +58,24 @@ def check_public(after):
             desc,required=TARGETS[slug]
             article=re.search(r'<article\b[^>]*>.*?</article\s*>',html,re.I|re.S)
             require(article is not None and all(x in article.group(0) for x in required),'Public promised article features missing: '+slug)
+            require(len(head['descriptions'])==1,'Expected single description')
             sig=(head['titles'],head['canonicals'],head['robots'],tuple(re.findall(r'<h[1-3]\b[^>]*>(.*?)</h[1-3]\s*>',article.group(0),re.I|re.S)),tuple(re.findall(r'<a\b[^>]*\bhref=["\x27]([^"\x27]+)["\x27]',article.group(0),re.I)))
+            require(head['descriptions']==[OLD_DESCRIPTION if slug==NEW_TARGET and not after else desc],'Existing or proposed description mismatch: '+slug)
             if after:
-                require(head['descriptions']==[desc],'Public exact description mismatch: '+slug)
                 require(BASELINE[slug]==sig,'Public original title, headings or links changed')
             else:
-                require(desc not in head['descriptions'] and len(head['descriptions'])<=1,'Public duplicate/already deployed description')
                 BASELINE[slug]=sig
                 print('Baseline '+slug+' title='+str(head['titles'])+' description='+str(head['descriptions']))
         else:
             require(not any(d in head['descriptions'] for d,_ in TARGETS.values()),'Public description leaked outside scope')
             if after:require(BASELINE[slug]==head,'Public control page head changed')
             else:BASELINE[slug]=head
-    print('Public three exact meta descriptions; titles, articles, offers and control pages preserved' if after else 'Public three target articles and control pages verified')
+    print('Public fourth exact meta description; previous three, titles, articles, offers and control pages preserved' if after else 'Public four target articles and control pages verified')
 
-def readback(user,password,active):
-    require(type(SNIPPET_ID) is int and SNIPPET_ID>0,'Snippet ID not established')
-    status,row=wp('GET',f'/code-snippets/v1/snippets/{SNIPPET_ID}',user,password)
-    if isinstance(row,dict) and isinstance(row.get('snippet'),dict):
-        row=row['snippet']
-    require(status==200 and isinstance(row,dict) and
-            row.get('id')==SNIPPET_ID and row.get('name')==NAME and
-            row.get('active') is active and row.get('scope')=='global' and
-            str(row.get('code','')).strip()==PHP_CODE.strip(),
-            'Snippet identity/source/active readback mismatch')
 
 def preflight(user,password):
-    status,plugins=wp('GET',PLUGINS,user,password)
+    check_public(False)
+    status,plugins=w.wp('GET',w.PLUGINS,user,password)
     require(status==200 and isinstance(plugins,list) and len(plugins)<100 and
             sum(1 for p in plugins if isinstance(p,dict) and
                 str(p.get('plugin','')).startswith('code-snippets/') and
@@ -149,13 +86,13 @@ def preflight(user,password):
     seen=set()
     expected_total=None
     expected_pages=None
-    for page in range(1,MAX_PAGES+1):
-        status,items=wp('GET',SNIPPETS+str(page),user,password)
+    for page in range(1,w.MAX_PAGES+1):
+        status,items=w.wp('GET',w.SNIPPETS+str(page),user,password)
         require(status==200 and isinstance(items,list) and len(items)<=20,'Code Snippets pagination unavailable')
-        if LAST_TOTAL is not None or LAST_PAGES is not None:
-            require(isinstance(LAST_TOTAL,str) and LAST_TOTAL.isdigit() and isinstance(LAST_PAGES,str) and LAST_PAGES.isdigit(),'Code Snippets pagination metadata malformed')
-            total,pages=int(LAST_TOTAL),int(LAST_PAGES)
-            require(pages==((total+19)//20) and pages<=MAX_PAGES,'Code Snippets pagination metadata out of bounds')
+        if w.LAST_TOTAL is not None or w.LAST_PAGES is not None:
+            require(isinstance(w.LAST_TOTAL,str) and w.LAST_TOTAL.isdigit() and isinstance(w.LAST_PAGES,str) and w.LAST_PAGES.isdigit(),'Code Snippets pagination metadata malformed')
+            total,pages=int(w.LAST_TOTAL),int(w.LAST_PAGES)
+            require(pages==((total+19)//20) and pages<=w.MAX_PAGES,'Code Snippets pagination metadata out of bounds')
             if expected_total is None:
                 expected_total,expected_pages=total,pages
             require((total,pages)==(expected_total,expected_pages),'Code Snippets inventory changed during scan')
@@ -176,53 +113,25 @@ def preflight(user,password):
     else:
         raise Blocked('Code Snippets inventory exceeded bounded pagination')
     print('Complete paged inventory: '+str(len(rows))+' distinct snippets; no credentials or code logged')
-    require(not any(isinstance(r,dict) and (
-        r.get('name')==NAME or
-        'solar_expert_ctr_meta_three_pages_v1' in str(r.get('code',''))
-        ) for r in rows),'Existing CTR meta three pages snippet or duplicate')
-    check_public(False)
+    hits=[r for r in rows if r.get('name')==NAME or 'solar_expert_ctr_meta_three_pages_v1' in r.get('code','')]
+    require(len(hits)==1 and hits[0]['name']==NAME,'Existing unique CTR snippet identity changed')
+    w.SNIPPET_ID=hits[0]['id'];w.readback(user,password,OLD_CODE)
+    print('Exact active source verified; inventory='+str(len(rows)))
 
-def receipt(status,**fields):
+
+def receipt(status):
     RECEIPT.parent.mkdir(parents=True,exist_ok=True)
-    data={'schema_version':1,'status':status,'snippet_id':SNIPPET_ID,
-          'post_attempts':POST_ATTEMPTS,'theme_deployed':False,
-          'native_post_writes':0,'catalog_writes':0,'affiliate_clicks':0,
-          'synthetic_analytics_posts':0,**fields}
-    RECEIPT.write_text(json.dumps(data,sort_keys=True,indent=2)+'\n',encoding='utf-8')
-    print('SOLAR_CTR_META_THREE_PAGES_RELEASE status='+status+
-          ' posts='+str(POST_ATTEMPTS)+' wordpress_posts=0 theme=false')
-
-def execute(user,password):
-    global SNIPPET_ID
-    control=json.loads(CONTROL.read_text(encoding='utf-8'))
-    require(control=={'schema_version':1,'enabled':True,'revision':1,
-                     'mode':MODE,'source_blob_sha1':SOURCE_BLOB},
-            'One-shot CTR meta three pages activation not armed')
-    preflight(user,password)
-    status,item=wp('POST','/code-snippets/v1/snippets',user,password,
-        {'name':NAME,'code':PHP_CODE,'scope':'global','active':False,'desc':DESC})
-    data=item.get('snippet',item) if isinstance(item,dict) else {}
-    require(status in (200,201) and isinstance(data,dict) and
-            type(data.get('id')) is int and data['id']>0,
-            'Inactive create uncertain, never retry')
-    SNIPPET_ID=data['id']
-    readback(user,password,False)
-    status,_=wp('POST',f'/code-snippets/v1/snippets/{SNIPPET_ID}/activate',
-                user,password)
-    require(status in (200,201,204),'Activation uncertain, never retry')
-    readback(user,password,True)
-    check_public(True)
-    receipt('wp_verified',scoped_live_html_source=True,
-            three_exact_descriptions_verified=True,existing_guide_preserved=True,canonical_verified=True)
-
+    RECEIPT.write_text(json.dumps({'status':status,'snippet_id':w.SNIPPET_ID,'put_attempts':w.PUT_ATTEMPTS,'new_snippets':0,'native_post_writes':0,'affiliate_clicks':0},indent=2)+'\n')
+    print('SOLAR_CTR_META_FOUR_PAGES_RELEASE status='+status+' puts='+str(w.PUT_ATTEMPTS))
 def main():
-    try:execute(os.getenv('SOLAR_WP_USER','').strip(),
-                os.getenv('SOLAR_WP_APP_PASSWORD','').strip())
-    except (Blocked,OSError,ValueError,TypeError,KeyError) as exc:
-        reason=str(exc)
-        if not re.match(r'^(One-shot|Existing|Public|Unexpected|Code|Snippet|Forbidden|WordPress|Missing|Inactive|Activation)',reason):
-            reason='unknown or ambiguous prerequisite'
-        receipt('blocked_no_retry',reason=reason[:130])
-        sys.exit(2)
-
+    try:
+        require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':True,'revision':2,'mode':MODE,'source_blob_sha1':SOURCE_BLOB},'Control disarmed or drift')
+        user=os.getenv('SOLAR_WP_USER','').strip();password=os.getenv('SOLAR_WP_APP_PASSWORD','').strip()
+        preflight(user,password)
+        st,_=w.wp('PUT',f'/code-snippets/v1/snippets/{w.SNIPPET_ID}',user,password,{'name':NAME,'code':PHP_CODE,'scope':'global','active':True,'desc':DESC})
+        require(st in (200,204),'Ambiguous PUT')
+        w.readback(user,password,PHP_CODE);check_public(True);receipt('wp_verified')
+    except (w.Blocked,OSError,ValueError,TypeError,KeyError,AttributeError) as e:
+        print('Blocked stage: '+(str(e)[:120] if isinstance(e,w.Blocked) else type(e).__name__))
+        receipt('blocked_no_retry');sys.exit(2)
 if __name__=='__main__':main()
