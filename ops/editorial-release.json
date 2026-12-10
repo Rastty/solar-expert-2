@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-monoblock-existing-20261209-v1.json",
-  "activation_revision": 42,
-  "notice": "REV42 exact existing WP1593 body-only update after confirmed rev41 voltage publication. Source #767 and manifest/guard #769 merged; original SHA/modified/title/categories/featured media and lead preserved. One guarded POST, encrypted snapshot and independent live browser. No new post; chemistry held until Dec11 07:38:21 UTC and fresh authenticated rolling gate. Never replay."
+  "manifest": "ops/editorial-manifests/solar-chemistry-retrofit-20261209-v1.json",
+  "activation_revision": 43,
+  "notice": "DRAFT REV43 chemistry retrofit buyer guide #749/#750. HOLD until 2026-12-11T07:38:21Z AND fresh authenticated rolling 24h and slug/related-title review. Verify rev42 final receipt and current main control before activation; no replay. Voltage rev41 wp_verified Dec10 07:38:20 UTC."
 }
