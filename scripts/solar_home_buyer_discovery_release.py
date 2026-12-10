@@ -4,16 +4,16 @@ from pathlib import Path
 from scripts import solar_builder_recovery_buying_release as w
 from scripts.solar_serp_boundary_release import inspect_head
 ROOT=Path(__file__).resolve().parents[1]
-OLD=ROOT/'content/snippets/offgrid-entry-points-v4.php'
-NEW=ROOT/'content/snippets/offgrid-entry-points-v5.php'
+OLD=ROOT/'content/snippets/offgrid-entry-points-v5.php'
+NEW=ROOT/'content/snippets/offgrid-entry-points-v6.php'
 CONTROL=ROOT/'ops/solar-home-buyer-discovery-release.json'
 RECEIPT=ROOT/'artifacts/home-buyer-discovery-release.json'
 MODE='one_existing_offgrid_entry_points_put'
-BLOB='197321dedd1547a64257066332268d859cb6edab'
+BLOB='7919943fcd5c3a48261f5033193dcab9d846d749'
 def blob(p):
     b=p.read_bytes()
     return hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
-assert blob(OLD)=='36e4798ce7fa3e1e710f55b685039c36599507ec'
+assert blob(OLD)=='197321dedd1547a64257066332268d859cb6edab'
 assert blob(NEW)==BLOB
 w.NAME='Solar Expert offgrid entry points v1'
 w.DESC='Two scoped entry points to existing off-grid buying hub'
@@ -25,7 +25,9 @@ OLD_TARGETS=('/zalozni-zdroj-elektriny-pro-domacnost/','/lifepo4-baterie-12v-100
 TARGETS=(*OLD_TARGETS,NEW_TARGET)
 BALCONY='/solarni-panely-na-balkone-je-to-mozne/'
 LEGACY='/instalace-malych-fotovoltaickych-systemu-na-balkony-je-popularni-v-nekolika-zemich/'
-CATEGORY_TARGETS=(*TARGETS,BALCONY)
+VOLTAGE='/ostrovni-fotovoltaika-12v-24v-nebo-48v/'
+PREVIOUS_CATEGORY_TARGETS=(*TARGETS,BALCONY)
+CATEGORY_TARGETS=(*PREVIOUS_CATEGORY_TARGETS,VOLTAGE)
 CATEGORY='/category/solarni-panely/'
 OTHER_CATEGORY='/category/tepelna-cerpadla/'
 CATEGORY_MARKER='data-se-offgrid-entry-points-v1="category"'
@@ -62,19 +64,21 @@ def check_public(after):
     w.require('se-balcony-guide' in balcony and 'id="navratnost"' in balcony and 'id="nakup"' in balcony,'Modern balcony guide missing')
     legacy=public(LEGACY)
     w.require('href="'+BALCONY+'"' in legacy or 'href="'+w.SITE+BALCONY+'"' in legacy,'Prior balcony bridge not public')
+    voltage=public(VOLTAGE)
+    w.require('se-voltage-guide' in voltage and 'id="proud"' in voltage and 'id="nakup"' in voltage,'New system voltage buyer guide unavailable')
     category=public(CATEGORY)
     w.require(len(re.findall(CATEGORY_ANCHOR,category))==1,'Exact category anchor missing or duplicated')
     w.require(category.count(CATEGORY_MARKER)==1,'Existing category marker missing or duplicated')
     block2=re.search(r'<section[^>]*'+re.escape(CATEGORY_MARKER)+r'[^>]*>.*?</section>',category,re.S)
-    w.require(block2 is not None and tuple(re.findall(r'href="([^"]+)"',block2.group(0)))==(CATEGORY_TARGETS if after else TARGETS),'Category exact links changed')
+    w.require(block2 is not None and tuple(re.findall(r'href="([^"]+)"',block2.group(0)))==(CATEGORY_TARGETS if after else PREVIOUS_CATEGORY_TARGETS),'Category exact links changed')
     for p in CATEGORY_TARGETS:
-        w.require(sum(category.count(q+v+q) for q in ('"',"'") for v in (p,w.SITE+p))==(int(after) if p==BALCONY else 1),'Category target duplicate or absent')
+        w.require(sum(category.count(q+v+q) for q in ('"',"'") for v in (p,w.SITE+p))==(int(after) if p==VOLTAGE else 1),'Category target duplicate or absent')
     category=category[:block2.start()]+category[block2.end():]
     signature=tuple(re.findall(r'<a\b[^>]*href=["\x27]([^"\x27]+)["\x27]',category,re.I))
     if after:w.require(BASELINE==signature,'Original category links changed')
     else:BASELINE=signature
     w.require(CATEGORY_MARKER not in home and CATEGORY_MARKER not in builder,'Category scope leaked')
-    print('HOME_BUYER_PUBLIC category_after='+str(after)+' targets='+str(5 if after else 4)+' home_preserved=True builder_preserved=True legacy_bridge_seen=True')
+    print('HOME_BUYER_PUBLIC category_after='+str(after)+' targets='+str(6 if after else 5)+' home_preserved=True builder_preserved=True legacy_bridge_seen=True')
 def preflight(user,password):
     check_public(False)
     st,plugins=w.wp('GET',w.PLUGINS,user,password)
@@ -109,7 +113,7 @@ def receipt(status):
     print('HOME_BUYER_DISCOVERY status='+status+' puts='+str(w.PUT_ATTEMPTS))
 def main():
     try:
-        w.require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':True,'revision':4,'mode':MODE,'source_blob_sha1':BLOB},'Control disarmed or drift')
+        w.require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':True,'revision':5,'mode':MODE,'source_blob_sha1':BLOB},'Control disarmed or drift')
         user=os.getenv('SOLAR_WP_USER','').strip();password=os.getenv('SOLAR_WP_APP_PASSWORD','').strip()
         preflight(user,password)
         st,_=w.wp('PUT',f'/code-snippets/v1/snippets/{w.SNIPPET_ID}',user,password,{'name':w.NAME,'code':w.PHP_CODE,'scope':'global','active':True,'desc':w.DESC})
