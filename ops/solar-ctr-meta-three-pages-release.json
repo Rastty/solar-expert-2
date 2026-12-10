@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 2,
   "mode": "one_reversible_ctr_meta_three_pages",
   "source_blob_sha1": "e1a386da89f1502e46398538ae26317efab9cd20"
