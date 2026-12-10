@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/solar-selector-actions-release.yml'
       - 'scripts/solar_selector_actions_release.py'
+      - 'content/snippets/selector-ux-v3-mppt-price-summary.php'
       - 'content/snippets/selector-ux-v2-actions.php'
       - 'ops/solar-selector-actions-release.json'
       - 'scripts/solar_selector_actions_browser.mjs'
@@ -14,6 +15,7 @@ on:
     paths:
       - '.github/workflows/solar-selector-actions-release.yml'
       - 'scripts/solar_selector_actions_release.py'
+      - 'content/snippets/selector-ux-v3-mppt-price-summary.php'
       - 'content/snippets/selector-ux-v2-actions.php'
       - 'ops/solar-selector-actions-release.json'
       - 'scripts/solar_selector_actions_browser.mjs'
@@ -36,7 +38,7 @@ jobs:
       - name: Check Python and immutable PHP source
         run: |
           python -m py_compile scripts/solar_selector_actions_release.py
-          php -l content/snippets/selector-ux-v2-actions.php
+          php -l content/snippets/selector-ux-v3-mppt-price-summary.php
       - name: WordPress Code Snippets exact PHP source syntax
         run: |
           python - <<'PY'
@@ -49,8 +51,8 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           jq -e '.schema_version==1 and (.enabled|type)=="boolean"
-            and .revision==1 and .mode=="one_existing_selector_actions_put"
-            and .source_blob_sha1=="68676c9b6d64b3444643a7142a49bd6035a4043c" ' ops/solar-selector-actions-release.json >/dev/null
+            and .revision==2 and .mode=="one_existing_selector_actions_put"
+            and .source_blob_sha1=="411c45761c63fe0e572de0dc397bcb084bbc5b78" ' ops/solar-selector-actions-release.json >/dev/null
 
       - name: Current public article preflight and indexability (GET only)
         if: github.event_name == 'pull_request'
@@ -91,15 +93,15 @@ jobs:
           [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$AFTER" =~ ^[a-f0-9]{40}$ ]] || exit 0
           [[ "$(git diff --name-only "$BEFORE" "$AFTER")" == 'ops/solar-selector-actions-release.json' ]] || exit 0
-          [[ "$(git rev-parse "$BEFORE:content/snippets/selector-ux-v2-actions.php")" == '68676c9b6d64b3444643a7142a49bd6035a4043c' ]] || exit 0
-          [[ "$(git rev-parse "$AFTER:content/snippets/selector-ux-v2-actions.php")" == '68676c9b6d64b3444643a7142a49bd6035a4043c' ]] || exit 0
+          [[ "$(git rev-parse "$BEFORE:content/snippets/selector-ux-v3-mppt-price-summary.php")" == '411c45761c63fe0e572de0dc397bcb084bbc5b78' ]] || exit 0
+          [[ "$(git rev-parse "$AFTER:content/snippets/selector-ux-v3-mppt-price-summary.php")" == '411c45761c63fe0e572de0dc397bcb084bbc5b78' ]] || exit 0
           git show "$BEFORE:ops/solar-selector-actions-release.json" |
-            jq -e '. == {"schema_version":1,"enabled":false,"revision":1,
+            jq -e '. == {"schema_version":1,"enabled":false,"revision":2,
               "mode":"one_existing_selector_actions_put",
-              "source_blob_sha1":"68676c9b6d64b3444643a7142a49bd6035a4043c"}' >/dev/null
-          jq -e '. == {"schema_version":1,"enabled":true,"revision":1,
+              "source_blob_sha1":"411c45761c63fe0e572de0dc397bcb084bbc5b78"}' >/dev/null
+          jq -e '. == {"schema_version":1,"enabled":true,"revision":2,
             "mode":"one_existing_selector_actions_put",
-            "source_blob_sha1":"68676c9b6d64b3444643a7142a49bd6035a4043c"}' ops/solar-selector-actions-release.json >/dev/null
+            "source_blob_sha1":"411c45761c63fe0e572de0dc397bcb084bbc5b78"}' ops/solar-selector-actions-release.json >/dev/null
           echo 'armed=true' >> "$GITHUB_OUTPUT"
       - name: One exact existing Code Snippets PUT with CAS; never retry
         if: steps.gate.outputs.armed == 'true'
