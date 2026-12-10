@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-system-voltage-20261209-v1.json",
-  "activation_revision": 41,
-  "notice": "DRAFT REV41 voltage buyer guide, reviewed #709/#710. Replaces stale rev39 draft #734 after existing WP1213 rev39 and WP806 rev40; no new-post cadence consumption. HOLD merge until 2026-12-09T15:19:01Z AND fresh authenticated rolling 24h and absence gate; verify rev40 final receipt, current main control, no concurrent changes. Never replay."
+  "manifest": "ops/editorial-manifests/solar-monoblock-existing-20261209-v1.json",
+  "activation_revision": 42,
+  "notice": "REV42 exact existing WP1593 body-only update after confirmed rev41 voltage publication. Source #767 and manifest/guard #769 merged; original SHA/modified/title/categories/featured media and lead preserved. One guarded POST, encrypted snapshot and independent live browser. No new post; chemistry held until Dec11 07:38:21 UTC and fresh authenticated rolling gate. Never replay."
 }
