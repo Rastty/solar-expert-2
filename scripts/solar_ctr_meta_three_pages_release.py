@@ -27,6 +27,7 @@ w.NAME=NAME
 w.DESC=DESC
 w.PHP_CODE=PHP_CODE
 require=w.require
+Blocked=w.Blocked
 NEW_TARGET='/jak-funguje-tepelne-cerpadlo/'
 OLD_DESCRIPTION='Výparník, kompresor, kondenzátor a expanzní ventil. Jak tepelné čerpadlo přesouvá teplo, proč funguje i v zimě a co znamená COP.'
 TARGETS={
@@ -60,6 +61,8 @@ def check_public(after):
             require(article is not None and all(x in article.group(0) for x in required),'Public promised article features missing: '+slug)
             require(len(head['descriptions'])==1,'Expected single description')
             sig=(head['titles'],head['canonicals'],head['robots'],tuple(re.findall(r'<h[1-3]\b[^>]*>(.*?)</h[1-3]\s*>',article.group(0),re.I|re.S)),tuple(re.findall(r'<a\b[^>]*\bhref=["\x27]([^"\x27]+)["\x27]',article.group(0),re.I)))
+            if slug==NEW_TARGET:
+                sig=(*sig,hashlib.sha256(article.group(0).encode()).hexdigest())
             require(head['descriptions']==[OLD_DESCRIPTION if slug==NEW_TARGET and not after else desc],'Existing or proposed description mismatch: '+slug)
             if after:
                 require(BASELINE[slug]==sig,'Public original title, headings or links changed')
