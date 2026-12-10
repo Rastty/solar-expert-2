@@ -151,6 +151,33 @@ def balcony_images(body: str) -> list:
     parser.feed(body)
     return parser.urls
 
+MONOBLOCK_ID=1593
+MONOBLOCK_SLUG="tepelne-cerpadlo-monoblok"
+MONOBLOCK_TITLE="Tepelné čerpadlo monoblok vs. split: co vybrat v roce 2026"
+MONOBLOCK_SOURCE="9913125c32a3c53cd7ed60aa0e143a8a3bd734bfdded28926bbc4eaed620dca3"
+MONOBLOCK_ORIGINAL="f6d18c0fbe010eb3852a4c532c6912846d0b3a93d01e473b06eeb2fc9f985ff3"
+
+def monoblock_scope(m: dict) -> bool:
+    return (m.get("kind")=="post_update" and m.get("post_id")==MONOBLOCK_ID and
+            m.get("slug")==MONOBLOCK_SLUG and m.get("category_slug")=="tepelna-cerpadla")
+
+def monoblock_leads(body: str) -> tuple[int,int]:
+    class LeadCounter(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.exact=0;self.other=0
+        def handle_starttag(self,tag,attrs):
+            if tag!="a":return
+            a=dict(attrs)
+            if (a.get("data-se-lead-id")=="eon-heat-pump" and
+                a.get("data-se-placement")=="monoblock_decision_guide" and
+                a.get("data-se-fallback")==AIR_AIR_FALLBACK and a.get("href")==AIR_AIR_FALLBACK):
+                self.exact+=1
+            elif a.get("data-se-lead-id") or "sponsored" in (a.get("rel") or "").split():
+                self.other+=1
+    parser=LeadCounter();parser.feed(body)
+    return parser.exact,parser.other
+
 def validate_manifest(m: dict) -> None:
     require(type(m) is dict and m.get("schema_version") == 1, "Invalid manifest schema")
     require(m.get("authorization") == "owner_standing_editorial", "Not authorized for routine editorial")
@@ -163,7 +190,16 @@ def validate_manifest(m: dict) -> None:
     require(m.get("expected_status") == "publish", "Only published editorial posts")
     # No general permission to publish heat-pump posts: only this reviewed
     # existing article can use the separate category and title/body update.
-    if slug == BALCONY_SLUG or m.get("post_id") == BALCONY_ID:
+    if slug == MONOBLOCK_SLUG or m.get("post_id") == MONOBLOCK_ID:
+        require(monoblock_scope(m),"Monoblock outside exact existing identity")
+        require(m.get("title")==MONOBLOCK_TITLE and "expected_current_title" not in m
+                and m.get("operation_id")=="solar-monoblock-existing-20261209-v1",
+                "Only exact reviewed body-only monoblock revision authorized")
+        require(m.get("expected_current_sha256")==MONOBLOCK_ORIGINAL and
+                m.get("expected_modified_gmt")=="2026-10-07T12:05:46" and
+                m.get("source_sha256")==MONOBLOCK_SOURCE,
+                "Monoblock source or authenticated baseline drift")
+    elif slug == BALCONY_SLUG or m.get("post_id") == BALCONY_ID:
         require(balcony_scope(m), "Balcony update outside exact existing identity")
         require(m.get("title") == BALCONY_TITLE and "expected_current_title" not in m
                 and m.get("operation_id") == "solar-balcony-existing-20261209-v1",
@@ -295,6 +331,11 @@ def validate_html(body: str, slug: str) -> None:
         links.feed(body)
         require(len(links.links) == len(allowed) and set(links.links) == allowed,
                 "Unreviewed or missing heat-pump link")
+    elif slug == MONOBLOCK_SLUG:
+        require(sha(body)==MONOBLOCK_SOURCE and monoblock_leads(body)==(1,0)
+                and not balcony_images(body) and "proviz" in body.lower()
+                and all(term in body for term in ("výpadku elektřiny","1. ledna 2027","SPF","8,5 roku","kvalifikovaném technikovi")),
+                "Exact reviewed monoblock evidence or original lead changed")
     else:
         require("Voc" in body and "Isc" in body,
                 "Electrical buyer claim requires actual voltage and current caveats")
@@ -442,7 +483,7 @@ def slug_posts(slug: str) -> list:
 def post(post_id: int) -> dict:
     out = wp("GET", "/wp/v2/posts/" + str(post_id), query={
         "context": "edit",
-        "_fields": "id,slug,status,modified_gmt,link,content,categories,title" + (",featured_media" if post_id == BALCONY_ID else ""),
+        "_fields": "id,slug,status,modified_gmt,link,content,categories,title" + (",featured_media" if post_id in (BALCONY_ID,MONOBLOCK_ID) else ""),
     })
     require(type(out) is dict and out.get("id") == post_id,
             "WordPress post identity mismatch")
@@ -473,6 +514,10 @@ def canonical_post(p: dict, m: dict, category_id: int) -> None:
             and parsed.path.rstrip("/") == "/" + m["slug"] and
             not parsed.query and not parsed.fragment, "Post permalink is not exact canonical URL")
     require(category_id in (p.get("categories") or []), "Expected category is absent")
+    if monoblock_scope(m):
+        require(raw_title(p)==MONOBLOCK_TITLE and p.get("categories")==[4,1] and
+                p.get("featured_media")==0 and monoblock_leads(raw(p))==(1,0)
+                and not balcony_images(raw(p)), "Monoblock original identity or lead drift")
     if balcony_scope(m):
         require(raw_title(p) == BALCONY_TITLE and p.get("featured_media") == BALCONY_MEDIA
                 and p.get("categories") == [2] and balcony_images(raw(p)) == [BALCONY_IMAGE],

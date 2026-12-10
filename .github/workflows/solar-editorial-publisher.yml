@@ -245,6 +245,30 @@ jobs:
           path: artifacts/balcony-buyer-*
           if-no-files-found: warn
           retention-days: 14
+      - name: Detect verified monoblock update for live browser proof
+        id: monoblock_live
+        if: steps.prepare.outputs.status == 'prepared' && success()
+        run: |
+          echo 'run=false' >> "$GITHUB_OUTPUT"
+          if jq -e '.status=="wp_verified" and .operation_id=="solar-monoblock-existing-20261209-v1" and .post_id==1593 and .writes==1' artifacts/editorial-release-receipt.json >/dev/null; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify actual public monoblock article and preserved lead (GET only)
+        if: steps.monoblock_live.outputs.run == 'true'
+        continue-on-error: true
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_monoblock_buyer_review.mjs --live
+      - name: Persist monoblock production proof separately
+        if: steps.monoblock_live.outputs.run == 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solar-monoblock-live-browser-${{ github.run_id }}
+          path: artifacts/monoblock-buyer-*
+          if-no-files-found: warn
+          retention-days: 14
       - name: Persist discovery proof separately from irreversible write receipt
         if: always()
         uses: actions/upload-artifact@v4
