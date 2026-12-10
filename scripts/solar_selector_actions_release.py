@@ -29,14 +29,14 @@ RECEIPT=ROOT/'artifacts/solar-selector-actions-release.json'
 NAME='Solar Expert selector UX v1'
 DESC='Accessible three-step interface and read-only state summary for three native selectors'
 MODE='one_existing_selector_actions_put'
-SOURCE_BLOB='68676c9b6d64b3444643a7142a49bd6035a4043c'
-SOURCE_PATH=ROOT/'content/snippets/selector-ux-v2-actions.php'
+SOURCE_BLOB='411c45761c63fe0e572de0dc397bcb084bbc5b78'
+SOURCE_PATH=ROOT/'content/snippets/selector-ux-v3-mppt-price-summary.php'
 PHP_CODE=SOURCE_PATH.read_text(encoding='utf-8')
 BYTES=PHP_CODE.encode('utf-8')
 BLOB=hashlib.sha1(('blob '+str(len(BYTES))+'\0').encode()+BYTES).hexdigest()
 assert BLOB==SOURCE_BLOB,'Source file changed after review'
 assert '<?php' not in PHP_CODE and 'add_action(' in PHP_CODE
-MARKER='data-revision="actions-20261206"'
+MARKER='data-revision="mppt-price-summary-20261210"'
 PUT_ATTEMPTS=0
 SNIPPET_ID=None
 
@@ -102,9 +102,9 @@ def public(path):
         raise Blocked(f'Public preflight {path} {type(exc).__name__}; no retry') from None
 
 
-OLD_CODE=(ROOT/'content/snippets/selector-ux-v2-guides.php').read_text(encoding='utf-8')
+OLD_CODE=(ROOT/'content/snippets/selector-ux-v2-actions.php').read_text(encoding='utf-8')
 old_raw=OLD_CODE.encode()
-assert hashlib.sha1(('blob '+str(len(old_raw))+'\0').encode()+old_raw).hexdigest()=='7623614e3a40e07fbf233f1fa833df12fbc54a53'
+assert hashlib.sha1(('blob '+str(len(old_raw))+'\0').encode()+old_raw).hexdigest()=='68676c9b6d64b3444643a7142a49bd6035a4043c'
 def check_public(after):
     code=PHP_CODE if after else OLD_CODE
     js=code.split("<<<'SE_SUX_JS'\n",1)[1].split("\nSE_SUX_JS;",1)[0].strip()
@@ -153,7 +153,7 @@ def receipt(status,**kw):
     RECEIPT.write_text(json.dumps({'status':status,'snippet_id':SNIPPET_ID,'put_attempts':PUT_ATTEMPTS,'new_snippets':0,'native_post_writes':0,'affiliate_clicks':0,**kw},indent=2)+'\n')
     print('SOLAR_SELECTOR_ACTIONS status='+status+' puts='+str(PUT_ATTEMPTS))
 def execute(user,password):
-    require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':True,'revision':1,'mode':MODE,'source_blob_sha1':SOURCE_BLOB},'One-shot control disarmed or drift')
+    require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':True,'revision':2,'mode':MODE,'source_blob_sha1':SOURCE_BLOB},'One-shot control disarmed or drift')
     preflight(user,password)
     st,_=wp('PUT',f'/code-snippets/v1/snippets/{SNIPPET_ID}',user,password,{'name':NAME,'code':PHP_CODE,'scope':'global','active':True,'desc':DESC})
     require(st in (200,204),'Unexpected PUT result; no retry')
