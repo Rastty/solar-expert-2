@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_append",
+  "operation_id": "solar-400wp-home-backup-link-20261219-v1",
+  "slug": "jakou-baterii-k-solarnimu-panelu-400w",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "post_id": 1615,
+  "title": "Jakou LiFePO4 baterii k 400W solárnímu panelu: 12 V, 24 V a výpočet kapacity",
+  "excerpt": "Výběr baterie k panelu 400 Wp podle skutečné spotřeby, napětí a doby provozu. Domácí zálohu při výpadku posuzujte podle vybraných spotřebičů.",
+  "source_commit": "d0a3fc8b4297c69c86b120ce8034734e6d6fdf54",
+  "source_file": "content/editorial-append/jakou-baterii-k-solarnimu-panelu-400w.html",
+  "source_sha256": "3584447ae1794d83712aa3d17c315bf4238716fb919e5ed30f9e7b16e98b0d2f",
+  "expected_current_sha256": "189ed225bf3f1158e40c72c083a94d24e6433215e14690a87c7173d8f1ba1e08",
+  "expected_modified_gmt": "2026-11-15T08:55:57",
+  "link_target": "/zalozni-zdroj-elektriny-pro-domacnost/"
+}
