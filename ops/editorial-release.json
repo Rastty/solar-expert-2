@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-400wp-home-backup-link-20261219-v1.json",
-  "activation_revision": 43,
-  "notice": "REV43 single WP1615 first-party link append. Exact immutable reviewed source #779; authorized read-only root review and fresh CAS required. Existing control REV42 already consumed. One guarded POST only, encrypted prewrite, authenticated and public verification, never replay. Chemistry #772 remains held for independent recheck and a later revision."
+  "manifest": "ops/editorial-manifests/solar-chemistry-retrofit-20261209-v1.json",
+  "activation_revision": 44,
+  "notice": "DRAFT REV44 replacement of stale #772. Exact reviewed immutable source #749/#750. REV43 terminal wp_verified 2026-12-19T07:11:22Z. HOLD until fresh native authenticated queue/rolling gate, semantic review, existing rendered evidence and independent exact head review; no replay."
 }
