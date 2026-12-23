@@ -6,7 +6,7 @@ import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 const SITE='https://solar-expert.cz';
 const SLUG='ctek-mxs-5-0-recenze';
 const SOURCE='content/rewrites/'+SLUG+'.html';
-const SOURCE_SHA='cbe4e943ef0dd759fabc4fc74b0b0b2a269f6007c092d913200e8d4c78ac19de';
+const SOURCE_SHA='c80e08db9af419d251fec2c63ca04137a0f295790b13cbbfa59f879a50562c9c';
 const VIDEO='https://www.youtube.com/watch?v=L1-H9rjhMbU';
 const TITLE='CTEK MXS 5.0 recenze: zimní nabíjení 12V baterií';
 const body=readFileSync(SOURCE,'utf8');
@@ -61,7 +61,7 @@ try {
    const letters=(rendered.match(/[\p{L}\p{N}]+(?:[.,-][\p{L}\p{N}]+)*/gu)||[]).filter(x=>/\p{L}/u.test(x)).length;
    const words=(rendered.match(/[\p{L}\p{N}]+(?:[.,-][\p{L}\p{N}]+)*/gu)||[]).length;
    const toc=[...nav.querySelectorAll('a')],videos=[...root.querySelectorAll('a')].filter(a=>a.href===video);
-   const figures=[...root.querySelectorAll('figure')].map(e=>{const r=e.getBoundingClientRect();return {within:r.left>=-2&&r.right<=innerWidth+2,scroll:e.scrollWidth>e.clientWidth+2,overflow:getComputedStyle(e).overflowX};});
+   const figures=[...root.querySelectorAll('.se-ctek-table')].map(e=>{const r=e.getBoundingClientRect(),table=e.querySelector('table'),t=table?.getBoundingClientRect();return {within:r.left>=-2&&r.right<=innerWidth+2,tableWithin:!!t&&t.left>=r.left-2&&t.right<=r.right+2,scroll:e.scrollWidth>e.clientWidth+2,overflow:getComputedStyle(e).overflowX};});
    return {width:innerWidth,wordsWithLetters:letters,wordsIncludingNumerals:words,headings:root.querySelectorAll('h2').length,
     navValid:toc.length===8&&toc.every(a=>document.getElementById(new URL(a.href).hash.slice(1))),
     navMinHeightPx:Math.min(...toc.map(a=>a.getBoundingClientRect().height)),
@@ -70,8 +70,8 @@ try {
     anchorCount:root.querySelectorAll('[id]').length,hrefCount:root.querySelectorAll('a[href]').length};
   },{video:VIDEO});
   report.viewports.push(proof);console.log('CTEK_VIEWPORT '+JSON.stringify(proof));
-  assert.ok(proof.wordsWithLetters>=1800&&proof.headings===9&&proof.navValid&&!proof.pageOverflow&&!proof.rootOverflow);
-  assert.equal(proof.figures.length,4);assert.ok(proof.figures.every(f=>f.within&&(!f.scroll||['auto','scroll'].includes(f.overflow))));
+  assert.ok(proof.wordsWithLetters>=1800&&proof.headings===9&&proof.navValid&&proof.navMinHeightPx>=44&&!proof.pageOverflow&&!proof.rootOverflow);
+  assert.equal(proof.figures.length,4);assert.ok(proof.figures.every(f=>f.within&&f.tableWithin&&!f.scroll));
   assert.equal(proof.videoLinks,1);assert.equal(proof.videoAttrs[0].rel,'noopener noreferrer');
   assert.equal(proof.videoAttrs[0].target,'_blank');assert.equal(proof.videoAttrs[0].referrerPolicy,'no-referrer');
   assert.equal(proof.anchorCount,8);assert.equal(proof.hrefCount,24);
