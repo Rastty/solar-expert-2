@@ -44,8 +44,8 @@ jobs:
           set -euo pipefail
           echo 'mode=skip' >> "$GITHUB_OUTPUT"
           control=ops/solar-ctek1676-cta-release.json
-          off='{"schema_version":1,"enabled":false,"revision":1,"mode":"one_reversible_ctek_post1676_cta","source_blob_sha1":"a1523ab7f728471cb9222301b9f4a4ee1587e7c9"}'
-          on='{"schema_version":1,"enabled":true,"revision":1,"mode":"one_reversible_ctek_post1676_cta","source_blob_sha1":"a1523ab7f728471cb9222301b9f4a4ee1587e7c9"}'
+          off='{"schema_version":1,"enabled":false,"revision":2,"mode":"one_reversible_ctek_post1676_cta","source_blob_sha1":"a1523ab7f728471cb9222301b9f4a4ee1587e7c9"}'
+          on='{"schema_version":1,"enabled":true,"revision":2,"mode":"one_reversible_ctek_post1676_cta","source_blob_sha1":"a1523ab7f728471cb9222301b9f4a4ee1587e7c9"}'
           if [[ "$EVENT" == pull_request ]]; then
             if jq -e --argjson expected "$off" '. == $expected' "$control" >/dev/null; then
               echo 'mode=review' >> "$GITHUB_OUTPUT"
