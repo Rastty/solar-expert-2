@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Exact post #1676 CTEK video and approved merchant cards, same existing one-shot transport; never replay."""
-import json,os,sys,hashlib
+import json,os,sys,hashlib,time
 from pathlib import Path
 from urllib.parse import urlparse,parse_qs
 from html.parser import HTMLParser
@@ -44,13 +44,29 @@ def base_keys(base):
         'Configured affiliate base identity unavailable')
     return q
 
+def read_public_exact(url):
+    allowed={w.SITE+SLUG:'article',w.SITE+'/?solar_panel_dimensions_offers_probe=20261129':'home_control',w.SITE+'/solarni-sestava-na-chatu/?solar_panel_dimensions_offers_probe=20261129':'other_control'}
+    w.require(url in allowed,'Forbidden public article URL')
+    family=allowed[url]
+    req=w.request.Request(url,method='GET',headers={'Accept':'text/html','Cache-Control':'no-store,no-cache','User-Agent':'SolarCTEK1676-GETOnly/1.0'})
+    for attempt in range(2):
+        try:
+            with w.request.build_opener(w.NoRedirect()).open(req,timeout=25) as res:
+                data=res.read(1500001)
+                w.require(res.status==200 and res.url==url and len(data)<=1500000 and 'text/html' in res.headers.get('Content-Type',''),'Public article identity mismatch')
+                return data.decode('utf-8','replace')
+        except w.error.HTTPError as exc:
+            if attempt or exc.code not in (502,503,504):raise
+            print('SOLAR_CTEK1676_PUBLIC_GET_RETRY family='+family+' status='+str(exc.code))
+        except (w.error.URLError,TimeoutError,ConnectionError):
+            if attempt:raise
+            print('SOLAR_CTEK1676_PUBLIC_GET_RETRY family='+family+' status=network')
+        time.sleep(0.5)
+    raise w.Blocked('Public article GET retry exhausted')
+
 def check_public(after):
     url=w.SITE+SLUG
-    req=w.request.Request(url,method='GET',headers={'Accept':'text/html','Cache-Control':'no-store,no-cache','User-Agent':'SolarCTEK1676-GETOnly/1.0'})
-    with w.request.build_opener(w.NoRedirect()).open(req,timeout=25) as res:
-        data=res.read(1500001)
-        w.require(res.status==200 and res.url==url and len(data)<=1500000 and 'text/html' in res.headers.get('Content-Type',''),'Public article identity mismatch')
-        html=data.decode('utf-8','replace')
+    html=read_public_exact(url)
     head=w.re.search(r'<head(?:\s[^>]*)?>.*?</head\s*>',html,w.re.I|w.re.S)
     w.require(head is not None,'Missing public head')
     h=w.inspect_head(head.group(0))
@@ -75,7 +91,7 @@ def check_public(after):
     else:
         w.require(not links.cards and len(links.video)==1 and len(w.re.findall(r'<nav\b[^>]*aria-label="Obsah článku"[^>]*>',html))==1,'Existing source CTA anchor drift')
     for path in ('/','/solarni-sestava-na-chatu/'):
-        w.require(MARKER not in w.public(path),'Offers leaked outside article')
+        w.require(MARKER not in read_public_exact(w.SITE+path+'?solar_panel_dimensions_offers_probe=20261129'),'Offers leaked outside article')
 
 def post_identity():
     post=editorial.wp('GET','/wp/v2/posts/1676',query={'context':'edit','_fields':'id,slug,status,link,content,modified_gmt,title'})
@@ -119,7 +135,7 @@ def receipt(status,**details):
     print('SOLAR_CTEK1676_OFFERS_RELEASE status='+status+' posts='+str(w.POST_ATTEMPTS))
 
 def execute(apply):
-    w.require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':apply,'revision':1,'mode':MODE,'source_blob_sha1':BLOB},'Exact release control drift')
+    w.require(json.loads(CONTROL.read_text())=={'schema_version':1,'enabled':apply,'revision':2,'mode':MODE,'source_blob_sha1':BLOB},'Exact release control drift')
     user=os.getenv('SOLAR_WP_USER','').strip();password=os.getenv('SOLAR_WP_APP_PASSWORD','').strip()
     preflight(user,password)
     if not apply:
