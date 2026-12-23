@@ -98,6 +98,47 @@ class TestReadiness(unittest.TestCase):
         self.assertEqual(data["status"], "unknown_or_transport")
         self.assertNotIn("Secret", json.dumps(data))
 
+    def test_ctek_exact_scope_clear_only_with_all_get_checks(self):
+        with patch.object(release, "wp", side_effect=self.wp), \
+             patch.object(release, "recent_posts_gate", return_value=None) as gate:
+            data = probe.snapshot(ctek=True)
+        self.assertEqual(data["status"], "clear_read_only_snapshot")
+        self.assertTrue(data["candidate_clear_at_snapshot"])
+        self.assertTrue(data["source_sha256_verified"])
+        self.assertEqual(data["exact_post_matches_any_status"], 0)
+        self.assertEqual(data["exact_page_matches_any_status"], 0)
+        self.assertEqual(data["related_ctek_posts_any_status"], 0)
+        self.assertEqual(data["related_ctek_pages_any_status"], 0)
+        self.assertFalse(data["publish_authorized"])
+        self.assertEqual(data["writes"], 0)
+        self.assertEqual([m for m, *_ in self.methods], ["GET"] * 6)
+        gate.assert_called_once_with()
+
+    def test_ctek_related_any_status_each_blocks(self):
+        for kind in ("posts", "pages"):
+            self.methods = []
+            def wp(method, route, *, query=None, **kwargs):
+                result = self.wp(method, route, query=query, **kwargs)
+                if route == "/wp/v2/" + kind and query.get("search") == "CTEK":
+                    return [{"id": 77, "slug": "ctek-existing"}]
+                return result
+            with self.subTest(kind=kind), \
+                 patch.object(release, "wp", side_effect=wp), \
+                 patch.object(release, "recent_posts_gate") as gate:
+                data = probe.snapshot(ctek=True)
+            self.assertEqual(data["status"], "blocked_related_ctek_" + kind)
+            self.assertFalse(data["candidate_clear_at_snapshot"])
+            self.assertNotIn("ctek-existing", json.dumps(data))
+            gate.assert_not_called()
+
+    def test_ctek_source_drift_blocks_before_auth(self):
+        with patch.object(probe, "CTEK_SHA", "0" * 64), \
+             patch.object(release, "wp") as wp:
+            data = probe.snapshot(ctek=True)
+        self.assertEqual(data["status"], "blocked_manifest")
+        self.assertFalse(data["candidate_clear_at_snapshot"])
+        wp.assert_not_called()
+
     def test_only_sanitized_snapshot_artifact(self):
         with tempfile.TemporaryDirectory() as dirname, \
              patch.object(probe, "OUTPUT", Path(dirname) / "status.json"), \
