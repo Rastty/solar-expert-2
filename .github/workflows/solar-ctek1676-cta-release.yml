@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/solar_ctek1676_cta_release.py'
       - 'tests/test_solar_ctek1676_cta.php'
+      - 'tests/test_solar_ctek1676_release.py'
       - 'content/snippets/ctek1676-cta-v1.php'
       - 'ops/solar-ctek1676-cta-release.json'
       - '.github/workflows/solar-ctek1676-cta-release.yml'
@@ -29,6 +30,7 @@ jobs:
           fetch-depth: 0
       - run: |
           python -m py_compile scripts/solar_ctek1676_cta_release.py
+          python -m unittest discover -s tests -p test_solar_ctek1676_release.py
           { printf '<?php\n'; cat content/snippets/ctek1676-cta-v1.php; } >/tmp/ctek1676.php
           php -l /tmp/ctek1676.php
           php tests/test_solar_ctek1676_cta.php

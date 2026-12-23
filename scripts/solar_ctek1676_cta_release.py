@@ -19,7 +19,7 @@ w.DESC='Exact CTEK published review: visible video CTA and two validated runtime
 w.PHP_CODE=SRC.read_text(encoding='utf-8')
 raw=SRC.read_bytes()
 w.require(hashlib.sha1(('blob '+str(len(raw))+'\0').encode()+raw).hexdigest()==BLOB,'Reviewed PHP source drift')
-SLUG='/lifepo4-baterie-12v-100ah-srovnani/'
+SLUG='/ctek-mxs-5-0-recenze/'
 TARGETS={'battery-cz':'https://www.battery.cz/nabijecka-ctek-mxs-5-0--12v-0-8a-5a-s-teplotnim-cidlem/',
          'solar-import-cz':'https://www.solar-import.cz/nabijecky-2/ctek-nabijecka-mxs-5-0-12v-0-8a-5a-s-teplotnim-cidlem/'}
 MARKER='data-se-ctek1676-cta-v1="1"'
