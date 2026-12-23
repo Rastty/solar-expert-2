@@ -5,7 +5,7 @@ import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 const SITE='https://solar-expert.cz';
 const SLUG='jak-vybrat-mppt-regulator-pro-400w-panel';
 const URL=SITE+'/'+SLUG+'/';
-const SOURCE_SHA='fd5552992855fe7f8f8bcb75b758b0cec9ad10a10440faa29db7036826a673cf';
+const SOURCE_SHA='2d6b0ebb73c1e5ff770c5a7626cb9b76653ca3eb926296c51e8952fd68cb38f3';
 const VIDEO='https://youtu.be/rJ32JLnP6Ow';
 const T='Jaký MPPT regulátor pro 400W panel: 12 V, 24 V a Victron 100/20 vs 100/30';
 const body=readFileSync('content/rewrites/'+SLUG+'.html','utf8');

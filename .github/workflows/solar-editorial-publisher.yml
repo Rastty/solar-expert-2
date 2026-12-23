@@ -83,7 +83,7 @@ jobs:
           from scripts.editorial_release import validate_html, sha
           body=Path('content/rewrites/jak-vybrat-mppt-regulator-pro-400w-panel.html').read_text(encoding='utf-8')
           validate_html(body, 'jak-vybrat-mppt-regulator-pro-400w-panel')
-          assert sha(body)=='fd5552992855fe7f8f8bcb75b758b0cec9ad10a10440faa29db7036826a673cf'
+          assert sha(body)=='2d6b0ebb73c1e5ff770c5a7626cb9b76653ca3eb926296c51e8952fd68cb38f3'
           PY
       - name: Existing public shell visual preview (GET only)
         run: |
