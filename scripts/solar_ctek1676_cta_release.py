@@ -45,7 +45,9 @@ def base_keys(base):
     return q
 
 def read_public_exact(url):
-    w.require(url==w.SITE+SLUG,'Forbidden public article URL')
+    allowed={w.SITE+SLUG:'article',w.SITE+'/?solar_panel_dimensions_offers_probe=20261129':'home_control',w.SITE+'/solarni-sestava-na-chatu/?solar_panel_dimensions_offers_probe=20261129':'other_control'}
+    w.require(url in allowed,'Forbidden public article URL')
+    family=allowed[url]
     req=w.request.Request(url,method='GET',headers={'Accept':'text/html','Cache-Control':'no-store,no-cache','User-Agent':'SolarCTEK1676-GETOnly/1.0'})
     for attempt in range(2):
         try:
@@ -55,10 +57,10 @@ def read_public_exact(url):
                 return data.decode('utf-8','replace')
         except w.error.HTTPError as exc:
             if attempt or exc.code not in (502,503,504):raise
-            print('SOLAR_CTEK1676_PUBLIC_GET_RETRY status='+str(exc.code))
+            print('SOLAR_CTEK1676_PUBLIC_GET_RETRY family='+family+' status='+str(exc.code))
         except (w.error.URLError,TimeoutError,ConnectionError):
             if attempt:raise
-            print('SOLAR_CTEK1676_PUBLIC_GET_RETRY status=network')
+            print('SOLAR_CTEK1676_PUBLIC_GET_RETRY family='+family+' status=network')
         time.sleep(0.5)
     raise w.Blocked('Public article GET retry exhausted')
 
@@ -89,7 +91,7 @@ def check_public(after):
     else:
         w.require(not links.cards and len(links.video)==1 and len(w.re.findall(r'<nav\b[^>]*aria-label="Obsah článku"[^>]*>',html))==1,'Existing source CTA anchor drift')
     for path in ('/','/solarni-sestava-na-chatu/'):
-        w.require(MARKER not in w.public(path),'Offers leaked outside article')
+        w.require(MARKER not in read_public_exact(w.SITE+path+'?solar_panel_dimensions_offers_probe=20261129'),'Offers leaked outside article')
 
 def post_identity():
     post=editorial.wp('GET','/wp/v2/posts/1676',query={'context':'edit','_fields':'id,slug,status,link,content,modified_gmt,title'})

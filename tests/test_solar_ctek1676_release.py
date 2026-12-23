@@ -35,4 +35,12 @@ class TestCTEKRelease(unittest.TestCase):
             with self.assertRaises(URLError):c.read_public_exact(url)
             self.assertEqual(opener.return_value.open.call_count,2)
         with self.assertRaises(c.w.Blocked):c.read_public_exact('https://ehub.cz/')
+        for path in ('/','/solarni-sestava-na-chatu/'):
+            control=c.w.SITE+path+'?solar_panel_dimensions_offers_probe=20261129'
+            response.url=control
+            with patch.object(c.w.request,'build_opener') as opener,patch.object(c.time,'sleep'):
+                opener.return_value.open.side_effect=[URLError('transient'),response]
+                self.assertEqual(c.read_public_exact(control),'<html>ok</html>')
+                self.assertEqual(opener.return_value.open.call_count,2)
+        with self.assertRaises(c.w.Blocked):c.read_public_exact(c.w.SITE+'/unrelated/')
 if __name__=='__main__':unittest.main()
