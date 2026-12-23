@@ -104,7 +104,6 @@ jobs:
             echo ''
             jq -r '"Current source state: **\(.status)**", "WordPress post ID: \(.post_id)", "Latest published source match: **\(.current_source_sha256_verified)**", "Modification timestamp: \(.expected_modified_gmt // "unverified")"' \
               artifacts/solar-starlink-current-source-readonly.json
-            artifacts/solar-editorial-ctek-readonly.json
             echo ''
             echo 'Hash and modified_gmt describe the source **only at the read time**. Any reviewed update requires a new immutable source+manifest, independently fresh authenticated compare-and-swap checks, encrypted prewrite archival and at most one guarded POST. No update is authorized by this report.'
           } >> "$GITHUB_STEP_SUMMARY"
@@ -126,5 +125,6 @@ jobs:
           path: |
             artifacts/solar-editorial-readiness-readonly.json
             artifacts/solar-starlink-current-source-readonly.json
+            artifacts/solar-editorial-ctek-readonly.json
           if-no-files-found: warn
           retention-days: 14
