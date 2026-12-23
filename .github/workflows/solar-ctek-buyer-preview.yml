@@ -23,7 +23,7 @@ jobs:
           from scripts.editorial_release import validate_html, sha
           body=Path('content/rewrites/ctek-mxs-5-0-recenze.html').read_text(encoding='utf-8')
           validate_html(body, 'ctek-mxs-5-0-recenze')
-          assert sha(body)=='cbe4e943ef0dd759fabc4fc74b0b0b2a269f6007c092d913200e8d4c78ac19de'
+          assert sha(body)=='c80e08db9af419d251fec2c63ca04137a0f295790b13cbbfa59f879a50562c9c'
           print('EDITORIAL_SOURCE_SHA256='+sha(body))
           PY
       - name: Install existing pinned browser runner
