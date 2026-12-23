@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only authenticated review of the three already-staged article intents.
+"""Read-only authenticated review of the four already-staged article intents.
 Public titles/slugs only in report; private title/slug/body never emitted.
 No automatic activation, no POST, no assertion of semantic uniqueness.
 """
@@ -16,6 +16,7 @@ MANIFESTS = (
     "solar-system-voltage-20261209-v1.json",
     "solar-balcony-800wp-20261209-v1.json",
     "solar-chemistry-retrofit-20261209-v1.json",
+    "solar-ctek-mxs5-winter-20261223-v1.json",
 )
 
 def normalize(value):
@@ -27,7 +28,11 @@ def intent_matches(text, index):
         return bool(re.search(r"\b(?:12|24|48)\s*v\b", text)) and bool(re.search(r"\b(?:napeti|ostrovni|system|sestav\w*)\b",text))
     if index == 1:
         return bool(re.search(r"\b(?:balkon\w*|lodz\w*)\b",text)) and bool(re.search(r"\b(?:fotovolta\w*|solar\w*|panel\w*|elektrarn\w*)\b",text))
-    return bool(re.search(r"\b(?:lifepo4|lithi\w*)\b",text)) and bool(re.search(r"\b(?:agm|gel|olov\w*)\b",text))
+    if index == 2:
+        return bool(re.search(r"\b(?:lifepo4|lithi\w*)\b",text)) and bool(re.search(r"\b(?:agm|gel|olov\w*)\b",text))
+    if index == 3:
+        return bool(re.search(r"\bctek\b",text)) and (bool(re.search(r"\bmxs\s*5\b",text)) or bool(re.search(r"\bnabije\w*\b",text)))
+    return False
 
 def inventory(kind):
     rows = []
