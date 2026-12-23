@@ -431,14 +431,28 @@ def wp(method: str, route: str, *, query: dict | None = None,
         payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
         headers["Content-Type"] = "application/json; charset=utf-8"
     req = request.Request(url, data=payload, method=method, headers=headers)
-    try:
-        with OPENER.open(req, timeout=20) as response:
-            require(response.status in (200, 201), "Unexpected WordPress HTTP response")
-            return json.loads(response.read(500_000).decode("utf-8"))
-    except (error.HTTPError, error.URLError, TimeoutError) as exc:
-        # Never log response bodies, Basic credentials, generated post body or private options.
-        status = getattr(exc, "code", "network")
-        raise Blocked("WordPress REST " + method + " outcome/status " + str(status)) from None
+    # A transient READ may be retried once, with the same scope and checks.
+    # POST remains exactly one attempt, even on timeout or a gateway error.
+    # Never log URLs, raw response/error bodies, credentials, or post bodies.
+    family = route.split("/")[3] if len(route.split("/")) > 3 else "other"
+    if family not in {"posts", "pages", "categories", "users"}:
+        family = "other"
+    for attempt in range(2 if method == "GET" else 1):
+        try:
+            with OPENER.open(req, timeout=20) as response:
+                require(response.status in (200, 201), "Unexpected WordPress HTTP response")
+                return json.loads(response.read(500_000).decode("utf-8"))
+        except (error.HTTPError, error.URLError, TimeoutError) as exc:
+            code = getattr(exc, "code", None)
+            status = str(code) if isinstance(code, int) else "network"
+            transient = status == "network" or code in {502, 503, 504}
+            if method == "GET" and attempt == 0 and transient:
+                print("SOLAR_EDITORIAL_GET_RETRY family=" + family + " status=" + status)
+                time.sleep(1)
+                continue
+            print("SOLAR_EDITORIAL_TRANSPORT_BLOCKED method=" + method +
+                  " family=" + family + " status=" + status)
+            raise Blocked("WordPress REST " + method + " outcome/status " + status) from None
 
 
 def github_source(m: dict) -> str:

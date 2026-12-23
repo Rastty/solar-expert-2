@@ -45,7 +45,7 @@ def snapshot(*, ctek: bool = False) -> dict:
     if ctek:
         result.update(candidate_clear_at_snapshot=False, exact_post_matches_any_status=None,
                       exact_page_matches_any_status=None, related_ctek_posts_any_status=None,
-                      related_ctek_pages_any_status=None, source_sha256_verified=False)
+                      related_ctek_pages_any_status=None, source_sha256_verified=False, safe_phase="source_validation")
     try:
         m = json.loads(source_path.read_text(encoding="utf-8"))
         e.validate_manifest(m)
@@ -69,6 +69,8 @@ def snapshot(*, ctek: bool = False) -> dict:
     # Do not treat a public GET or a GitHub green CI run as proof of an
     # authenticated WP editor. Verify the actual limited publisher account.
     try:
+        if ctek:
+            result["safe_phase"] = "editor_identity"
         me = e.wp("GET", "/wp/v2/users/me",
                   query={"context": "edit", "_fields": "capabilities"})
         caps = me.get("capabilities", {}) if isinstance(me, dict) else {}
@@ -78,7 +80,11 @@ def snapshot(*, ctek: bool = False) -> dict:
             return result
         result["editor_capabilities_verified"] = True
 
+        if ctek:
+            result["safe_phase"] = "category"
         e.category_id()  # exact existing solarni-panely category; no write
+        if ctek:
+            result["safe_phase"] = "slug_posts"
         existing = e.slug_posts(target)
         if ctek:
             result["exact_post_matches_any_status"] = len(existing)
@@ -87,6 +93,8 @@ def snapshot(*, ctek: bool = False) -> dict:
             return result
         result["target_slug_absent_at_snapshot"] = True
 
+        if ctek:
+            result["safe_phase"] = "slug_pages"
         pages = e.wp("GET", "/wp/v2/pages", query={
             "slug": target, "context": "edit", "status": "any",
             "per_page": 10, "_fields": "id,slug"
@@ -105,6 +113,7 @@ def snapshot(*, ctek: bool = False) -> dict:
             # entity types. Any result blocks; an empty first page proves no
             # matches. No private titles, slugs or response data are emitted.
             for kind in ("posts", "pages"):
+                result["safe_phase"] = "related_ctek_" + kind
                 matches = e.wp("GET", "/wp/v2/" + kind, query={
                     "search": "CTEK", "context": "edit", "status": "any",
                     "per_page": 100, "_fields": "id,slug",
@@ -119,6 +128,8 @@ def snapshot(*, ctek: bool = False) -> dict:
 
         # Reuse the production publisher's exact UTC cutoff/parsing and
         # complete pagination; never invent a second weaker time gate.
+        if ctek:
+            result["safe_phase"] = "rolling_24h"
         try:
             e.recent_posts_gate()
         except e.Blocked as exc:
@@ -131,6 +142,7 @@ def snapshot(*, ctek: bool = False) -> dict:
         result["status"] = "clear_read_only_snapshot"
         if ctek:
             result["candidate_clear_at_snapshot"] = True
+            result["safe_phase"] = "complete"
     except (e.Blocked, OSError, ValueError, TypeError, KeyError):
         # Never reveal WP authenticated response bodies or URLs in CI logs.
         result["status"] = "unknown_or_transport"
