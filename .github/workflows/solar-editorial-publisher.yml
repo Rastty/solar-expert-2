@@ -27,6 +27,8 @@ on:
       - "tests/test_solar_caravan_builder_bridge.py"
       - "tests/test_solar_camera_builder_bridge.py"
       - "tests/test_solar_mppt400_builder_bridge.py"
+      - "content/rewrites/jak-vybrat-mppt-regulator-pro-400w-panel.html"
+      - "scripts/solar_mppt400_existing_review.mjs"
       - "tests/test_solar_well_pump_ac_builder_bridge.py"
   push:
     branches: [main]
@@ -66,6 +68,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  mppt400-preview:
+    if: github.event_name == 'pull_request' && github.head_ref == 'codex/solar-mppt400-existing-review-20261223'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate exact existing MPPT guide using native guard
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from scripts.editorial_release import validate_html, sha
+          body=Path('content/rewrites/jak-vybrat-mppt-regulator-pro-400w-panel.html').read_text(encoding='utf-8')
+          validate_html(body, 'jak-vybrat-mppt-regulator-pro-400w-panel')
+          assert sha(body)=='fd5552992855fe7f8f8bcb75b758b0cec9ad10a10440faa29db7036826a673cf'
+          PY
+      - name: Existing public shell visual preview (GET only)
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_mppt400_existing_review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-mppt400-preview-${{ github.run_id }}
+          path: artifacts/mppt400-buyer-*
+          retention-days: 7
+          if-no-files-found: warn
+
   offline-contract:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
@@ -270,6 +303,30 @@ jobs:
         with:
           name: solar-monoblock-live-browser-${{ github.run_id }}
           path: artifacts/monoblock-buyer-*
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Detect verified MPPT400 body update for live browser proof
+        id: mppt400_live
+        if: steps.prepare.outputs.status == 'prepared' && success()
+        run: |
+          echo 'run=false' >> "$GITHUB_OUTPUT"
+          if jq -e '.status=="wp_verified" and .operation_id=="solar-mppt400-existing-video-20261223-v1" and .post_id==1612 and .writes==1' artifacts/editorial-release-receipt.json >/dev/null; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify actual public MPPT400 article and original affiliate offers (GET only)
+        if: steps.mppt400_live.outputs.run == 'true'
+        continue-on-error: true
+        run: |
+          test -f package.json || npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/solar_mppt400_existing_review.mjs --live
+      - name: Persist MPPT400 production proof separately
+        if: steps.mppt400_live.outputs.run == 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solar-mppt400-live-browser-${{ github.run_id }}
+          path: artifacts/mppt400-buyer-*
           if-no-files-found: warn
           retention-days: 14
       - name: Persist discovery proof separately from irreversible write receipt
