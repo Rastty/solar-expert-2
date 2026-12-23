@@ -116,6 +116,9 @@ jobs:
           assert not intent_matches("Jak funguje tepelné čerpadlo", 0)
           assert not intent_matches("Solární panely na střechu", 1)
           assert not intent_matches("LiFePO4 100 Ah", 2)
+          assert intent_matches("CTEK MXS 5.0 recenze", 3)
+          assert intent_matches("Nabíječka CTEK: výběr do zimy", 3)
+          assert not intent_matches("Nabíječka Victron pro AGM", 3)
           PY
       - name: Read-only credential guard regression (offline; fake credentials)
         run: python -m unittest discover -s tests -p 'test_solar_editorial_credentials.py' -v

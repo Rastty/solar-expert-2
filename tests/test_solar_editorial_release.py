@@ -773,5 +773,44 @@ class ExactMonoblockRevision(unittest.TestCase):
                     dict(p,title={"raw":"Other"}),dict(p,content={"raw":body.replace("monoblock_decision_guide","other")})):
             with self.assertRaises(e.Blocked):e.canonical_post(bad,m,4)
 
+class ReadTransportRetry(unittest.TestCase):
+    class Response:
+        status = 200
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            pass
+        def read(self, size):
+            return b"[]"
+
+    def test_transient_get_retry_once(self):
+        with patch.dict(os.environ, {"SOLAR_WP_USER": "fake", "SOLAR_WP_APP_PASSWORD": "fake"}), \
+             patch.object(e.OPENER, "open", side_effect=[TimeoutError(), self.Response()]) as call, \
+             patch.object(e.time, "sleep"):
+            self.assertEqual(e.wp("GET", "/wp/v2/posts", query={"slug":"sample"}), [])
+            self.assertEqual(call.call_count, 2)
+
+    def test_post_timeout_never_retries(self):
+        with patch.dict(os.environ, {"SOLAR_WP_USER": "fake", "SOLAR_WP_APP_PASSWORD": "fake"}), \
+             patch.object(e.OPENER, "open", side_effect=TimeoutError()) as call, \
+             patch.object(e.time, "sleep") as sleep, self.assertRaises(e.Blocked):
+            e.wp("POST", "/wp/v2/posts", body={"title":"fake"})
+        self.assertEqual(call.call_count, 1)
+        sleep.assert_not_called()
+
+    def test_auth_failure_and_second_timeout_fail_closed(self):
+        from urllib.error import HTTPError
+        with patch.dict(os.environ, {"SOLAR_WP_USER": "fake", "SOLAR_WP_APP_PASSWORD": "fake"}):
+            with patch.object(e.OPENER, "open", side_effect=HTTPError("https://example.invalid",403,"Forbidden",{},None)) as call, \
+                 patch.object(e.time, "sleep"), self.assertRaises(e.Blocked):
+                e.wp("GET", "/wp/v2/posts")
+            self.assertEqual(call.call_count, 1)
+            with patch.object(e.OPENER, "open", side_effect=TimeoutError()) as call, \
+                 patch.object(e.time, "sleep"), self.assertRaises(e.Blocked):
+                e.wp("GET", "/wp/v2/posts")
+            self.assertEqual(call.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
+

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-400wp-home-backup-link-20261219-v1.json",
-  "activation_revision": 43,
-  "notice": "REV43 single WP1615 first-party link append. Exact immutable reviewed source #779; authorized read-only root review and fresh CAS required. Existing control REV42 already consumed. One guarded POST only, encrypted prewrite, authenticated and public verification, never replay. Chemistry #772 remains held for independent recheck and a later revision."
+  "manifest": "ops/editorial-manifests/solar-ctek-mxs5-winter-20261223-v1.json",
+  "activation_revision": 45,
+  "notice": "REV45 controlled new CTEK attempt, same immutable approved #784 V4 source and #785 manifest. REV44 native receipt 51330965640/job158577925451 artifact17662355304 confirmed blocked_no_write writes0 (prewrite encrypted/no POST), public canonical404 and exact slug REST absent; never replay REV44. #788 reviewed GET-only bounded transport recovery, no POST retry. Merge only after fresh exact authenticated source/slug/related/24h preflight clears and no competing writer. Current REV44 consumed as blocked. One guarded POST only, encrypted prewrite, authenticated and public verification, never replay. Chemistry draft held; rebase after this exact receipt."
 }
