@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "enabled": false,
+  "enabled": true,
   "revision": 1,
   "mode": "one_reversible_ctek_post1676_cta",
   "source_blob_sha1": "a1523ab7f728471cb9222301b9f4a4ee1587e7c9"
