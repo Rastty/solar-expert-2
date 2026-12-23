@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-400wp-home-backup-link-20261219-v1.json",
-  "activation_revision": 43,
-  "notice": "REV43 single WP1615 first-party link append. Exact immutable reviewed source #779; authorized read-only root review and fresh CAS required. Existing control REV42 already consumed. One guarded POST only, encrypted prewrite, authenticated and public verification, never replay. Chemistry #772 remains held for independent recheck and a later revision."
+  "manifest": "ops/editorial-manifests/solar-ctek-mxs5-winter-20261223-v1.json",
+  "activation_revision": 44,
+  "notice": "REV44 exact owner-prioritized CTEK MXS 5.0 EU new article, #784 V4 source independently reviewed, #785 immutable manifest and credential-scoped read-only queue proof required before merge. Existing REV43 consumed WP1615. Do not merge until fresh exact CTEK post/page any-status absence and rolling 24-hour gate clear, no competing writer. One guarded POST only, encrypted prewrite, authenticated and public verification, never replay. Chemistry draft #782 remains held; rebase after this exact receipt."
 }
