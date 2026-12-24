@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-buy-house-wp954-20261224-v1.json",
-  "activation_revision": 58,
-  "notice": "REV58 exact existing self-canonical WP954 body-only Czech home purchase due diligence, verified REV57 finalized. Exact authenticated raw and timestamp, immutable source, native validate_manifest and validate_html PASS with real pinned commit, existing three anchors and two disclosed leads retained; no title/category/featured change, no CREATE, bypass or replay."
+  "manifest": "ops/editorial-manifests/solar-ev-surplus-wp839-20261224-v1.json",
+  "activation_revision": 59,
+  "notice": "REV59 exact existing self-canonical WP839 body-only EV surplus charging guide, completed REV58 verified. Original title, categories 2 and 5, featured photo, nine original IDs and two disclosed lead paths preserved; exact authenticated raw, immutable source and native validate_manifest and validate_html PASS with real commit. No CREATE, permission change, bypass or replay."
 }
