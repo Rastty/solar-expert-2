@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-battery-roi-wp408-20261224-v1.json",
-  "activation_revision": 61,
-  "notice": "REV61 exact existing self-canonical WP408 body-only Czech battery ROI guide; REV60 verified complete. Original title, categories, featured image, inline photo, two disclosed FVE lead paths and direct video link preserved. Native validate_manifest and validate_html PASS, isolated mobile and desktop QA PASS. No CREATE, permission change, replay or bypass."
+  "manifest": "ops/editorial-manifests/solar-flat-roof-wp345-20261224-v1.json",
+  "activation_revision": 62,
+  "notice": "REV62 exact existing self-canonical WP345 body-only Czech flat-roof PV buyer guide; REV61 verified complete. Original title, category2, feature337, inline photo, two disclosed FVE leads and conditional heat-pump lead preserved, direct video link. Native validate_manifest and validate_html PASS, isolated mobile and desktop QA PASS. No CREATE, permission change, replay or bypass."
 }
