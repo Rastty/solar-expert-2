@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-fire-safety-wp426-20261224-v1.json",
-  "activation_revision": 63,
-  "notice": "REV63 exact existing self-canonical WP426 body-only Czech fire-prevention guide; REV62 verified complete. Preserve original title, category2, feature370, original inline photo, two disclosed FVE leads and original direct video path. Native validate_manifest and validate_html PASS, isolated mobile and desktop QA PASS. No CREATE, permission change, replay or bypass."
+  "manifest": "ops/editorial-manifests/solar-cloudy-weather-wp396-20261225-v1.json",
+  "activation_revision": 64,
+  "notice": "REV64 exact self-canonical WP396 body-only cloudy weather PV production guide. Preserve original title, category2, feature397, original photo, two disclosed FVE leads and direct original video link. Native validators and isolated 320/390/1280 QA PASS. No CREATE, permission change, replay or bypass."
 }
