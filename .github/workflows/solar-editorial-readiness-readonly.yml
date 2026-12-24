@@ -67,6 +67,17 @@ jobs:
           SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
           SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
         run: python -m scripts.editorial_starlink_cas_readonly
+      - name: Exact CTEK article authenticated read-only preflight (no writer)
+        if: github.event_name == 'push'
+        env:
+          SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+        run: |
+          python -m scripts.editorial_readiness_readonly --ctek
+          jq -e '.writes == 0 and .publish_authorized == false and
+            .other_wordpress_writers_absence_proven == false and
+            (.candidate_clear_at_snapshot | type == "boolean")' artifacts/solar-editorial-ctek-readonly.json >/dev/null
+          jq -c '{status,safe_phase,checked_at_utc,editor_capabilities_verified,source_sha256_verified,exact_post_matches_any_status,exact_page_matches_any_status,related_ctek_posts_any_status,related_ctek_pages_any_status,rolling_24h_posts_clear_at_snapshot,candidate_clear_at_snapshot,writes,publish_authorized}' artifacts/solar-editorial-ctek-readonly.json
       - name: Display non-authorizing snapshot status
         shell: bash
         run: |
@@ -114,5 +125,6 @@ jobs:
           path: |
             artifacts/solar-editorial-readiness-readonly.json
             artifacts/solar-starlink-current-source-readonly.json
+            artifacts/solar-editorial-ctek-readonly.json
           if-no-files-found: warn
           retention-days: 14

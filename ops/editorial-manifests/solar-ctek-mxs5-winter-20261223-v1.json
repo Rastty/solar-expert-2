@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_create",
+  "operation_id": "solar-ctek-mxs5-winter-20261223-v1",
+  "slug": "ctek-mxs-5-0-recenze",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "CTEK MXS 5.0 recenze: zimní nabíjení 12V baterií",
+  "excerpt": "Pro koho se CTEK MXS 5.0 vyplatí? Vysvětlíme režimy AGM a Recond, dobu nabíjení, zimní údržbu auta a karavanu i vhodné alternativy.",
+  "source_commit": "4b87943978b6513d3541d8c385b6cfb848aba578",
+  "source_file": "content/rewrites/ctek-mxs-5-0-recenze.html",
+  "source_sha256": "c80e08db9af419d251fec2c63ca04137a0f295790b13cbbfa59f879a50562c9c",
+  "expect_absent": true
+}

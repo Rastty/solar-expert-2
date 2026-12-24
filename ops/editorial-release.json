@@ -3,6 +3,6 @@
   "mode": "one_editorial_post",
   "enabled": true,
   "manifest": "ops/editorial-manifests/solar-chemistry-retrofit-20261209-v1.json",
-  "activation_revision": 44,
-  "notice": "DRAFT REV44 replacement of stale #772. Exact reviewed immutable source #749/#750. REV43 terminal wp_verified 2026-12-19T07:11:22Z. HOLD until fresh native authenticated queue/rolling gate, semantic review, existing rendered evidence and independent exact head review; no replay."
+  "activation_revision": 46,
+  "notice": "REV46 exact chemistry retrofit candidate, same immutable source #749/#750 and review PASS in #782. Prior REV45 CTEK publicly verified, never replay. Draft branch only before the 24h create window clears 24 Dec 12:29:46 UTC; merge solely after fresh published inventory and native eligibility, exact one writer. Existing native authenticated prepare and apply enforce source, slug/category, rolling 24h, encrypted prewrite, one POST, exact readback; no bypass or retry. #794 remains separate."
 }
