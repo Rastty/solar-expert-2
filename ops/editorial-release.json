@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-ctek-mxs5-winter-20261223-v1.json",
-  "activation_revision": 45,
-  "notice": "REV45 controlled new CTEK attempt, same immutable approved #784 V4 source and #785 manifest. REV44 native receipt 51330965640/job158577925451 artifact17662355304 confirmed blocked_no_write writes0 (prewrite encrypted/no POST), public canonical404 and exact slug REST absent; never replay REV44. #788 reviewed GET-only bounded transport recovery, no POST retry. Merge only after fresh exact authenticated source/slug/related/24h preflight clears and no competing writer. Current REV44 consumed as blocked. One guarded POST only, encrypted prewrite, authenticated and public verification, never replay. Chemistry draft held; rebase after this exact receipt."
+  "manifest": "ops/editorial-manifests/solar-chemistry-retrofit-20261209-v1.json",
+  "activation_revision": 46,
+  "notice": "REV46 exact chemistry retrofit candidate, same immutable source #749/#750 and review PASS in #782. Prior REV45 CTEK publicly verified, never replay. Draft branch only before the 24h create window clears 24 Dec 12:29:46 UTC; merge solely after fresh published inventory and native eligibility, exact one writer. Existing native authenticated prepare and apply enforce source, slug/category, rolling 24h, encrypted prewrite, one POST, exact readback; no bypass or retry. #794 remains separate."
 }
