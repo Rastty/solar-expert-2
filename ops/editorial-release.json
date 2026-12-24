@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-installer-choice-wp95-20261224-v1.json",
-  "activation_revision": 52,
-  "notice": "REV52 exact existing WP95 body-only Czech installer selection, offer comparison and acceptance guide after REV51 verified. Native prepare rechecks identity, source hash, current raw hash/modified and category and single writer. No CREATE, title/category/featured image change, bypass or replay. Main merge only after exact review, required native CI and no drift."
+  "manifest": "ops/editorial-manifests/solar-roof-size-wp64-20261224-v1.json",
+  "activation_revision": 53,
+  "notice": "REV53 exact existing WP64 body-only roof layout and size guide after REV52 verified. Native prepare rechecks identity, source hash, current raw hash/modified and category and single writer. No CREATE, title/category/featured image change, bypass or replay. Main merge only after exact review, required native CI and no drift."
 }
