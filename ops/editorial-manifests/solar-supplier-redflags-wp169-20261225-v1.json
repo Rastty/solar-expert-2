@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-supplier-redflags-wp169-existing-20261225-v1",
+  "slug": "pet-varovnych-signalu-pri-zkoumani-solarnich-spolecnosti",
+  "title": "Pět varovných signálů při výběru solárních společností",
+  "excerpt": "Pět varovných signálů před podpisem na FVE: identita dodavatele, úplná nabídka, záloha, slibované úspory a doložený servis.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 169,
+  "expected_current_sha256": "79862da8a37042a70dae6fdd60b80ba2d09ed5de561eaea1eec1408bc06876db",
+  "expected_modified_gmt": "2023-07-28T09:21:20",
+  "source_commit": "3baa1979016fa03a4bfebb474140873872b18251",
+  "source_file": "content/rewrites/pet-varovnych-signalu-pri-zkoumani-solarnich-spolecnosti.html",
+  "source_sha256": "b36293b5e801037572cf4ca2c898cbdf4c74d3ed59251f6f1277307f77e2b0b6"
+}
