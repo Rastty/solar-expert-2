@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-export-tariffs-wp385-existing-20261224-v1",
+  "slug": "jak-a-kdo-vykupuje-elektrinu-z-fotovoltaicke-elektrarny",
+  "title": "Jak a kdo vykupuje elektřinu z fotovoltaické elektrárny(FVE)",
+  "excerpt": "Výkup přebytků z FVE: podmínky 2026 a ceník 2027, EAN, odpovědnost za odchylku, paušály, spotové ceny a model skutečných výnosů.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 385,
+  "expected_current_sha256": "dec0622408015eca80da472b2a978f4bd320f96579612da2be33a7bbb4ac837b",
+  "expected_modified_gmt": "2023-08-09T15:50:54",
+  "source_commit": "41211a3f0dd0e6f1dc6dad3e320323c74c21d48a",
+  "source_file": "content/rewrites/jak-a-kdo-vykupuje-elektrinu-z-fotovoltaicke-elektrarny.html",
+  "source_sha256": "c3fbc70bda30710a5bfd5f44c8d177f04fe8ecbd2e42b42aaf56b1fcde60dd99"
+}

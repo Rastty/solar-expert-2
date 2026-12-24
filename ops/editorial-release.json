@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-ev-surplus-wp839-20261224-v1.json",
-  "activation_revision": 59,
-  "notice": "REV59 exact existing self-canonical WP839 body-only EV surplus charging guide, completed REV58 verified. Original title, categories 2 and 5, featured photo, nine original IDs and two disclosed lead paths preserved; exact authenticated raw, immutable source and native validate_manifest and validate_html PASS with real commit. No CREATE, permission change, bypass or replay."
+  "manifest": "ops/editorial-manifests/solar-export-wp385-20261224-v1.json",
+  "activation_revision": 60,
+  "notice": "REV60 exact existing self-canonical WP385 body-only Czech export tariff decision guide; REV59 verified complete. Original title, category2, featured photo, two inline photos, two FVE lead paths and one conditional heat-pump lead preserved, all disclosed. Actual immutable source, native validate_manifest and validate_html PASS and isolated mobile QA. No CREATE, permission change, replay or bypass."
 }
