@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-cloudy-weather-wp396-20261225-v1.json",
-  "activation_revision": 64,
-  "notice": "REV64 exact self-canonical WP396 body-only cloudy weather PV production guide. Preserve original title, category2, feature397, original photo, two disclosed FVE leads and direct original video link. Native validators and isolated 320/390/1280 QA PASS. No CREATE, permission change, replay or bypass."
+  "manifest": "ops/editorial-manifests/solar-supplier-redflags-wp169-20261225-v1.json",
+  "activation_revision": 65,
+  "notice": "REV65 exact self-canonical WP169 body-only Czech supplier contract red flags guide; preserve original title/category2/feature170, original photo, two disclosed FVE leads and direct original video link. Native validators and isolated 320/390/1280 QA PASS. WP474 calculator protected, not touched. No CREATE, permission change, replay or bypass."
 }
