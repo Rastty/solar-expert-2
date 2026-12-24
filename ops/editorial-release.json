@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-roof-size-wp64-20261224-v1.json",
-  "activation_revision": 53,
-  "notice": "REV53 exact existing WP64 body-only roof layout and size guide after REV52 verified. Native prepare rechecks identity, source hash, current raw hash/modified and category and single writer. No CREATE, title/category/featured image change, bypass or replay. Main merge only after exact review, required native CI and no drift."
+  "manifest": "ops/editorial-manifests/solar-battery-buying-wp23-20261224-v1.json",
+  "activation_revision": 54,
+  "notice": "REV54 exact existing WP23 body-only Czech battery purchase checklist. REV53 native write completed, alias discovery_attention is separately held; this is a distinct canonical WP23 with public self-canonical/shortlink, current source hash, raw hash/modified and category. Native prepare rechecks identity, single writer and exact immutable source; no CREATE, title/category/featured image change, bypass or replay. Main merge only after required native CI and no drift."
 }
