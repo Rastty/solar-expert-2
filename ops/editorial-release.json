@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-panel-spec-wp1135-20261224-v1.json",
-  "activation_revision": 48,
-  "notice": "REV48 exact existing WP1135 body-only update after REV47 verified. Native prepare rechecks identity, source hash, current raw hash/modified and category and single writer. No CREATE, title/category/featured image change, bypass or replay. Main merge only after exact review, required native CI and no drift."
+  "manifest": "ops/editorial-manifests/solar-panel-life-wp1156-20261224-v1.json",
+  "activation_revision": 49,
+  "notice": "REV49 exact existing WP1156 body-only update after REV48 verified. Native prepare rechecks identity, source hash, current raw hash/modified and category and single writer. No CREATE, title/category/featured image change, bypass or replay. Main merge only after exact review, required native CI and no drift."
 }
