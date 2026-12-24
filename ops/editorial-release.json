@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-chemistry-retrofit-20261209-v1.json",
-  "activation_revision": 46,
-  "notice": "REV46 exact chemistry retrofit candidate, same immutable source #749/#750 and review PASS in #782. Prior REV45 CTEK publicly verified, never replay. Draft branch only before the 24h create window clears 24 Dec 12:29:46 UTC; merge solely after fresh published inventory and native eligibility, exact one writer. Existing native authenticated prepare and apply enforce source, slug/category, rolling 24h, encrypted prewrite, one POST, exact readback; no bypass or retry. #794 remains separate."
+  "manifest": "ops/editorial-manifests/solar-battery-life-wp56-20261224-v1.json",
+  "activation_revision": 47,
+  "notice": "REV47 exact existing WP56 body-only update after REV46 verified. Native prepare rechecks identity, source hash, current raw hash/modified and category and single writer. No CREATE, title/category/featured image change, bypass or replay. Main merge only after exact review, required native CI and no drift."
 }
