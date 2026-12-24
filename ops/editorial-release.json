@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-building-prep-wp380-20261224-v1.json",
-  "activation_revision": 55,
-  "notice": "REV55 exact existing WP380 body-only Czech building preparation and EDC sharing guide. REV54 native write completed; canonical WP380 is distinct with public self-canonical/shortlink, current source hash, raw hash/modified and category. Native prepare rechecks identity, single writer, exact immutable source, backup and public readback. No CREATE, changes to title/category/featured image, bypass or replay. Main merge only after required native CI and no drift."
+  "manifest": "ops/editorial-manifests/solar-building-prep-wp380-20261224-v2.json",
+  "activation_revision": 56,
+  "notice": "REV56 distinct corrected WP380 body-only existing canonical article; REV55 safe receipt 17793977761 status blocked_no_write writes=0, sole POST skipped. Fresh authenticated exact raw and public canonical unchanged. Correct source only: no inline styles/iframe, direct original video link, qualified Voc/Isc safety. Local exact unchanged validate_html PASS and isolated mobile QA. Preserve publisher guards/backup/CAS; no replay, no CREATE or fields beyond body."
 }
