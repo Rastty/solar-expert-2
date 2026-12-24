@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-panel-purchase-wp60-existing-20261224-v1",
+  "slug": "co-byste-meli-vedet-pred-nakupem-solarnich-panelu",
+  "title": "Co byste měli vědět před nákupem solárních panelů",
+  "excerpt": "Nákupní checklist solárních panelů: porovnejte 450 a 470 Wp, vyčíslete přínos příplatku, schvalte případnou záměnu a ověřte předávací dokumentaci.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 60,
+  "expected_current_sha256": "2ad0f49db38c57c29f5941eedc090cc3239732a229c1099218f021f0ee34ff58",
+  "expected_modified_gmt": "2023-07-26T14:43:58",
+  "source_commit": "a91ab6e5294b8d39f6e5de8a7cfd52c3bfd49cbf",
+  "source_file": "content/rewrites/co-byste-meli-vedet-pred-nakupem-solarnich-panelu.html",
+  "source_sha256": "e4d06f5258f3d2954a5840eb08787c3541b13da1967d8939487c4a93ae15c93a"
+}
