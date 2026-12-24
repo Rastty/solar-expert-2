@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-battery-life-wp56-existing-20261224-v1",
+  "slug": "jak-dlouho-vydrzi-solarni-baterie",
+  "title": "Jak dlouho vydrží solární baterie?",
+  "excerpt": "Výpočet výdrže baterie při výpadku, skutečná životnost, podmínky záruky, příklady energie a cyklů a kontrola před nákupem.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 56,
+  "expected_current_sha256": "ddcd954523de73359d7a1ab69f670ba339b2f41b3bcfc85c7b4255321b121d1b",
+  "expected_modified_gmt": "2023-07-26T14:23:29",
+  "source_commit": "a62129a7e1382e75edc68fc930fabcab52bed76b",
+  "source_file": "content/rewrites/jak-dlouho-vydrzi-solarni-baterie.html",
+  "source_sha256": "5d8c6628bec42cb69e1a642f89097d1f63e70ffe63f12583af468e8423ea83b1"
+}
