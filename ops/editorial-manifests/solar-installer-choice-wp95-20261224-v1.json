@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-installer-choice-wp95-existing-20261224-v1",
+  "slug": "jste-pripraveni-na-solarni-energii-tipy-pro-vyber-instalatera-solarnich-panelu",
+  "title": "Jste připraveni na solární energii? Tipy pro výběr instalatéra solárních panelů",
+  "excerpt": "Jak vybrat dodavatele fotovoltaiky v ČR: ověřte odbornou způsobilost a rozsah, porovnejte tři modelové nabídky, smlouvu, připojení a převzetí.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 95,
+  "expected_current_sha256": "a365bc5466b635669262c0cf9f788f77d036a5bf50d76c20e83c11cd93c2fb33",
+  "expected_modified_gmt": "2023-07-27T10:54:37",
+  "source_commit": "25fb6a3f8bd382a652bbbf869419dab1cd093d9a",
+  "source_file": "content/rewrites/jste-pripraveni-na-solarni-energii-tipy-pro-vyber-instalatera-solarnich-panelu.html",
+  "source_sha256": "88f05f963e7cb49e55109728591909f88e82513333f4697f1635dcbe0601d1aa"
+}
