@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-cloudy-weather-wp396-existing-20261225-v1",
+  "slug": "jak-dobre-funguji-solarni-panely-za-zamracenych-a-destivych-dnu",
+  "title": "Jak dobře fungují solární panely za zamračených a deštivých dnů?",
+  "excerpt": "Výroba FVE při zatažené obloze: model denní výroby 5 kWp, počasí, PVGIS, dva slabé dny s baterií a skutečné podmínky zálohy.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 396,
+  "expected_current_sha256": "2ec0394a9a91d923d4d5f14836fb26a9600bc0aa0e11a9e4c35a009ac4a98aab",
+  "expected_modified_gmt": "2023-08-10T13:06:31",
+  "source_commit": "73a120d176efdf140335a05f3cfd6dadba6162c0",
+  "source_file": "content/rewrites/jak-dobre-funguji-solarni-panely-za-zamracenych-a-destivych-dnu.html",
+  "source_sha256": "73dec288e976bf31affc3f3e7398ba7ffe28f72fd5fc291ca7bf501d01df7774"
+}
