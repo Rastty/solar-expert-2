@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-export-wp385-20261224-v1.json",
-  "activation_revision": 60,
-  "notice": "REV60 exact existing self-canonical WP385 body-only Czech export tariff decision guide; REV59 verified complete. Original title, category2, featured photo, two inline photos, two FVE lead paths and one conditional heat-pump lead preserved, all disclosed. Actual immutable source, native validate_manifest and validate_html PASS and isolated mobile QA. No CREATE, permission change, replay or bypass."
+  "manifest": "ops/editorial-manifests/solar-battery-roi-wp408-20261224-v1.json",
+  "activation_revision": 61,
+  "notice": "REV61 exact existing self-canonical WP408 body-only Czech battery ROI guide; REV60 verified complete. Original title, categories, featured image, inline photo, two disclosed FVE lead paths and direct video link preserved. Native validate_manifest and validate_html PASS, isolated mobile and desktop QA PASS. No CREATE, permission change, replay or bypass."
 }
