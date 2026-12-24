@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-building-prep-wp380-existing-20261224-v1",
+  "slug": "co-by-mel-objekt-vyresit-pred-instalaci-fotovoltaiky",
+  "title": "Co se musí u budovy vyřešit před instalací fotovoltaiky",
+  "excerpt": "Praktický checklist před objednáním fotovoltaiky pro bytový dům: střecha, distributor, sdílení elektřiny přes EDC, rozpočet, dohoda vlastníků a přejímka.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 380,
+  "expected_current_sha256": "bb2563b022bdac37dfde2b32220036a834702396b056cb1cd59b018de092b429",
+  "expected_modified_gmt": "2023-08-09T15:40:01",
+  "source_commit": "7582ea5ea9b04e8b54405b12cc2ef75a8125e85a",
+  "source_file": "content/rewrites/co-by-mel-objekt-vyresit-pred-instalaci-fotovoltaiky.html",
+  "source_sha256": "3988dc43b458ffa2c17e2b28b37d26f154a8147ef7350e510907f1111734cd0a"
+}
