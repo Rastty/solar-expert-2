@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-panel-test-wp981-existing-20261224-v1",
+  "slug": "jak-testovat-solarni-panely-zkontrolujte-zda-solarni-panely-funguji",
+  "title": "Jak testovat solární panely: Zkontrolujte, zda solární panely fungují",
+  "excerpt": "Bezpečná desetiminutová diagnostika výroby fotovoltaiky, chybějících dat a přetoků; příklady srovnání výkonu a rozhodnutí o servisu.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 981,
+  "expected_current_sha256": "cb21272b2f0fb6a45c97eea870248d3672e00fcd1da2a17cc09e6905307e89e5",
+  "expected_modified_gmt": "2023-11-09T14:23:47",
+  "source_commit": "478c2a715bf6be35d69fae947fef1af394b3e6bd",
+  "source_file": "content/rewrites/jak-testovat-solarni-panely-zkontrolujte-zda-solarni-panely-funguji.html",
+  "source_sha256": "96863006612804232f0116c8dc982ca06fb6a64004043ca1d3345e117124eae2"
+}
