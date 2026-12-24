@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-battery-roi-wp408-existing-20261224-v1",
+  "slug": "vyplati-se-solarni-bateriove-uloziste",
+  "title": "Vyplatí se solární bateriové úložiště?",
+  "excerpt": "Vyplatí se solární baterie? Spočítejte návratnost oproti FVE bez baterie, porovnejte 5, 10 a 15 kWh, ověřte přetoky, skutečné ceny elektřiny a možnosti zálohy.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 408,
+  "expected_current_sha256": "8688e6a5c17b23ea35d66a713bd36e21a4c2190c15bd2c4b7c05e3c852b126af",
+  "expected_modified_gmt": "2023-08-10T13:31:47",
+  "source_commit": "4efea9d82b7bd2abf22dd2e63afce57260e68cbd",
+  "source_file": "content/rewrites/vyplati-se-solarni-bateriove-uloziste.html",
+  "source_sha256": "52b547f4c2380cbdaa3dea8568279b664f474eef8b8b5dbe7df78cc4cd5560d0"
+}
