@@ -11,7 +11,7 @@
   "post_id": 1054,
   "expected_current_sha256": "7669da5ab870c6e5ec28f11430bc4b9b5516fbeebd91e1a7fef7d34bb5e8e979",
   "expected_modified_gmt": "2023-12-01T15:55:52",
-  "source_commit": "f6aa969cd4960668e8a13957857bfa2c16323e14",
+  "source_commit": "ddc041f534cc319789e0bb695619f4f26b1ccda3",
   "source_file": "content/rewrites/jak-pripravit-solarni-panely-na-zimu.html",
-  "source_sha256": "39e6485ccbbce958e0cdc9a5cbc82cc6e1cb1b1aba1e9d89bc97655f306cc43f"
+  "source_sha256": "dc4be62320ab831d7907176feb40c148bcc4a8c0fc1310ad9afe0734e00d6138"
 }
