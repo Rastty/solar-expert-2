@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-panel-purchase-wp60-20261224-v1.json",
-  "activation_revision": 57,
-  "notice": "REV57 exact existing canonical WP60 body-only procurement and acceptance checklist. REV56 native publication finalized verified; WP60 distinct self-canonical ID, exact current raw and date. Native validate_manifest and validate_html passed offline against current exact script; no inline CSS/embedded video, explicit Voc/Isc safety. Preserve one-write publisher, backup/CAS/public verification; no title/category/featured image change, CREATE, bypass or replay."
+  "manifest": "ops/editorial-manifests/solar-buy-house-wp954-20261224-v1.json",
+  "activation_revision": 58,
+  "notice": "REV58 exact existing self-canonical WP954 body-only Czech home purchase due diligence, verified REV57 finalized. Exact authenticated raw and timestamp, immutable source, native validate_manifest and validate_html PASS with real pinned commit, existing three anchors and two disclosed leads retained; no title/category/featured change, no CREATE, bypass or replay."
 }

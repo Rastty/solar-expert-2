@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-buy-house-with-fve-wp954-existing-20261224-v1",
+  "slug": "koupe-domu-se-solarnimi-panely",
+  "title": "Koupě domu se solárními panely",
+  "excerpt": "Koupě domu s fotovoltaikou: zkontrolujte vlastnictví, revizi, skutečnou výrobu, stav baterie, přepis smluv, dotaci a model hodnoty elektrárny před podpisem.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 954,
+  "expected_current_sha256": "132705e879eca9025eb5b1514a144ef43400f77a579549f4c0e0f6b8600d049f",
+  "expected_modified_gmt": "2023-11-07T18:03:50",
+  "source_commit": "515b565ef98bff3cefdf7931c3c7aa26d8d99947",
+  "source_file": "content/rewrites/koupe-domu-se-solarnimi-panely.html",
+  "source_sha256": "42e12fd468313232f57b169ab776f01e49d02cfa8338c8e05f8c2a1eafd236c0"
+}
