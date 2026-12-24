@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-winter-wp1054-existing-20261224-v1",
+  "slug": "jak-pripravit-solarni-panely-na-zimu",
+  "title": "Jak připravit solární panely na zimu",
+  "excerpt": "Bezpečná zimní kontrola fotovoltaiky, sníh a led, vyhodnocení výroby, ochrana baterie v mrazu a záložní režim.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1054,
+  "expected_current_sha256": "7669da5ab870c6e5ec28f11430bc4b9b5516fbeebd91e1a7fef7d34bb5e8e979",
+  "expected_modified_gmt": "2023-12-01T15:55:52",
+  "source_commit": "f6aa969cd4960668e8a13957857bfa2c16323e14",
+  "source_file": "content/rewrites/jak-pripravit-solarni-panely-na-zimu.html",
+  "source_sha256": "39e6485ccbbce958e0cdc9a5cbc82cc6e1cb1b1aba1e9d89bc97655f306cc43f"
+}
