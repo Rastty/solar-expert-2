@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-ev-surplus-charge-wp839-existing-20261224-v1",
+  "slug": "nabijeni-elektromobilu-pomoci-solarnich-panelu",
+  "title": "Nabíjení elektromobilů pomocí solárních panelů",
+  "excerpt": "Jak využít přebytky fotovoltaiky k nabíjení elektromobilu: denní energie, jednofázové a třífázové nabíjení, volba wallboxu, model úspory a přejímka.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 839,
+  "expected_current_sha256": "3bf2e3ee5d8db9528752d1c719d7eabc4624fe806fced0eac1825d61632eba39",
+  "expected_modified_gmt": "2023-10-11T15:55:52",
+  "source_commit": "1e5361f7ed837af34673465dc52a61d8deeb638b",
+  "source_file": "content/rewrites/nabijeni-elektromobilu-pomoci-solarnich-panelu.html",
+  "source_sha256": "e9b1b8e63fe71f61fc47fb380ccc792cf18f68b62b8adf70ad2a1ca15aaa367a"
+}
