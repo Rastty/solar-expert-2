@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-reliability-wp442-existing-20261225-v1",
+  "slug": "je-solarni-energie-spolehliva",
+  "title": "Je solární energie spolehlivá?",
+  "excerpt": "Spolehlivost fotovoltaiky: skutečná výroba, výpadek sítě, čas zálohy, sledování závad a záruky. Praktický plán přejímky a servisu.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 442,
+  "expected_current_sha256": "d8896433110fe0eda0e201455dcba49c0c43df59a50306d44309bbbac929208d",
+  "expected_modified_gmt": "2023-08-11T11:56:08",
+  "source_commit": "31758aaaf316654453a159582ccffcd5dddf7a5c",
+  "source_file": "content/rewrites/je-solarni-energie-spolehliva.html",
+  "source_sha256": "72c4ef664342523f082eb9e304288653dc4caa05b198762c0c7a91ba9b2a776f"
+}
