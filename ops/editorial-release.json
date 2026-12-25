@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-repair-cost-wp1279-20261225-v1.json",
-  "activation_revision": 91,
-  "notice": "REV91 exact WP1279 repair-cost update. Two published Czech service price lists and explicit model, remove unsafe DIY and unsupported expertise, preserve two conditional FVE lead paths, heat-pump link, image and original educational video as safe plain link. Native HTML and manifest PASS, 320/390/1280 actual browser PASS. One guarded existing update, no replay or gate changes."
+  "manifest": "ops/editorial-manifests/solar-ev-surplus-wp1257-20261225-v1.json",
+  "activation_revision": 92,
+  "notice": "REV92 exact WP1257 existing update. Correct unsupported universal 10–15 kWp minimum; manufacturer-based phase switching, modelled distance and cost, buyer checklist. Preserve original conditional FVE/heat pump links and original image/video as plain link. Native HTML and manifest PASS, 320/390/1280 actual browser PASS. One guarded write, no replay or gate changes."
 }
