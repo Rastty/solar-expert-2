@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-install-hidden-cost-wp1212-20261225-v1.json",
-  "activation_revision": 87,
-  "notice": "REV87 exact WP1212 existing installation cost and handover guide, preserve two photovoltaic inquiry paths, conditional heat-pump link, original photo and old educational video as safe plain link. Native HTML manifest and mobile validation passed; one guarded existing update, exact authenticated source/public readback, no replay or guard changes."
+  "manifest": "ops/editorial-manifests/solar-panel-warranty-wp1287-20261225-v1.json",
+  "activation_revision": 88,
+  "notice": "REV88 exact WP1287 existing panel warranty guide, preserve two photovoltaic inquiry paths, conditional heat-pump link, original photo and original educational video as safe plain link. Native HTML and manifest PASS, 320/390/1280 actual local browser layout PASS; one guarded existing update, no replay or guard changes."
 }
