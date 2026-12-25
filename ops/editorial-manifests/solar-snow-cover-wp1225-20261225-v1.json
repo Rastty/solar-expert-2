@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-snow-cover-wp1225-20261225-v1",
+  "slug": "mohou-solarni-panely-fungovat-pod-tezkou-snehovou-pokryvkou",
+  "title": "Mohou solární panely fungovat pod těžkou sněhovou pokrývkou?",
+  "excerpt": "Sníh na panelech: kdy čekat na odtání, kdy volat odborníka a jak spočítat ztracené kWh. Příklady nákladů, zatížení a výběr FVE do zimních podmínek.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1225,
+  "expected_current_sha256": "fdb7d5d1ae72d115d55b411fcc2fdc81365b6c72bc966b688cdfa8b3694bb530",
+  "expected_modified_gmt": "2024-12-29T06:28:52",
+  "source_commit": "db971160ecc7cf9cebffabe66eb6bc214e9e8f8d",
+  "source_file": "content/rewrites/mohou-solarni-panely-fungovat-pod-tezkou-snehovou-pokryvkou.html",
+  "source_sha256": "8c69edbcba2044dfc8a7fee0d405deb2d7127a9a53346ea7bd4ef1c9431b23a9"
+}
