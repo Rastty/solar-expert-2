@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-panel-sizing-wp459-20261225-v1.json",
-  "activation_revision": 77,
-  "notice": "REV77 exact existing WP459 body-only. Correct kW/kWh/Wp formula and inverted sun-hour calculation; annual 4000 kWh hypothetical 900/1000/1100 specific-yield, day 3kWh with illustrative losses, count/area, no live PVGIS; separate grid sizing, off-grid, backup, qualified Voc/Isc safety. Preserve title/category2/feature22 and four original images, original video ordinary link, category and two disclosed E.ON leads. Actual native HTML/manifest and 320/390/1280 PASS. No CREATE/replay or permission changes."
+  "manifest": "ops/editorial-manifests/solar-panel-lifetime-wp445-20261225-v1.json",
+  "activation_revision": 78,
+  "notice": "REV78 exact existing WP445 body-only. Model-specific EU Trina product/power warranty example, safe maintenance and replacement decision, no rooftop DIY or universal performance claims. Preserve title/category2/feature22 and original image/video/category links plus two disclosed E.ON leads. Actual native HTML/manifest and 320/390/1280 PASS. No CREATE/replay or permission changes."
 }
