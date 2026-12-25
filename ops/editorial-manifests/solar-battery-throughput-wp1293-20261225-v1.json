@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-battery-throughput-wp1293-20261225-v1",
+  "slug": "vztah-mezi-solarnimi-panely-a-zivotnosti-baterii",
+  "title": "Vztah mezi solárními panely a životností baterií",
+  "excerpt": "Jak porovnat životnost baterie a výrobu fotovoltaiky: čtěte cykly, využitelnou kapacitu, záruční limit MWh a skutečný přínos větší baterie. Praktické výpočty a bezpečný provoz.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1293,
+  "expected_current_sha256": "c727b69a6ec5286cfbc91f641a414023024dd1480a35e9ceae7f32394a7df877",
+  "expected_modified_gmt": "2025-09-04T18:21:48",
+  "source_commit": "7dd657af4dc8e11edf75ed1081ade5fa2dd5904f",
+  "source_file": "content/rewrites/vztah-mezi-solarnimi-panely-a-zivotnosti-baterii.html",
+  "source_sha256": "da747589df9b2befe53214e34d58caeecf2cdbff41a2f74274c0fe1cc9712a08"
+}

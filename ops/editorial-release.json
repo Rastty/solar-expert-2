@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-snow-cover-wp1225-20261225-v1.json",
-  "activation_revision": 95,
-  "notice": "REV95 exact independent WP1225; snow cover energy and economics, safe remote diagnosis, test vs design loads, preserve original conditional FVE/heat-pump leads, photo and video. Native validations and mobile 320/390/1280 PASS. One guarded write, no replay, no gate changes."
+  "manifest": "ops/editorial-manifests/solar-battery-throughput-wp1293-20261225-v1.json",
+  "activation_revision": 96,
+  "notice": "REV96 independent WP1293, verified official model-specific cycle counts and warranty throughput, buyer sizing and economic examples and safe operation. Preserve original two conditional FVE/heat-pump leads, photo and video. One guarded editorial update, no gate changes or replay."
 }
