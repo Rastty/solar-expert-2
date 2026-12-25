@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-reliability-wp442-20261225-v1.json",
-  "activation_revision": 75,
-  "notice": "REV75 exact existing WP442 body-only update. Separate energy yield/availability and backup; remove unsupported 70% savings and storage claims; 4.5 kWh illustrative model, safe monitoring, warranty and qualified acceptance. Preserve title/category2/feature22, original photo/video and two disclosed E.ON leads. Native validators and isolated 320/390/1280 PASS. Distinct from WP708/WP483 HOLD; no CREATE/replay or permission changes."
+  "manifest": "ops/editorial-manifests/solar-orientation-wp336-20261225-v1.json",
+  "activation_revision": 76,
+  "notice": "REV76 exact existing WP336 body-only. Correct unsupported fixed tilt/orientation percentages and tracker recommendation; PVGIS documented sign conventions, hypothetical 15200 vs 17000 CZK not live simulation; time-profile, shade, qualified design. Preserve exact title/category2/feature337, original photo/video, two disclosed E.ON leads. Native source and manifest plus actual 320/390/1280 PASS. Distinct from WP708/WP483 HOLD; no CREATE/replay or permission changes."
 }
