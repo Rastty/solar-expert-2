@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-safe-fve-purchase-wp388-20261225-v1.json",
-  "activation_revision": 83,
-  "notice": "REV83 exact existing WP388: contractor identity, two same-scope bid models and staged payment risk, qualified electrical check, Czech consumer-dispute routes and safe handover. Preserve title/category/featured image, original site photo, original video as plain link, category and two disclosed E.ON lead CTAs. Native exact manifest/HTML and actual mobile PASS. No CREATE/replay or guard changes."
+  "manifest": "ops/editorial-manifests/solar-flat-roof-purchase-wp653-20261225-v1.json",
+  "activation_revision": 84,
+  "notice": "REV84 exact WP653: correct Czech solar orientation, distinguish total rooftop generation and unit yield, use clearly hypothetical model, preserve original photo and linked video, two disclosed existing lead CTAs. Four two-column tables; 320/390/1280 layout pass. No CREATE/replay or guard changes."
 }
