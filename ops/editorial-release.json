@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-storage-wp204-20261225-v1.json",
-  "activation_revision": 67,
-  "notice": "REV67 exact self-canonical WP204 body-only solar storage architecture; preserve title/categories3,2/feature205/two original video links/two disclosed E.ON leads. Native validators and isolated 320/390/1280 PASS. No CREATE, permission change, replay or bypass."
+  "manifest": "ops/editorial-manifests/solar-ground-garden-wp708-20261225-v1.json",
+  "activation_revision": 68,
+  "notice": "REV68 exact self-canonical WP708 body-only garden PV; preserve title/category2/feature660/two original photos/video and three disclosed E.ON routes, including distinct heating offer. Native validators and isolated 320/390/1280 PASS. No CREATE, permission change, replay or bypass."
 }
