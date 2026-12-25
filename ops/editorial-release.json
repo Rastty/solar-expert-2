@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-panel-selection-wp145-20261225-v1.json",
-  "activation_revision": 81,
-  "notice": "REV81 exact existing WP145: correct DC/AC and Wp/efficiency, quantified hypothetical buyer comparisons, temperature and Voc/Isc safety, warranty limits. Preserve title/category2/feature146, original on-site image and original video as ordinary link, category and two disclosed E.ON lead CTAs. Native exact manifest/HTML and actual mobile PASS. No CREATE/replay or permission changes."
+  "manifest": "ops/editorial-manifests/solar-real-savings-wp68-20261225-v1.json",
+  "activation_revision": 82,
+  "notice": "REV82 exact existing WP68: replace unsupported conflicting savings promises with Czech invoice/usage, import/export and battery-loss models; original title/canonical, two first-party photos and two disclosed E.ON lead CTAs retained. No CREATE/replay or guard changes. Native manifest/HTML and actual mobile preview pass."
 }
