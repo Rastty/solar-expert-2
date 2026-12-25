@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-panel-lifetime-wp445-20261225-v1.json",
-  "activation_revision": 78,
-  "notice": "REV78 exact existing WP445 body-only. Model-specific EU Trina product/power warranty example, safe maintenance and replacement decision, no rooftop DIY or universal performance claims. Preserve title/category2/feature22 and original image/video/category links plus two disclosed E.ON leads. Actual native HTML/manifest and 320/390/1280 PASS. No CREATE/replay or permission changes."
+  "manifest": "ops/editorial-manifests/solar-apartment-sharing-wp359-20261225-v1.json",
+  "activation_revision": 79,
+  "notice": "REV79 exact existing WP359 body-only: current ERU/EDC sharing, HDS versus distribution, 15-minute concurrent model and separate export, SVJ readiness, no guaranteed tariff/saving. Preserve category2/feature337/title, site image, original external image source as link (duplicate embed unsafe), video as ordinary link/category and original two solar plus one heat-pump disclosed E.ON leads. Native manifest/HTML and actual mobile PASS. No CREATE/replay or permission changes."
 }
