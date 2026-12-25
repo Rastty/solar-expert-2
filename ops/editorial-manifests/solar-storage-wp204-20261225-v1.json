@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-storage-architecture-wp204-existing-20261225-v1",
+  "slug": "jak-funguje-solarni-uloziste",
+  "title": "Jak funguje solární úložiště?",
+  "excerpt": "Jak funguje úložiště fotovoltaiky, rozdíl AC a DC, model dostupné energie, zálohované okruhy a otázky k nabídce.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 204,
+  "expected_current_sha256": "d0c43b8ad508fdaa9f91fba6064e3a9572d6577a92faddb6b1e448511dd23808",
+  "expected_modified_gmt": "2023-07-28T14:05:54",
+  "source_commit": "5873f5ccf085badcd245b8410c86d61a098185bc",
+  "source_file": "content/rewrites/jak-funguje-solarni-uloziste.html",
+  "source_sha256": "245f8ea9c7ec40799aa5d8736ae29be94e74f6d318117ab74f15574b0b548997"
+}
