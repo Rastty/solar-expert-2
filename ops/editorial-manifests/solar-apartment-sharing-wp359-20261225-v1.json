@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-apartment-sharing-wp359-existing-20261225-v1",
+  "slug": "bytovy-dum-muze-vyuzit-solarni-panely-k-usporam-ci-k-prodeji-energie",
+  "title": "Bytový dům může využít solární panely k úsporám či k prodeji energie",
+  "excerpt": "Jak bytový dům využije přímou spotřebu, sdílení elektřiny a výkup přebytků: čtvrthodiny, HDS, registrace EDC a praktický postup pro SVJ.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 359,
+  "expected_current_sha256": "d38f8a757471f46a6baf26a9ddc409c95513ec87ae173d4d5c80c88402516541",
+  "expected_modified_gmt": "2023-08-08T17:47:04",
+  "source_commit": "c0f754134d6e2b47a072af0b6ef26fe59cc1112d",
+  "source_file": "content/rewrites/bytovy-dum-muze-vyuzit-solarni-panely-k-usporam-ci-k-prodeji-energie.html",
+  "source_sha256": "95ee98d857792a79c45ed32b71c21b5be535cd0e58332a4c3a7cb37eb53083cb"
+}
