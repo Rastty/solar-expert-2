@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-panel-materials-wp43-20261225-v1.json",
-  "activation_revision": 72,
-  "notice": "REV72 exact existing self-canonical WP43 update. Preserve title/category2/feature22/two original photos/video and three disclosed E.ON PV lead paths; preserve five old anchor IDs, consolidate existing duplicate right ID. Glass construction, material and qualified safety/weight buyer examples. Native validators and isolated 320/390/1280 PASS. Distinct from WP708/WP483 HOLD; no CREATE/replay or permission changes."
+  "manifest": "ops/editorial-manifests/solar-equipment-cost-wp92-20261225-v1.json",
+  "activation_revision": 73,
+  "notice": "REV73 exact existing WP92 body-only update. Correct old X-to-Y placeholder and false automatic backup statement, practical equal-scope quote and battery model. Preserve title/category2/feature53, all three unique photos (remove repeated identical image), original video and one disclosed E.ON PV lead. Native validators and isolated 320/390/1280 PASS. Distinct from WP708/WP483 HOLD; no CREATE/replay or permission changes."
 }
