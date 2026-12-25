@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-apartment-funding-wp363-20261225-v1.json",
-  "activation_revision": 80,
-  "notice": "REV80 exact existing WP363 body-only. Current NZU BD version valid 24 Jun 2026: 2023 call closed, interest-compensated loan not grant, C.3 limits and illustrative 20kWp/20kWh model, bank approval and vulnerability bonus distinction. Preserve title/category2/feature329, original site image/video ordinary link/category and two solar plus one heat-pump disclosed E.ON leads. Native manifest/HTML and actual mobile PASS. No CREATE/replay or permission changes."
+  "manifest": "ops/editorial-manifests/solar-panel-selection-wp145-20261225-v1.json",
+  "activation_revision": 81,
+  "notice": "REV81 exact existing WP145: correct DC/AC and Wp/efficiency, quantified hypothetical buyer comparisons, temperature and Voc/Isc safety, warranty limits. Preserve title/category2/feature146, original on-site image and original video as ordinary link, category and two disclosed E.ON lead CTAs. Native exact manifest/HTML and actual mobile PASS. No CREATE/replay or permission changes."
 }
