@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-home-appliance-power-wp1252-20261225-v1.json",
-  "activation_revision": 89,
-  "notice": "REV89 exact WP1252 household appliance solar and backup guide, preserve two photovoltaic inquiry paths, conditional heat-pump link, original photo and old educational video as safe plain link. Contextual links to verified existing monetized backup guide; hardcoded merchant affiliate tracking remains prohibited. Native HTML and manifest PASS, 320/390/1280 actual local browser layout PASS. One guarded existing update, no replay or guard changes."
+  "manifest": "ops/editorial-manifests/solar-offgrid-tiny-home-wp1236-20261225-v1.json",
+  "activation_revision": 90,
+  "notice": "REV90 exact WP1236 off-grid tiny home guide. Preserve original two conditional photovoltaic inquiry paths, conditional heat-pump link, photo and original educational video as safe plain link. Verified Builder/Quote Checker and existing monetized battery offers via contextual links; no hardcoded merchant tracking. Native HTML and manifest PASS, 320/390/1280 actual browser PASS. One guarded existing update, no replay or gate changes."
 }
