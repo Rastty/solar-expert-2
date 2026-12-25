@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-flat-roof-purchase-wp653-20261225-v1.json",
-  "activation_revision": 84,
-  "notice": "REV84 exact WP653: correct Czech solar orientation, distinguish total rooftop generation and unit yield, use clearly hypothetical model, preserve original photo and linked video, two disclosed existing lead CTAs. Four two-column tables; 320/390/1280 layout pass. No CREATE/replay or guard changes."
+  "manifest": "ops/editorial-manifests/solar-mini-ups-router-ont-20261225-v1.json",
+  "activation_revision": 85,
+  "notice": "REV85 SE-003 exact new router/ONT mini UPS decision guide. Authenticated post and page exact slug absent. Primary APC/Eaton docs, model Wh and safety, 3 tables, observed 320/390/1280 layout pass. Merge only after existing rolling CREATE window 25 Dec 12:31:15Z, one guarded POST, exact source and public readback. No replay or guard changes."
 }
