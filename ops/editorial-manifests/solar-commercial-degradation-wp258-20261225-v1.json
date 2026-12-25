@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-commercial-degradation-wp258-existing-20261225-v1",
+  "slug": "degradace-komercnich-solarnich-panelu",
+  "title": "Degradace komerčních solárních panelů",
+  "excerpt": "Jak rozlišit degradaci panelů od počasí a výpadků, číst výkonové záruky, modelovat 25 let výroby a připravit důkazy pro servis.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 258,
+  "expected_current_sha256": "cf26ea1d02660c75672652366eb688f36a9d7d1d5550d4beda48c225b8dadb9c",
+  "expected_modified_gmt": "2023-08-07T12:51:23",
+  "source_commit": "717fddd256b31c04185bb86995d6c35f34a81318",
+  "source_file": "content/rewrites/degradace-komercnich-solarnich-panelu.html",
+  "source_sha256": "4294afe3c9c4c38ec9f3c837d4c9f1841ef87c36aae6dec2be446f35f516b879"
+}
