@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-commercial-benefits-wp400-20261225-v1.json",
-  "activation_revision": 69,
-  "notice": "REV69 distinct existing self-canonical WP400 body-only; preserve title/category2/feature401/original photo/video/two disclosed E.ON routes. Prior WP708 REV68 is NOT replayed. Native validators and isolated 320/390/1280 PASS. No CREATE, permission change, replay or bypass."
+  "manifest": "ops/editorial-manifests/solar-pv-thermal-wp90-20261225-v1.json",
+  "activation_revision": 70,
+  "notice": "REV70 exact self-canonical WP90 body-only correction of conflicting technology definitions. Keep original title/category2/feature53/three photos/video/one disclosed E.ON route. PV vs thermal vs PVT and equal-service hot-water model; protected related pages not touched. Native validators and isolated 320/390/1280 PASS. No CREATE/replay or permission changes."
 }
