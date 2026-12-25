@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-mini-ups-router-ont-20261225-v1.json",
-  "activation_revision": 85,
-  "notice": "REV85 SE-003 exact new router/ONT mini UPS decision guide. Authenticated post and page exact slug absent. Primary APC/Eaton docs, model Wh and safety, 3 tables, observed 320/390/1280 layout pass. Merge only after existing rolling CREATE window 25 Dec 12:31:15Z, one guarded POST, exact source and public readback. No replay or guard changes."
+  "manifest": "ops/editorial-manifests/solar-winter-yield-wp356-20261225-v1.json",
+  "activation_revision": 86,
+  "notice": "REV86 exact existing WP356 winter energy balance, cold Voc safety and battery decision guide. Preserve original body sections, links and title; add two responsive tables, public Solar Expert Short and two existing monetized buyer guides. Native HTML/manifest and mobile validation passed; one guarded write, exact authenticated source and public readback. No replay or guard changes."
 }
