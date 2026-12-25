@@ -34,7 +34,8 @@ def snapshot(*, ctek: bool = False) -> dict:
         "site": "solar-expert.cz",
         "purpose": ("ctek_mxs5_read_only_post_create_preflight" if ctek else "starlink_mini_read_only_post_create_preflight"),
         "status": "unknown_or_transport",
-        "rolling_24h_posts_clear_at_snapshot": False,
+        "rolling_24h_posts_clear_at_snapshot": False,  # legacy key: combined quota gate
+        "new_post_quota_clear_at_snapshot": False,
         "target_slug_absent_at_snapshot": False,
         "editor_capabilities_verified": False,
         "same_github_writer_concurrency": "solar-editorial-wp-single-writer",
@@ -126,19 +127,22 @@ def snapshot(*, ctek: bool = False) -> dict:
                     result["status"] = "blocked_related_ctek_" + kind
                     return result
 
-        # Reuse the production publisher's exact UTC cutoff/parsing and
+        # Reuse the production publisher's exact rolling UTC / Prague-day quota and
         # complete pagination; never invent a second weaker time gate.
         if ctek:
             result["safe_phase"] = "rolling_24h"
         try:
             e.recent_posts_gate()
         except e.Blocked as exc:
-            if str(exc) == "A published WordPress post exists within the last 24h UTC; stop":
+            if str(exc) == "Rolling 24h UTC new-post quota exhausted; stop":
                 result["status"] = "blocked_rolling_24h_post"
+            elif str(exc) == "Europe/Prague calendar-day new-post quota exhausted; stop":
+                result["status"] = "blocked_prague_day_quota"
             else:
                 result["status"] = "unknown_or_transport"
             return result
         result["rolling_24h_posts_clear_at_snapshot"] = True
+        result["new_post_quota_clear_at_snapshot"] = True
         result["status"] = "clear_read_only_snapshot"
         if ctek:
             result["candidate_clear_at_snapshot"] = True
@@ -166,3 +170,4 @@ if __name__ == "__main__":
     if sys.argv[1:] not in ([], ["--ctek"]):
         raise SystemExit("Unsupported read-only scope")
     raise SystemExit(main(ctek=sys.argv[1:] == ["--ctek"]))
+

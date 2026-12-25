@@ -69,9 +69,16 @@ def main():
         posts=inventory("posts")
         pages=inventory("pages")
         now=datetime.now(timezone.utc)
-        newest=max((e.parse_wp_gmt_utc(row["date_gmt"]) for row in posts),default=None)
-        report.update(status="reviewed",observed_at_utc=now.isoformat(),published_posts=len(posts),published_pages=len(pages),latest_post_utc=newest.isoformat() if newest else None,earliest_rolling_window_utc=(newest+timedelta(hours=24,seconds=1)).isoformat() if newest else None,rolling_window_open=newest is None or now-newest>timedelta(hours=24),candidates=[])
-        # Run the identical UTC window check used by the guarded publisher.
+        stamps=sorted((e.parse_wp_gmt_utc(row["date_gmt"]) for row in posts), reverse=True)
+        newest=stamps[0] if stamps else None
+        rolling_count=sum(stamp>=now-timedelta(hours=24) for stamp in stamps)
+        prague_today=now.astimezone(e.ZoneInfo("Europe/Prague")).date()
+        day_count=sum(stamp.astimezone(e.ZoneInfo("Europe/Prague")).date()==prague_today for stamp in stamps)
+        # Informational estimates only; the publisher gate below is authoritative.
+        quota=e.NEW_POST_LIMIT
+        earliest_rolling=(stamps[quota-1]+timedelta(hours=24,seconds=1)) if rolling_count>=quota else None
+        report.update(status="reviewed",observed_at_utc=now.isoformat(),published_posts=len(posts),published_pages=len(pages),latest_post_utc=newest.isoformat() if newest else None,earliest_rolling_window_utc=earliest_rolling.isoformat() if earliest_rolling else None,rolling_window_open=rolling_count<quota,rolling_24h_published=rolling_count,prague_date=prague_today.isoformat(),prague_day_published=day_count,new_post_limit=quota,candidates=[])
+        # Run the identical rolling / Prague-day quota check used by the guarded publisher.
         # The inventory date is informative; this explicit gate fails closed.
         report["publisher_rolling_gate"]="blocked"
         try:
@@ -149,7 +156,7 @@ def main():
                 row["public_status"]="unavailable"
                 row["public_error_type"]=type(exc).__name__
             report["existing_balcony"].append(row)
-        report["note"]="Related title matches are review candidates, not a proof of duplicate or absence. Fresh existing publisher rolling window and exact authenticated checks remain mandatory."
+        report["note"]="Related title matches are review candidates, not a proof of duplicate or absence. Fresh existing publisher quota and exact authenticated checks remain mandatory."
     except Exception as exc:
         report={"status":"unavailable","error_type":type(exc).__name__,"wordpress_writes":0,"review_only":True}
     path=Path("artifacts/editorial-queue-review.json")
@@ -160,3 +167,4 @@ def main():
 
 if __name__=="__main__":
     main()
+

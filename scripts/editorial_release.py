@@ -20,6 +20,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 from urllib import error, parse, request
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTROL = ROOT / "ops/editorial-release.json"
@@ -29,6 +30,8 @@ SITE = "https://solar-expert.cz"
 REPO = "Rastty/solar-expert-2"
 KINDS = {"post_create", "post_update", "post_append"}
 MAX_BODY = 90000
+# Reviewed editorial policy: per-site maximum, not a bulk-write authorization.
+NEW_POST_LIMIT = 5
 SVJ_EON_URL = "https://www.eon.cz/domacnosti/usporne-technologie/fotovoltaika-pro-svj/"
 SVJ_POST_ID = 377
 SVJ_SLUG = "navratnost-fotovoltaicke-elektrarny-v-bytovem-dome"
@@ -581,7 +584,7 @@ def parse_wp_local_date(value: object) -> datetime:
 
 
 def recent_posts_gate(*, now_utc: datetime | None = None) -> None:
-    """Fail closed on any published post in the rolling 24h UTC window.
+    """Fail closed when either new-post quota is exhausted (rolling UTC 24h / Prague day).
 
     Do NOT use WP REST 'after': some WP versions interpret its timezone-less
     filter against post.date in the *site-local* timezone. Instead page the
@@ -595,10 +598,15 @@ def recent_posts_gate(*, now_utc: datetime | None = None) -> None:
             "Publishing clock must be UTC-offset aware")
     now = now.astimezone(timezone.utc)
     cutoff = now - timedelta(hours=24)
+    prague_midnight = now.astimezone(ZoneInfo("Europe/Prague")).replace(
+        hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
+    # On a 25-hour Prague day the local-day bound can be earlier than 24h.
+    earliest_cutoff = min(cutoff, prague_midnight)
+    rolling_count = day_count = 0
     # WordPress sorts by local 'date', not by date_gmt. A local timestamp older
     # than UTC cutoff MINUS 14h cannot represent a newer UTC post for any
     # ordinary timezone (even with a DST shift); only then may paging stop.
-    conservative_local_stop = cutoff.replace(tzinfo=None) - timedelta(hours=14)
+    conservative_local_stop = earliest_cutoff.replace(tzinfo=None) - timedelta(hours=14)
     prev_local: datetime | None = None
     pages = 0
     for page in range(1, 31):
@@ -619,8 +627,15 @@ def recent_posts_gate(*, now_utc: datetime | None = None) -> None:
             require(prev_local is None or local <= prev_local,
                     "WordPress published date sorting drifted across pages")
             prev_local = local
-            require(stamp < cutoff,
-                    "A published WordPress post exists within the last 24h UTC; stop")
+            require(stamp <= now, "Published WordPress post has a future UTC date; stop")
+            if stamp >= cutoff:
+                rolling_count += 1
+            if stamp >= prague_midnight:
+                day_count += 1
+            require(rolling_count < NEW_POST_LIMIT,
+                    "Rolling 24h UTC new-post quota exhausted; stop")
+            require(day_count < NEW_POST_LIMIT,
+                    "Europe/Prague calendar-day new-post quota exhausted; stop")
         if len(rows) < 100:
             return  # reached final complete page, including an empty site
         if prev_local is not None and prev_local < conservative_local_stop:
@@ -919,3 +934,4 @@ if __name__ == "__main__":
             pass
         print("SOLAR_EDITORIAL_BLOCKED " + type(exc).__name__, file=sys.stderr)
         sys.exit(2)
+

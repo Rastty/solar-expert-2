@@ -37,6 +37,7 @@ class TestReadiness(unittest.TestCase):
             data = probe.snapshot()
         self.assertEqual(data["status"], "clear_read_only_snapshot")
         self.assertTrue(data["rolling_24h_posts_clear_at_snapshot"])
+        self.assertTrue(data["new_post_quota_clear_at_snapshot"])
         self.assertTrue(data["target_slug_absent_at_snapshot"])
         self.assertTrue(data["editor_capabilities_verified"])
         self.assertFalse(data["other_wordpress_writers_absence_proven"])
@@ -46,14 +47,25 @@ class TestReadiness(unittest.TestCase):
         self.assertEqual(len(self.methods), 4)
         gate.assert_called_once_with()
 
-    def test_recent_post_blocks_but_never_attempts_a_publish(self):
+    def test_rolling_quota_blocks_but_never_attempts_a_publish(self):
         with patch.object(release, "wp", side_effect=self.wp), \
              patch.object(release, "recent_posts_gate", side_effect=release.Blocked(
-                 "A published WordPress post exists within the last 24h UTC; stop")):
+                 "Rolling 24h UTC new-post quota exhausted; stop")):
             data = probe.snapshot()
         self.assertEqual(data["status"], "blocked_rolling_24h_post")
         self.assertFalse(data["rolling_24h_posts_clear_at_snapshot"])
         self.assertFalse(data["publish_authorized"])
+
+    def test_prague_day_quota_blocks_but_never_attempts_a_publish(self):
+        with patch.object(release, "wp", side_effect=self.wp), \
+             patch.object(release, "recent_posts_gate", side_effect=release.Blocked(
+                 "Europe/Prague calendar-day new-post quota exhausted; stop")):
+            data = probe.snapshot()
+        self.assertEqual(data["status"], "blocked_prague_day_quota")
+        self.assertFalse(data["new_post_quota_clear_at_snapshot"])
+        self.assertFalse(data["rolling_24h_posts_clear_at_snapshot"])
+        self.assertFalse(data["publish_authorized"])
+        self.assertEqual(data["writes"], 0)
 
     def test_unverifiable_pagination_fails_closed(self):
         with patch.object(release, "wp", side_effect=self.wp), \
@@ -157,3 +169,4 @@ class TestReadiness(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

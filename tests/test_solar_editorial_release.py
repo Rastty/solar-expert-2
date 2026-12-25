@@ -108,8 +108,8 @@ class FakeWordPress:
                     return self.recent_pages.get(page, [])
                 if self.recently_published:
                     recent = (datetime.now(timezone.utc) - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%S")
-                    return [{"id": 9, "date": recent,
-                             "date_gmt": recent, "status": "publish"}]
+                    return [{"id": 9 + i, "date": recent,
+                             "date_gmt": recent, "status": "publish"} for i in range(5)]
                 return []
             if route.startswith("/wp/v2/posts/"):
                 if self.record is None:
@@ -223,7 +223,7 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual(wp.posts, 0)
         self.assertFalse(self.backup.exists())
 
-    def test_recent_new_post_rejects_another_creating_post(self):
+    def test_five_recent_new_posts_reject_sixth_create(self):
         wp = FakeWordPress(recently_published=True)
         with patch.object(e, "github_source", return_value=self.html), patch.object(e, "wp", new=wp):
             with self.assertRaises(e.Blocked):
@@ -240,7 +240,7 @@ class PublisherTests(unittest.TestCase):
     def test_cet_24h_utc_boundary_does_not_use_local_after_filter(self):
         now = datetime(2026, 11, 7, 17, 0, tzinfo=timezone.utc)
         recent = self.wp_row(99, "2026-11-06T17:30:00", "2026-11-06T18:30:00")
-        wp = FakeWordPress(recent_pages={1: [recent]})
+        wp = FakeWordPress(recent_pages={1: [dict(recent, id=100 + i) for i in range(5)]})
         with patch.object(e, "wp", new=wp), self.assertRaises(e.Blocked):
             e.recent_posts_gate(now_utc=now)
         self.assertEqual(wp.recent_get_pages, [1])
@@ -253,19 +253,19 @@ class PublisherTests(unittest.TestCase):
     def test_cest_24h_utc_boundary_does_not_miss_earlier_local_day(self):
         now = datetime(2026, 7, 11, 12, 0, tzinfo=timezone.utc)
         recent = self.wp_row(88, "2026-07-10T12:30:00", "2026-07-10T14:30:00")
-        wp = FakeWordPress(recent_pages={1: [recent]})
+        wp = FakeWordPress(recent_pages={1: [dict(recent, id=100 + i) for i in range(5)]})
         with patch.object(e, "wp", new=wp), self.assertRaises(e.Blocked):
             e.recent_posts_gate(now_utc=now)
         old = self.wp_row(88, "2026-07-10T11:30:00", "2026-07-10T13:30:00")
         with patch.object(e, "wp", new=FakeWordPress(recent_pages={1: [old]})):
             e.recent_posts_gate(now_utc=now)
 
-    def test_autumn_dst_backshift_does_not_open_second_publication_slot(self):
+    def test_autumn_dst_backshift_does_not_open_sixth_publication_slot(self):
         # Prague jumps from +02:00 to +01:00 on 2026-10-25.
         # The comparisons must depend ONLY on UTC date_gmt.
         now = datetime(2026, 10, 25, 1, 30, tzinfo=timezone.utc)
         recent = self.wp_row(77, "2026-10-24T01:45:00", "2026-10-24T03:45:00")
-        with patch.object(e, "wp", new=FakeWordPress(recent_pages={1: [recent]})), self.assertRaises(e.Blocked):
+        with patch.object(e, "wp", new=FakeWordPress(recent_pages={1: [dict(recent, id=100 + i) for i in range(5)]})), self.assertRaises(e.Blocked):
             e.recent_posts_gate(now_utc=now)
         old = self.wp_row(77, "2026-10-24T01:00:00", "2026-10-24T03:00:00")
         with patch.object(e, "wp", new=FakeWordPress(recent_pages={1: [old]})):
@@ -321,6 +321,38 @@ class PublisherTests(unittest.TestCase):
         with patch.object(e, "wp", new=wp), self.assertRaises(e.Blocked):
             e.recent_posts_gate(now_utc=now)
         self.assertEqual(wp.recent_get_pages[-1], 30)
+
+    def test_four_recent_posts_allow_only_one_more(self):
+        now = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
+        rows = [self.wp_row(i + 1, "2026-12-20T11:00:00",
+                            "2026-12-20T12:00:00") for i in range(5)]
+        with patch.object(e, "wp", new=FakeWordPress(recent_pages={1: rows[:4]})):
+            e.recent_posts_gate(now_utc=now)
+        with patch.object(e, "wp", new=FakeWordPress(recent_pages={1: rows})), self.assertRaises(e.Blocked):
+            e.recent_posts_gate(now_utc=now)
+
+    def test_prague_25h_day_blocks_when_rolling_window_has_only_four(self):
+        now = datetime(2026, 10, 25, 22, 30, tzinfo=timezone.utc)
+        rows = [self.wp_row(i + 1, "2026-10-25T18:00:00",
+                            "2026-10-25T19:00:00") for i in range(4)]
+        early = self.wp_row(5, "2026-10-24T22:15:00", "2026-10-25T00:15:00")
+        with patch.object(e, "wp", new=FakeWordPress(recent_pages={1: rows})):
+            e.recent_posts_gate(now_utc=now)
+        with patch.object(e, "wp", new=FakeWordPress(recent_pages={1: rows + [early]})), self.assertRaisesRegex(e.Blocked, "calendar-day"):
+            e.recent_posts_gate(now_utc=now)
+
+    def test_rolling_limit_straddles_prague_midnight(self):
+        now = datetime(2026, 12, 20, 0, 10, tzinfo=timezone.utc)
+        rows = [self.wp_row(i + 1, "2026-12-19T20:00:00",
+                            "2026-12-19T21:00:00") for i in range(5)]
+        with patch.object(e, "wp", new=FakeWordPress(recent_pages={1: rows})), self.assertRaisesRegex(e.Blocked, "Rolling"):
+            e.recent_posts_gate(now_utc=now)
+
+    def test_future_date_blocks_even_when_quota_is_not_full(self):
+        now = datetime(2026, 12, 20, 10, 0, tzinfo=timezone.utc)
+        row = self.wp_row(1, "2026-12-20T10:01:00", "2026-12-20T11:01:00")
+        with patch.object(e, "wp", new=FakeWordPress(recent_pages={1: [row]})), self.assertRaisesRegex(e.Blocked, "future UTC"):
+            e.recent_posts_gate(now_utc=now)
 
     def test_existing_post_requires_exact_hash_and_modified_before_an_edit(self):
         m = manifest(self.html, kind="post_update")
@@ -781,3 +813,4 @@ class ReadTransportRetry(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
