@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-mono-poly-wp352-20261225-v1.json",
-  "activation_revision": 71,
-  "notice": "REV71 exact existing self-canonical WP352 update. Preserve title/category2/feature78/original image/video and two PV plus one heat-pump disclosed lead paths. Practical area, price, temperature and old-module replacement comparisons; hypothetical calculations, native validators and isolated 320/390/1280 PASS. Distinct from WP708 HOLD; no CREATE/replay or permission changes."
+  "manifest": "ops/editorial-manifests/solar-panel-materials-wp43-20261225-v1.json",
+  "activation_revision": 72,
+  "notice": "REV72 exact existing self-canonical WP43 update. Preserve title/category2/feature22/two original photos/video and three disclosed E.ON PV lead paths; preserve five old anchor IDs, consolidate existing duplicate right ID. Glass construction, material and qualified safety/weight buyer examples. Native validators and isolated 320/390/1280 PASS. Distinct from WP708/WP483 HOLD; no CREATE/replay or permission changes."
 }
