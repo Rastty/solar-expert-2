@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-ev-surplus-wp1257-20261225-v1.json",
-  "activation_revision": 92,
-  "notice": "REV92 exact WP1257 existing update. Correct unsupported universal 10–15 kWp minimum; manufacturer-based phase switching, modelled distance and cost, buyer checklist. Preserve original conditional FVE/heat pump links and original image/video as plain link. Native HTML and manifest PASS, 320/390/1280 actual browser PASS. One guarded write, no replay or gate changes."
+  "manifest": "ops/editorial-manifests/solar-troubleshooting-wp1284-20261225-v1.json",
+  "activation_revision": 93,
+  "notice": "REV93 exact WP1284. Replace generic reset/replacement advice with non-invasive troubleshooting, manufacturer-specific Fronius and Victron evidence, energy models and service checklist. Preserve original conditional FVE/heat-pump leads, photo and original video link. Native validation and 320/390/1280 preview PASS. One guarded write, no replay or gate changes."
 }
