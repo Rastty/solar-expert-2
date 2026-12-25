@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-ev-surplus-wp1257-20261225-v1",
+  "slug": "solarni-panely-a-nabijeni-elektromobilu-synergie",
+  "title": "Solární panely a nabíjení elektromobilů: synergie",
+  "excerpt": "Jak nabíjet elektromobil z přebytků fotovoltaiky? Minimum jedné a tří fází, výpočet kilometrů, výběr wallboxu a model návratnosti.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1257,
+  "expected_current_sha256": "00c339ecebf5895d4a2775c7b8d9eadcfac6bfe0d6c640433a56c2c8ca326013",
+  "expected_modified_gmt": "2025-08-13T00:38:19",
+  "source_commit": "8a8275efabc41f204423a7617d3fb5a00b089f8f",
+  "source_file": "content/rewrites/solarni-panely-a-nabijeni-elektromobilu-synergie.html",
+  "source_sha256": "bd517d4b1c41e8ce2c921e7420eaeba0d9a9a2f0f3a151fa0617194fb7d9ed7d"
+}
