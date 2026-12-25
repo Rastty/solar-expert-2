@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-supplier-redflags-wp169-20261225-v1.json",
-  "activation_revision": 65,
-  "notice": "REV65 exact self-canonical WP169 body-only Czech supplier contract red flags guide; preserve original title/category2/feature170, original photo, two disclosed FVE leads and direct original video link. Native validators and isolated 320/390/1280 QA PASS. WP474 calculator protected, not touched. No CREATE, permission change, replay or bypass."
+  "manifest": "ops/editorial-manifests/solar-commercial-degradation-wp258-20261225-v1.json",
+  "activation_revision": 66,
+  "notice": "REV66 exact self-canonical WP258 body-only commercial PV degradation; preserve title/category2/feature259/photo/original video link/two disclosed E.ON leads. Native validators and isolated 320/390/1280 QA PASS. No CREATE, permission change, replay or bypass."
 }
