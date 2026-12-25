@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-ground-garden-wp708-20261225-v1.json",
-  "activation_revision": 68,
-  "notice": "REV68 exact self-canonical WP708 body-only garden PV; preserve title/category2/feature660/two original photos/video and three disclosed E.ON routes, including distinct heating offer. Native validators and isolated 320/390/1280 PASS. No CREATE, permission change, replay or bypass."
+  "manifest": "ops/editorial-manifests/solar-commercial-benefits-wp400-20261225-v1.json",
+  "activation_revision": 69,
+  "notice": "REV69 distinct existing self-canonical WP400 body-only; preserve title/category2/feature401/original photo/video/two disclosed E.ON routes. Prior WP708 REV68 is NOT replayed. Native validators and isolated 320/390/1280 PASS. No CREATE, permission change, replay or bypass."
 }
