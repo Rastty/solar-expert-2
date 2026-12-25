@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-commercial-degradation-wp258-20261225-v1.json",
-  "activation_revision": 66,
-  "notice": "REV66 exact self-canonical WP258 body-only commercial PV degradation; preserve title/category2/feature259/photo/original video link/two disclosed E.ON leads. Native validators and isolated 320/390/1280 QA PASS. No CREATE, permission change, replay or bypass."
+  "manifest": "ops/editorial-manifests/solar-storage-wp204-20261225-v1.json",
+  "activation_revision": 67,
+  "notice": "REV67 exact self-canonical WP204 body-only solar storage architecture; preserve title/categories3,2/feature205/two original video links/two disclosed E.ON leads. Native validators and isolated 320/390/1280 PASS. No CREATE, permission change, replay or bypass."
 }
