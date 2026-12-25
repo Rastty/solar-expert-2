@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-orientation-wp1285-20261225-v1.json",
-  "activation_revision": 94,
-  "notice": "REV94 exact WP1285. Compare east/west/south with labelled buyer energy and economic models, manufacturer and PVGIS methods. Preserve conditional FVE/heat-pump leads, photo and original video link. Native validation and 320/390/1280 preview PASS. One guarded write; no replay or gate changes."
+  "manifest": "ops/editorial-manifests/solar-snow-cover-wp1225-20261225-v1.json",
+  "activation_revision": 95,
+  "notice": "REV95 exact independent WP1225; snow cover energy and economics, safe remote diagnosis, test vs design loads, preserve original conditional FVE/heat-pump leads, photo and video. Native validations and mobile 320/390/1280 PASS. One guarded write, no replay, no gate changes."
 }
