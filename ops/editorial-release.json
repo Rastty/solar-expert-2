@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-apartment-sharing-wp359-20261225-v1.json",
-  "activation_revision": 79,
-  "notice": "REV79 exact existing WP359 body-only: current ERU/EDC sharing, HDS versus distribution, 15-minute concurrent model and separate export, SVJ readiness, no guaranteed tariff/saving. Preserve category2/feature337/title, site image, original external image source as link (duplicate embed unsafe), video as ordinary link/category and original two solar plus one heat-pump disclosed E.ON leads. Native manifest/HTML and actual mobile PASS. No CREATE/replay or permission changes."
+  "manifest": "ops/editorial-manifests/solar-apartment-funding-wp363-20261225-v1.json",
+  "activation_revision": 80,
+  "notice": "REV80 exact existing WP363 body-only. Current NZU BD version valid 24 Jun 2026: 2023 call closed, interest-compensated loan not grant, C.3 limits and illustrative 20kWp/20kWh model, bank approval and vulnerability bonus distinction. Preserve title/category2/feature329, original site image/video ordinary link/category and two solar plus one heat-pump disclosed E.ON leads. Native manifest/HTML and actual mobile PASS. No CREATE/replay or permission changes."
 }
