@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-real-savings-wp68-existing-20261225-v1",
+  "slug": "opravdu-vam-solarni-panely-usetri-penize",
+  "title": "Opravdu vám solární panely ušetří peníze?",
+  "excerpt": "Spočítejte skutečnou roční úsporu fotovoltaiky podle vyúčtování, vlastní spotřeby a přetoků. Modely dvou domácností, ztráty baterie a kontrola nabídky.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 68,
+  "expected_current_sha256": "1dcd83ee52bafe1289597469cd7754c8d4c923e69413d80ba99e10895aafc7cf",
+  "expected_modified_gmt": "2023-07-26T15:11:51",
+  "source_commit": "699869e9eb3d00f94bebc1ed3bea29fa97e02da0",
+  "source_file": "content/rewrites/opravdu-vam-solarni-panely-usetri-penize.html",
+  "source_sha256": "97aae71b78e75167881616f429b0999f4f26e993206dcd42fe2d60cc9b04ad6f"
+}
