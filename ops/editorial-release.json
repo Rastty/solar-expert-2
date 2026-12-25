@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-orientation-wp336-20261225-v1.json",
-  "activation_revision": 76,
-  "notice": "REV76 exact existing WP336 body-only. Correct unsupported fixed tilt/orientation percentages and tracker recommendation; PVGIS documented sign conventions, hypothetical 15200 vs 17000 CZK not live simulation; time-profile, shade, qualified design. Preserve exact title/category2/feature337, original photo/video, two disclosed E.ON leads. Native source and manifest plus actual 320/390/1280 PASS. Distinct from WP708/WP483 HOLD; no CREATE/replay or permission changes."
+  "manifest": "ops/editorial-manifests/solar-panel-sizing-wp459-20261225-v1.json",
+  "activation_revision": 77,
+  "notice": "REV77 exact existing WP459 body-only. Correct kW/kWh/Wp formula and inverted sun-hour calculation; annual 4000 kWh hypothetical 900/1000/1100 specific-yield, day 3kWh with illustrative losses, count/area, no live PVGIS; separate grid sizing, off-grid, backup, qualified Voc/Isc safety. Preserve title/category2/feature22 and four original images, original video ordinary link, category and two disclosed E.ON leads. Actual native HTML/manifest and 320/390/1280 PASS. No CREATE/replay or permission changes."
 }
