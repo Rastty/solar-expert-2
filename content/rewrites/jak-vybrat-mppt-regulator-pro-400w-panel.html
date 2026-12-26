@@ -1,0 +1,97 @@
+<p class="se-lead"><strong>Máte solární panel 400 W a vybíráte MPPT regulátor pro 12V nebo 24V baterii?</strong> Samotný nápis „400 W“ nestačí. Rozhoduje napětí baterie, skutečné Voc a Isc panelu, nabíjecí proud regulátoru a možnost rozšíření. Níže najdete přímé srovnání konkrétních modelů Victron a postup, jak ověřit kompatibilitu ještě před nákupem.</p>
+
+<div class="se-note"><strong>Rychlá orientace pro jeden panel 400 W:</strong> U <strong>12 V</strong> je Victron SmartSolar 100/30 výkonově blízko jmenovité hodnotě (440 Wp při 12 V), model 100/50 nabízí větší rezervu. <strong>100/20 je pro 400 Wp na 12 V pod jmenovitým výkonem</strong> (290 Wp) a může omezovat výstup; není to automaticky vadný nebo nebezpečný návrh, ale je třeba zkontrolovat podmínky výrobce. U <strong>24 V</strong> má 100/20 jmenovitý FV výkon 580 Wp, takže jeden 400W panel může výkonově stačit, pokud vyhoví Voc, Isc a startovací Vmp. Bez parametrů panelu a baterie nejde žádný model označit za univerzálně vhodný.</div>
+
+<p><a class="se-btn se-btn-primary" href="/mppt-kalkulacka/">Zadat Voc, Vmp a výkon do MPPT kalkulačky →</a></p>
+
+<p><a class="se-btn se-btn-primary" href="https://youtu.be/rJ32JLnP6Ow">Přehrát video: srovnání Victron MPPT pro 400 Wp →</a></p>
+<p>Pokud již znáte napětí své baterie a technické údaje panelu, můžete přeskočit na <a href="https://solar-expert.cz/jak-vybrat-mppt-regulator-pro-400w-panel/#se-mppt-offer-title">nabídky konkrétních regulátorů a ověření cen níže</a>. Nejsou náhradou elektrického ověření; u každého modelu zkontrolujte přesnou obchodní variantu a cenu.</p>
+<div class="se-note"><strong>Co si chcete ujasnit?</strong> <ul><li><a href="https://solar-expert.cz/jak-vybrat-mppt-regulator-pro-400w-panel/#mppt-400-stitky">Mám panel a baterii: vyplnit čtyři údaje ze štítků</a></li><li><a href="https://solar-expert.cz/jak-vybrat-mppt-regulator-pro-400w-panel/#mppt-400-zima-leto">Chci ověřit napětí za zimy a v létě</a></li><li><a href="https://solar-expert.cz/jak-vybrat-mppt-regulator-pro-400w-panel/#mppt-400-priplatek">Chci rozhodnout, zda připlatit za 50 A</a></li></ul></div>
+
+<h2>Victron SmartSolar 100/20 vs 100/30 vs 100/50</h2>
+<p>Čísla 100/20 znamenají <strong>100 V maximální FV Voc</strong> a <strong>20 A jmenovitého nabíjecího proudu</strong>, nikoliv „panel s napětím 100 V“. Hodnoty v tabulce jsou specifikace výrobců pro příslušnou produktovou řadu, ne měření výkonu na naší instalaci.</p>
+<table>
+<thead><tr><th scope="col">Regulátor</th><th scope="col">Výstup a limity FV vstupu</th></tr></thead>
+<tbody>
+<tr><th scope="row">SmartSolar MPPT 100/20</th><td>Nabíjecí proud 20 A<br>Jmenovitý FV výkon: 290 Wp při 12 V, 580 Wp při 24 V<br>Max. Voc 100 V, max. Isc 20 A</td></tr>
+<tr><th scope="row">SmartSolar MPPT 100/30</th><td>Nabíjecí proud 30 A<br>Jmenovitý FV výkon: 440 Wp při 12 V, 880 Wp při 24 V<br>Max. Voc 100 V, max. Isc 35 A</td></tr>
+<tr><th scope="row">SmartSolar MPPT 100/50</th><td>Nabíjecí proud 50 A<br>Jmenovitý FV výkon: 700 Wp při 12 V, 1 400 Wp při 24 V<br>Max. Voc 100 V, max. Isc 60 A</td></tr>
+</tbody></table>
+<p><small>Zdroje parametrů: <a href="https://www.victronenergy.com/media/pg/Manual_SmartSolar_MPPT_75-10_up_to_100-20/en/technical-specifications.html" rel="nofollow noopener">Victron – MPPT 100/20</a> a <a href="https://www.victronenergy.com/media/pg/Manual_SmartSolar_MPPT_100-30__100-50/en/technical-specifications.html" rel="nofollow noopener">Victron – MPPT 100/30 a 100/50</a>. Isc je maximální zkratový proud solárního vstupu; při paralelním zapojení se proudy větví sčítají.</small></p>
+
+<h2>Proč se stejný 400W panel na 12 V a 24 V chová jinak</h2>
+<p>MPPT převádí výkon z napětí FV panelu na nabíjecí proud baterie. Pro rychlý odhad lze vydělit vstupní výkon typickým nabíjecím napětím: <strong>400 W / 14,4 V ≈ 27,8 A</strong> na 12V systému, ale <strong>400 W / 28,8 V ≈ 13,9 A</strong> na 24V systému. Jsou to idealizované odhady bez převodních ztrát a teplotních podmínek, nikoliv přesně garantované proudy.</p>
+<p>Právě proto může při jednom 400W panelu na 12 V dávat smysl 30A model, kdežto na 24 V může výkonově vyhovět 20A model. <strong>O finální kompatibilitě však rozhodují i napěťová a proudová maxima solárního vstupu.</strong> Naopak silnější regulátor neudělá z malého panelu více energie.</p>
+
+<h2>Co ověřit na štítku panelu před koupí</h2>
+<ol>
+<li><strong>Voc:</strong> napětí naprázdno při 25 °C. V zimě roste; vypočítejte cold Voc z teplotního koeficientu a minimální očekávané teploty. Součet Voc panelů v sérii musí zůstat pod absolutním FV limitem regulátoru.</li>
+<li><strong>Vmp:</strong> pracovní napětí panelu. Musí umožnit spolehlivý start i provoz nabíjení baterie, včetně poklesu Vmp u horkého modulu. U 24V baterie nemusí být libovolný „400W panel“ v létě napěťově vhodný.</li>
+<li><strong>Isc:</strong> zkratový proud a počet paralelních větví. Nepřekročte dovolený zkratový proud solárního vstupu a dimenzujte konektory, kabely a ochrany podle projektu.</li>
+<li><strong>Napětí baterie a chemie:</strong> ověřte 12/24/48 V podporované přesným modelem, nabíjecí profil LiFePO₄ a soulad s BMS.</li>
+<li><strong>Budoucí rozšíření:</strong> pokud přidáte druhý 400W panel, nové rozložení série/paralelně mění Voc, Isc i využitelný výkon. Nový návrh přepočítejte.</li>
+</ol>
+<p>Pomůže také náš původní průvodce <a href="/kolik-panelu-je-potreba-na-jeden-string/">kolik panelů patří do jednoho stringu</a> a <a href="/jak-zapojit-solarni-panely/">rozdíl mezi sérií a paralelním zapojením</a>.</p>
+
+<h2>Tři typické situace při výběru</h2>
+<h3>1. Chata, jedna FV deska 400 W a baterie 12 V</h3>
+<p>Uvažujte 100/30 jako <em>výkonového kandidáta</em> (440 Wp jmenovitě při 12 V). Levnější 100/20 má při 12 V jmenovitě 290 Wp; přebytečný FV výkon může být ořezán. Pokud připravujete rozšíření, 100/50 nabízí výkonovou rezervu, ale zůstává nutné ověřit skutečný Isc a Voc panelů.</p>
+<h3>2. Jeden 400W panel a bateriový systém 24 V</h3>
+<p>100/20 má výkonově rezervu vůči 400 Wp. Nejprve ale ověřte, zda jeho startovací a pracovní napětí odpovídají <strong>Vmp konkrétního panelu</strong>; pro 24V baterii může být panel s nízkým Vmp za horka problematický. Více amperů na štítku regulátoru tuto chybu nevyřeší.</p>
+<h3>3. Dva panely po 400 W</h3>
+<p>Celkem 800 Wp. Pro 12V baterii je 100/30 (440 Wp) silně pod výkonem pole a i 100/50 (700 Wp) může špičky omezit. Pro 24V baterii má 100/30 výkonovou kapacitu 880 Wp, avšak <strong>zapojení 2S může za mrazu překročit 100V Voc</strong> podle typu panelu; u 2P se zase sečte Isc. Nepoužívejte hotovou kombinaci bez elektrického ověření.</p>
+
+<div class="se-note">
+<strong>Chcete už konkrétní produkt a obchod?</strong> <a href="/mppt-kalkulacka/">MPPT kalkulačka</a> zkontroluje výkon panelů, požadovaný nabíjecí proud baterie a napěťové okno Voc/Vmp; poté nabídne odpovídající modely a evidované obchody včetně nezávislého VSelektro. <strong>Pozor: současná veřejná kalkulačka zatím automaticky neověřuje Isc panelů ani počet paralelních stringů.</strong> Isc z datasheetu panelu a maximální vstupní Isc regulátoru ověřte samostatně před nákupem. <strong>Nedoporučujeme regulátor jen podle výše provize.</strong> Ceny jsou datované orientační snapshoty; finální parametry a sklad ověřte na stránce prodejce.
+</div>
+
+<h2 id="mppt-400-stitky">Před výběrem: čtyři údaje, které si zapište</h2>
+<p>Údaj 400 Wp pochází ze standardizovaných zkušebních podmínek panelu. Pro návrh regulátoru ale potřebujete znát nejen maximum ve wattech, nýbrž i to, jak panel dodává proud a napětí. Dva stejně výkonné panely nemusí být vzájemně zaměnitelné. Uvažujete-li například běžný pevný panel na chatu a podobně výkonný skládací panel k přenosné stanici, může být rozdílné napětí, konektor i maximální proud. Přenášet závěr z jednoho systému na druhý bez štítkových údajů je chyba.</p>
+<table><thead><tr><th scope="col">Údaj</th><th scope="col">Co z něj rozhodnete</th></tr></thead><tbody>
+<tr><th scope="row">Voc při STC a jeho teplotní koeficient</th><td>Napětí naprázdno v nejchladnější očekávaný den. Porovnejte s nejvyšším povoleným napětím regulátoru.</td></tr>
+<tr><th scope="row">Vmp při STC a údaj o napětí za tepla</th><td>Jestli při reálném napětí baterie existuje prostor pro zahájení i pokračování nabíjení.</td></tr>
+<tr><th scope="row">Isc a Imp panelu</th><td>Rozlišujte limit zkratového proudu na vstupu od pracovního proudu; při paralelních větvích posuzujte jejich součet.</td></tr>
+<tr><th scope="row">Napětí nabíjení baterie a povolený nabíjecí proud</th><td>Potřebný proud na výstupu MPPT a omezení baterie, BMS, případně současných nabíječů.</td></tr>
+</tbody></table>
+<p>Pokud nakupujete nový regulátor ke stávající baterii, zjistěte nejprve její přesnou chemii, napěťový rozsah a nejvyšší dovolený nabíjecí proud. Označení 100 Ah není proudový limit. U LiFePO₄ může BMS omezit nebo zakázat nabíjení podle teploty; u olověného akumulátoru se vhodný nabíjecí profil řídí konkrétním výrobcem. Je-li baterie připojena ještě k síťové nebo automobilové nabíječce, neposuzujte každý zdroj izolovaně. Regulátor navíc musí umožnit nastavení odpovídající použité baterii. Když neznáte přesný typ článků nebo limity BMS, nejprve doplňte podklady a teprve potom objednávejte.</p>
+
+<h2 id="mppt-400-zima-leto">Dva výpočty, které odhalí špatnou kombinaci</h2>
+<p>Uvažujme záměrně modelový panel s výkonem 400 Wp, Voc 41 V, Vmp 34 V, Isc 12,5 A a koeficientem Voc −0,28 % na °C. Nejde o specifikaci konkrétního výrobku ani o nabídku. Hodnoty slouží pouze k ukázce postupu; zadejte vlastní štítkové hodnoty do kalkulačky a před instalací je nechte posoudit odborníkem.</p>
+<h3>1. Napětí naprázdno při −15 °C</h3>
+<p>Rozdíl mezi 25 °C a zvolenou minimální teplotou je 40 °C. Při zadaném koeficientu se odhad Voc jednoho panelu zvýší o 11,2 %, tedy 41 × 1,112 = 45,59 V. U dvou těchto modelových panelů v sérii vychází 91,18 V. To je pod absolutním vstupním limitem 100 V, ale ještě to nedokládá bezpečnou konfiguraci: musíte zohlednit toleranci panelu, skutečnou minimální teplotu článků a potřebnou návrhovou rezervu. Jiný panel s Voc 50 V při stejném koeficientu by už u dvojice dosáhl 111,2 V, tedy nad limitem všech tří probíraných regulátorů. Vyšší nabíjecí proud 50 A takovou chybu vůbec neřeší.</p>
+<h3>2. Pracovní napětí v horkém letním dni</h3>
+<p>Výrobce u uvedených regulátorů požaduje při spuštění napětí FV pole nad napětím baterie o 5 V a po spuštění o 1 V. Tento požadavek je uveden v technických manuálech odkazovaných výše. U 24V systému s baterií nabíjenou na modelových 28,8 V je tak pro start potřeba více než 33,8 V a pro pokračování více než 29,8 V. Je-li pracovní napětí panelu za horka například jen 28 V, samotný dostatečný výkon ve wattech nepomůže. Skutečné startovací chování závisí na pracovním bodu, oslunění a napětí pole naprázdno; uvedený příklad upozorňuje, že Vmp daného panelu nemusí stačit k udržení nabíjení. Nepřidávejte další panel podle odhadu: nejprve znovu spočítejte studené Voc a vstupní Isc.</p>
+<p>V praxi si nechte od dodavatele potvrdit model panelu, jeho koeficienty a návrhovou teplotu. Vyžádejte si také výstup s výpočtem obou mezí. Kalkulačka může pomoci porovnat varianty, ale nenahrazuje návrh jištění, kabelů a ochranných prvků. FV panel může být pod napětím, i když je baterie odpojená; tento text není postup bezpečného zapojování.</p>
+
+<h2 id="mppt-400-priplatek">Kdy 50 A pomůže a kdy jde jen o dražší rezervu</h2>
+<p>Naplánujme si konkrétní modelový okamžik s baterií nabíjenou při 14,4 V a skutečným výkonem z panelu 350 W. Při hypotetické účinnosti převodu 95 % by výkon na straně baterie před dalšími omezeními vycházel 332,5 W, tedy přibližně 23,1 A. Regulátor 20 A je v takovém okamžiku proudově omezený a do baterie při daném napětí může dodat asi 288 W. Rozdíl 44,5 W je okamžitý modelový výkon, ne zaručená denní úspora ani tvrzení, že právě takto se bude chovat konkrétní zařízení. U 30A i 50A modelu by při stejných předpokladech výstupní strop nabíjecího proudu neomezoval vypočtený výsledek.</p>
+<table><thead><tr><th scope="col">Modelový okamžik při 14,4 V</th><th scope="col">Výstupní limit regulátoru</th></tr></thead><tbody>
+<tr><th scope="row">20 A</th><td>288 W na straně baterie</td></tr>
+<tr><th scope="row">30 A</th><td>432 W na straně baterie</td></tr>
+<tr><th scope="row">50 A</th><td>720 W na straně baterie</td></tr>
+</tbody></table>
+<p>Tabulka je prostý součin zvoleného napětí a jmenovitého nabíjecího proudu. Neříká, že panel vytvoří 720 W, ani že baterie tento výkon přijme. Pokud připojíte jediný panel 400 Wp a neplánujete rozšiřování, není důvod platit za 50 A pouze kvůli vyššímu číslu. Jestli ale chcete za rok přidat druhý panel a celou sestavu od počátku dimenzujete na vyšší proud i novou konfiguraci FV vstupu, může mít rezerva hodnotu. Naopak u baterie, která smí přijímat nanejvýš 20 A, požadujte správné nastavení omezení, ne automaticky silnější regulátor. Zvažte celkové náklady včetně budoucích kabelů, ochrany, prostoru a případné změny systémového napětí.</p>
+<p>Porovnejte možnost ponechat 12V systém s tím, co by znamenal přechod na 24 V. Pro nový systém může vyšší napětí dávat smysl kvůli menším výstupním proudům při stejném výkonu. U hotové chaty ale nejde jen o výměnu regulátoru: změna může znamenat jinou baterii, měnič, přímé DC spotřebiče a jištění. Při výběru zařízení k funkčnímu 12V systému je zpravidla praktičtější nejdřív zhodnotit skutečnou spotřebu a plán rozšíření než měnit napětí celé sestavy kvůli jedinému panelu.</p>
+
+<h2>Kontrolní seznam před objednávkou a při předání projektu</h2>
+<ol><li><strong>Porovnejte přesný typ.</strong> Označení SmartSolar a BlueSolar, provedení kontaktů a příslušný manuál nejsou zaměnitelné detaily. Ověřte číslo výrobku, podmínky používání i způsob nastavení.</li>
+<li><strong>Vyžádejte si rezervu pro konkrétní pole.</strong> Dva panely v sérii zvyšují napětí, paralelně zvyšují součet proudů. Při modelových 12,5 A Isc by dvojice paralelně měla 25 A; překročila by limit 20 A modelu 100/20, i kdyby ostatní údaje vyhověly.</li>
+<li><strong>Sečtěte zdroje nabíjení.</strong> Uveďte výkon a maximální proud dalších nabíječů a požadovaný nabíjecí profil. Neodpojujte ochranu baterie podle obecného návodu.</li>
+<li><strong>Domluvte ověření tepla a montáže.</strong> Výkon regulátorů má teplotní podmínky; Victron u těchto řad uvádí plný jmenovitý výstup do 40 °C okolí. Neplánujte uzavřenou skříň bez kontroly chlazení podle manuálu.</li>
+<li><strong>Teprve potom vybírejte nabídku.</strong> Jestliže obchod uvádí jen 400 W bez svého názvu či varianty produktu, nechte jej potvrdit. Neověřená dostupnost ani sleva nejsou důvodem koupit nekompatibilní komponent.</li></ol>
+<p>Po odborném zprovoznění si uložte výchozí nastavení, přehled komponent a údaje z monitoringu pro jasný nebo proměnlivý den. Nezaměňujte omezení výkonu vyplývající z režimu nabíjení plné baterie za poruchu MPPT. Údaje slouží k porovnání s návrhem, ne k obcházení limitů. Pokud výsledky nesedí, zvažte diagnostiku podle návodu a pomoc technika.</p>
+<p class="se-muted"><small>Modelové příklady a technické manuály znovu ověřeny 23. 12. 2026. Nejde o měření konkrétní instalace ani o garantovanou výrobu či výnos.</small></p>
+
+<h2>Časté otázky</h2>
+<h3>Je 100/20 pro jeden 400W panel zakázaný?</h3>
+<p>Nejde o univerzální zákaz. Při 12 V ale výkon panelu přesahuje jeho jmenovitých 290 Wp, takže část potenciálu může být omezena. Kromě výkonu musí být splněny limity Voc a Isc a podmínky výrobce.</p>
+<h3>Mohu použít regulátor 100/50 místo 100/30?</h3>
+<p>Ano, pokud ostatní parametry systému vyhovují. Silnější regulátor poskytne prostor pro budoucí navýšení výkonu panelů, ale nezvyšuje fyzikálně dostupnou energii jednoho 400W panelu.</p>
+<h3>Je rozdíl mezi MPPT 100/30 a MPPT 150/35?</h3>
+<p>Ano. „150“ znamená vyšší dovolené maximální FV napětí, což může být rozhodující pro delší sériové stringy. Nestačí porovnat jen nabíjecí proud; opět rozhoduje datasheet konkrétního regulátoru.</p>
+
+<p class="se-muted"><small>Původní redakční kontrola: 13. 10. 2026; doplněno 23. 12. 2026. Modelové scénáře nejsou montážním návodem. Návrh jištění, průřezů, ochrany proti úrazu a bezpečné připojení akumulátoru vyžaduje odborné posouzení.</small></p>
+
+<p class="se-note"><strong>Vybíráte MPPT k jednomu panelu 400 Wp?</strong> Neoddělujte regulátor od napětí a kapacity baterie. V našem <a href="/jakou-baterii-k-solarnimu-panelu-400w/">praktickém výběru LiFePO4 baterie pro 400Wp panel</a> najdete výpočet Wh, příklady 12/24 V, proud BMS a postup, jak potom ověřit Voc a Isc pro konkrétní zapojení. Pokud časem přidáte druhý panel, porovnejte celý systém znovu.</p>
+
+<p class="se-note"><strong>Řešíte celou ostrovní sestavu, nejen MPPT k 400W panelu?</strong> V <a href="/solarni-sestava-na-chatu/">konfigurátoru solární sestavy pro chatu</a> si před nákupem orientačně ověřte panel, baterii, napětí systému a regulátor jako jeden celek. Samotných 400 W nestačí k volbě MPPT: rozhodují také Voc při mrazu, Isc, zapojení panelů a limity výrobce. Konfigurátor je pro ostrovní provoz, ne pro síťovou FVE.</p>

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-mppt400-existing-video-20261223-v1",
+  "post_id": 1612,
+  "slug": "jak-vybrat-mppt-regulator-pro-400w-panel",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "Jaký MPPT regulátor pro 400W panel: 12 V, 24 V a Victron 100/20 vs 100/30",
+  "excerpt": "Výběr Victron MPPT pro 400 Wp: modelové výpočty zimního Voc, letního Vmp a nabíjecího proudu, rozhodnutí 100/20 vs 100/30 vs 100/50 a kontrola kompatibility před nákupem.",
+  "source_commit": "0d41075e9e983f85e802d204ec46130e13fd6b6c",
+  "source_file": "content/rewrites/jak-vybrat-mppt-regulator-pro-400w-panel.html",
+  "source_sha256": "2d6b0ebb73c1e5ff770c5a7626cb9b76653ca3eb926296c51e8952fd68cb38f3",
+  "expected_current_sha256": "cf03ec95650830bb77bdfaa16f606f0e0b9c52647c670ced39a98ec008bb4d3d",
+  "expected_modified_gmt": "2026-11-21T07:13:23"
+}
