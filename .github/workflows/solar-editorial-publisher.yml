@@ -188,6 +188,7 @@ jobs:
           SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
           SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
           GITHUB_TOKEN: ${{ github.token }}
+          SOLAR_EDITORIAL_PRIVATE_TRACE: "YES"
         run: python scripts/editorial_release.py --prepare
       - name: Encrypt PREWRITE snapshot before any public-repo artifact upload
         if: steps.prepare.outputs.status == 'prepared'
@@ -219,6 +220,7 @@ jobs:
           SOLAR_WP_USER: ${{ secrets.SOLAR_WP_USER }}
           SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
           SOLAR_EDITORIAL_LIVE: "YES"
+          SOLAR_EDITORIAL_PRIVATE_TRACE: "YES"
         run: python scripts/editorial_release.py --apply
       - name: Check public sitemap and discovery after verified editorial write
         if: steps.prepare.outputs.status == 'prepared' && success()
@@ -280,6 +282,36 @@ jobs:
           path: artifacts/editorial-discovery.json
           if-no-files-found: ignore
           retention-days: 30
+      - name: Encrypt optional network diagnostic before any public artifact upload
+        if: always() && steps.activation.outputs.armed == 'true'
+        id: network_diag
+        continue-on-error: true
+        env:
+          SOLAR_WP_APP_PASSWORD: ${{ secrets.SOLAR_WP_APP_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'ready=false' >> "$GITHUB_OUTPUT"
+          if [[ -s artifacts/editorial-network-private.jsonl ]]; then
+            test -n "$SOLAR_WP_APP_PASSWORD"
+            umask 077
+            openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -md sha256 \
+              -in artifacts/editorial-network-private.jsonl \
+              -out artifacts/editorial-network-private.enc \
+              -pass env:SOLAR_WP_APP_PASSWORD
+            test -s artifacts/editorial-network-private.enc
+            test "$(head -c 8 artifacts/editorial-network-private.enc)" = "Salted__"
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Archive encrypted network diagnostic only
+        if: always() && steps.network_diag.outputs.ready == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: solar-editorial-encrypted-network-${{ github.run_id }}
+          path: artifacts/editorial-network-private.enc
+          if-no-files-found: error
+          retention-days: 7
       - name: Persist execution receipt including blocks and ambiguous results
         if: always()
         uses: actions/upload-artifact@v4
