@@ -781,3 +781,70 @@ class ReadTransportRetry(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class PrivateNetworkDiagnosticTests(unittest.TestCase):
+    def trace(self):
+        import time
+        return {"started_utc": "2026-12-29T10:00:00+00:00",
+                "started_monotonic": time.monotonic(), "stage": "open",
+                "attempted_peer_ips": ["192.0.2.17"], "connected_peer_ip": "192.0.2.17",
+                "connected_peer_port": 443, "local_port": 54321,
+                "send_attempt_observed": True}
+
+    def test_public_log_redacts_private_socket_values_and_raw_exception(self):
+        from contextlib import redirect_stdout
+        import io
+        import urllib.error
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as t, patch.object(e, "NETWORK_PRIVATE", Path(t)/"private.jsonl"), patch.dict(os.environ, {"SOLAR_EDITORIAL_PRIVATE_TRACE":"YES"}), redirect_stdout(out):
+            e._wp_diag_emit(self.trace(),"POST","posts",0,"transport_blocked",urllib.error.URLError(TimeoutError("TOKEN_DO_NOT_PRINT")))
+            record = json.loads(e.NETWORK_PRIVATE.read_text())
+            self.assertEqual(record["connected_peer_ip"], "192.0.2.17")
+            self.assertEqual(record["connected_peer_port"],443)
+            self.assertEqual(record["local_port"],54321)
+            self.assertEqual(record["reason"],"timeout")
+            self.assertNotIn("TOKEN_DO_NOT_PRINT",e.NETWORK_PRIVATE.read_text())
+            self.assertEqual(e.NETWORK_PRIVATE.stat().st_mode & 0o777, 0o600)
+        public = out.getvalue()
+        self.assertIn('"send_attempt_observed":true',public)
+        self.assertIn('"reason":"timeout"',public)
+        for value in ("192.0.2.17", "54321", "connected_peer_port", "local_port", "TOKEN_DO_NOT_PRINT"):
+            self.assertNotIn(value,public)
+
+    def test_no_private_trace_outside_explicit_protected_scope(self):
+        from contextlib import redirect_stdout
+        import io
+        with tempfile.TemporaryDirectory() as t, patch.object(e, "NETWORK_PRIVATE", Path(t)/"private.jsonl"), patch.dict(os.environ, {"SOLAR_EDITORIAL_PRIVATE_TRACE":"NO"}), redirect_stdout(io.StringIO()):
+            e._wp_diag_emit(self.trace(),"POST","posts",0,"response_received")
+            self.assertFalse(e.NETWORK_PRIVATE.exists())
+
+    def test_attempted_socket_diagnostic_is_inert_outside_scope(self):
+        e._wp_audit("socket.connect",(object(),("192.0.2.9",443)))
+        self.assertIsNone(e._WP_DIAG.get())
+        trace=self.trace()
+        class FakeSocket:
+            def getpeername(self): return ("192.0.2.19",443)
+            def getsockname(self): return ("192.0.2.20",54322)
+        class FakeConnection:
+            sock=FakeSocket()
+        scope=e._WP_DIAG.set(trace)
+        try:
+            e._wp_audit("http.client.send",(FakeConnection(),object()))
+            self.assertEqual(trace["connected_peer_ip"],"192.0.2.19")
+            self.assertEqual(trace["local_port"],54322)
+            self.assertTrue(trace["send_attempt_observed"])
+        finally:
+            e._WP_DIAG.reset(scope)
+
+    def test_private_diagnostic_workflow_archives_encrypted_only(self):
+        source=(e.ROOT/".github/workflows/solar-editorial-publisher.yml").read_text()
+        self.assertEqual(source.count('SOLAR_EDITORIAL_PRIVATE_TRACE: "YES"'),2)
+        enc=source.index("name: Encrypt optional network diagnostic")
+        upload=source.index("name: Archive encrypted network diagnostic only")
+        self.assertLess(source.index("name: ONE guarded WordPress REST write"),enc)
+        self.assertLess(enc,upload)
+        self.assertIn("steps.network_diag.outputs.ready == 'true'",source[upload:])
+        self.assertIn("path: artifacts/editorial-network-private.enc",source[upload:])
+        self.assertNotIn("path: artifacts/editorial-network-private.jsonl",source)
+        self.assertIn("-pass env:SOLAR_WP_APP_PASSWORD",source[enc:upload])
+
