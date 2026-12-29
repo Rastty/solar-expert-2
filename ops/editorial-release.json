@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-ecoflow-plus-wp1669-20261229-v1.json",
-  "activation_revision": 97,
-  "notice": "REV97 new independent exact WP1669 owner explicitly approved scoped factual correction and purchase/video paths on 29 Dec; old REV96 WP1293 outcome unknown closed without replay after WEDOS and authenticated unchanged baseline. Private transport diagnostic, same one-write gates. No replay of WP363/708/1285/1293."
+  "manifest": "ops/editorial-manifests/solar-se013-notebook-usbc-20261229-v1.json",
+  "activation_revision": 98,
+  "notice": "New independent routine editorial CREATE SE-013, exact immutable source, prior REV97 consumed successfully; preserve rolling 24-hour limit and one-POST gates. Never replay previous revisions."
 }
