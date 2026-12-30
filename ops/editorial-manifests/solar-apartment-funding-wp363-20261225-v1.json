@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-apartment-funding-wp363-existing-20261225-v1",
+  "slug": "jak-vyridit-dotaci-pro-bytovy-dum",
+  "title": "Jak vyřídit dotaci pro bytový dům",
+  "excerpt": "Nová zelená úsporám pro SVJ a družstva v roce 2026: bezúročný úvěr místo původní dotace, limity C.3, příklad FVE a dokumenty k žádosti.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 363,
+  "expected_current_sha256": "2ea377acdcf181684e9ce1a626af03493c9adc825e8a1f5e914c6b58907b6d53",
+  "expected_modified_gmt": "2023-08-08T18:03:46",
+  "source_commit": "ef1f561ecbb141b04546aa23a255539838941ae3",
+  "source_file": "content/rewrites/jak-vyridit-dotaci-pro-bytovy-dum.html",
+  "source_sha256": "5e7a2047075ee02f4fe515acd878cb1e2c4701228cff718b595c77d89cdd5918"
+}

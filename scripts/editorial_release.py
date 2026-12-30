@@ -20,11 +20,16 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 from urllib import error, parse, request
+import contextvars
+import ipaddress
+import socket
+import ssl
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTROL = ROOT / "ops/editorial-release.json"
 BACKUP = ROOT / "artifacts/editorial-prewrite-private.json"
 RECEIPT = ROOT / "artifacts/editorial-release-receipt.json"
+NETWORK_PRIVATE = ROOT / "artifacts/editorial-network-private.jsonl"
 SITE = "https://solar-expert.cz"
 REPO = "Rastty/solar-expert-2"
 KINDS = {"post_create", "post_update", "post_append"}
@@ -412,6 +417,143 @@ class NoRedirects(request.HTTPRedirectHandler):
 OPENER = request.build_opener(NoRedirects())
 
 
+# Diagnostic context only, not a transport replacement. Never emits request
+# URLs, headers, raw exception messages, response bodies, or credential data.
+_WP_DIAG = contextvars.ContextVar("solar_wp_diagnostic", default=None)
+
+
+def _numeric_ip(value):
+    if not isinstance(value, str) or len(value) > 64:
+        return None
+    try:
+        # Keep plain IP only, never hostnames or UNIX socket paths.
+        return str(ipaddress.ip_address(value))
+    except ValueError:
+        return None
+
+
+def _capture_connected_socket(trace, sock):
+    # Only numeric remote IP and port plus the runner-local source port.
+    # A configured proxy may be the peer; NAT may change the public source port.
+    try:
+        peer = sock.getpeername()
+        local = sock.getsockname()
+        ip = _numeric_ip(peer[0])
+        peer_port = peer[1]
+        local_port = local[1]
+        if (ip is not None and type(peer_port) is int and 0 < peer_port <= 65535
+                and type(local_port) is int and 0 < local_port <= 65535):
+            trace["connected_peer_ip"] = ip
+            trace["connected_peer_port"] = peer_port
+            trace["local_port"] = local_port
+    except Exception:
+        # Keep any earlier observation when socket is closed or unavailable.
+        pass
+
+
+def _wp_audit(event, args):
+    # CPython audit events observe transport, not proof of body delivery.
+    # This hook is inert outside one exact wp() request attempt.
+    if event not in {"socket.connect", "http.client.send"}:
+        return
+    trace = _WP_DIAG.get()
+    if trace is None:
+        return
+    try:
+        if event == "http.client.send":
+            # Event also carries raw request data. NEVER read args[1] here.
+            # At this point http.client has an actual socket (may be proxy),
+            # even if sending subsequently fails. No content or headers logged.
+            trace["send_attempt_observed"] = True
+            _capture_connected_socket(trace, args[0].sock)
+            return
+        address = args[1]
+        if not isinstance(address, tuple) or len(address) < 2:
+            return
+        ip = _numeric_ip(address[0])
+        if ip and ip not in trace["attempted_peer_ips"] and len(trace["attempted_peer_ips"]) < 8:
+            trace["attempted_peer_ips"].append(ip)
+    except Exception:
+        # Observability must not change socket behavior.
+        pass
+
+
+try:
+    sys.addaudithook(_wp_audit)
+except Exception:
+    # On a runtime that disallows audit-hook registration, peer IP stays unknown.
+    pass
+
+
+def _capture_response_socket(trace, response):
+    # Fallback observation after response; never override earlier valid values
+    # with unknowns when CPython releases the underlying socket.
+    try:
+        _capture_connected_socket(trace, response.fp.raw._sock)
+    except Exception:
+        pass
+
+
+def _network_reason(exc):
+    reason = exc.reason if isinstance(exc, error.URLError) and not isinstance(exc, error.HTTPError) else exc
+    # Allowlisted classification only: never call str(exc) / repr(reason),
+    # which may contain URLs or request data.
+    for cls, label in ((error.HTTPError, "http_error"),
+                       (ssl.SSLCertVerificationError, "tls_certificate"),
+                       (ssl.SSLError, "tls"),
+                       (socket.gaierror, "dns"),
+                       (TimeoutError, "timeout"),
+                       (ConnectionRefusedError, "connection_refused"),
+                       (ConnectionResetError, "connection_reset"),
+                       (BrokenPipeError, "broken_pipe"),
+                       (ConnectionAbortedError, "connection_aborted"),
+                       (OSError, "os_error")):
+        if isinstance(reason, cls):
+            break
+    else:
+        label = "unknown"
+    errno_value = getattr(reason, "errno", None)
+    if type(errno_value) is not int or not -4096 <= errno_value <= 4096:
+        errno_value = None
+    return label, errno_value
+
+
+def _wp_diag_emit(trace, method, family, attempt, outcome, exc=None):
+    try:
+        label, errno_value = (None, None) if exc is None else _network_reason(exc)
+        safe = {
+            "method": method, "family": family, "attempt": attempt + 1,
+            "started_utc": trace["started_utc"],
+            "finished_utc": datetime.now(timezone.utc).isoformat(),
+            "elapsed_ms": max(0, round((time.monotonic() - trace["started_monotonic"]) * 1000)),
+            "stage": trace["stage"], "outcome": outcome,
+            "reason": label, "errno": errno_value,
+            "attempted_peer_ips": trace["attempted_peer_ips"],
+            "connected_peer_ip": trace["connected_peer_ip"],
+            "connected_peer_port": trace["connected_peer_port"],
+            "local_port": trace["local_port"],
+            "send_attempt_observed": trace["send_attempt_observed"],
+        }
+        # This repository is public; do not expose observed IPs or ports in logs.
+        # The existing protected publisher workflow encrypts the scoped trace
+        # before uploading it. No plaintext paths are uploaded.
+        if os.getenv("SOLAR_EDITORIAL_PRIVATE_TRACE") == "YES":
+            try:
+                NETWORK_PRIVATE.parent.mkdir(parents=True, exist_ok=True)
+                if not NETWORK_PRIVATE.exists() or NETWORK_PRIVATE.stat().st_size < 32768:
+                    fd = os.open(NETWORK_PRIVATE, os.O_APPEND | os.O_CREAT | os.O_WRONLY, 0o600)
+                    with os.fdopen(fd, "a", encoding="utf-8") as out:
+                        out.write(canonical(safe) + "\n")
+            except Exception:
+                pass
+        for key in ("attempted_peer_ips", "connected_peer_ip", "connected_peer_port", "local_port"):
+            safe.pop(key, None)
+        print("SOLAR_EDITORIAL_NETWORK_DIAG " + canonical(safe))
+    except Exception:
+        # Diagnostic failure cannot prevent a legitimate result or induce retry.
+        pass
+
+
 def wp(method: str, route: str, *, query: dict | None = None,
        body: dict | None = None) -> object:
     username = os.getenv("SOLAR_WP_USER", "")
@@ -438,11 +580,22 @@ def wp(method: str, route: str, *, query: dict | None = None,
     if family not in {"posts", "pages", "categories", "users"}:
         family = "other"
     for attempt in range(2 if method == "GET" else 1):
+        trace = {"started_utc": datetime.now(timezone.utc).isoformat(),
+                 "started_monotonic": time.monotonic(), "stage": "open",
+                 "attempted_peer_ips": [], "connected_peer_ip": None,
+                 "connected_peer_port": None, "local_port": None,
+                 "send_attempt_observed": False}
+        scope = _WP_DIAG.set(trace)
         try:
             with OPENER.open(req, timeout=20) as response:
+                _capture_response_socket(trace, response)
+                trace["stage"] = "read_response"
                 require(response.status in (200, 201), "Unexpected WordPress HTTP response")
-                return json.loads(response.read(500_000).decode("utf-8"))
+                result = json.loads(response.read(500_000).decode("utf-8"))
+                _wp_diag_emit(trace, method, family, attempt, "response_received")
+                return result
         except (error.HTTPError, error.URLError, TimeoutError) as exc:
+            _wp_diag_emit(trace, method, family, attempt, "transport_blocked", exc)
             code = getattr(exc, "code", None)
             status = str(code) if isinstance(code, int) else "network"
             transient = status == "network" or code in {502, 503, 504}
@@ -453,6 +606,8 @@ def wp(method: str, route: str, *, query: dict | None = None,
             print("SOLAR_EDITORIAL_TRANSPORT_BLOCKED method=" + method +
                   " family=" + family + " status=" + status)
             raise Blocked("WordPress REST " + method + " outcome/status " + status) from None
+        finally:
+            _WP_DIAG.reset(scope)
 
 
 def github_source(m: dict) -> str:

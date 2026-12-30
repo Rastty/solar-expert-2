@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-install-hidden-cost-wp1212-20261225-v1",
+  "slug": "skryte-naklady-na-spatne-instalovane-solarni-panely",
+  "title": "Skryté náklady na špatně instalované solární panely",
+  "excerpt": "Jak porovnat skutečný rozsah nabídky fotovoltaiky, odhadnout hodnotu ztracené výroby, ověřit bezpečnost a vyžádat si osm bodů pro převzetí. Praktické modelové výpočty bez falešných cenových slibů.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1212,
+  "expected_current_sha256": "3fb30e0b41954b656769da5c89212ba8a656130cb70559019343e8e10fc241b2",
+  "expected_modified_gmt": "2024-12-22T13:46:59",
+  "source_commit": "6af66fecb00587b76aaa47c31b10b231137d0e5a",
+  "source_file": "content/rewrites/skryte-naklady-na-spatne-instalovane-solarni-panely.html",
+  "source_sha256": "9d412649a613838542458e209861b03ef80529b064f676037d4cd76001578ba5"
+}

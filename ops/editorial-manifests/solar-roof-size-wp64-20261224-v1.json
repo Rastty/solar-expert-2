@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-roof-size-wp64-existing-20261224-v1",
+  "slug": "kompletni-pruvodce-velikosti-solarnich-panelu",
+  "title": "Kompletní průvodce velikostí solárních panelů",
+  "excerpt": "Jak předběžně spočítat počet celých solárních panelů na využitelné střeše, porovnat přesné rozměry a výkon a ověřit technická omezení s odborníkem.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 64,
+  "expected_current_sha256": "02987a5fb67f8bfff617631fefb4d79623ac172e2992f29cd33b7c68142bf5b2",
+  "expected_modified_gmt": "2023-07-26T15:00:52",
+  "source_commit": "b5ca296fede86f9e23464083f2f661dacd7ff7e7",
+  "source_file": "content/rewrites/kompletni-pruvodce-velikosti-solarnich-panelu.html",
+  "source_sha256": "63835b619b0100471d6fbd56ccd638a64eb325a5d91057eb6428e4712ffbc66c"
+}

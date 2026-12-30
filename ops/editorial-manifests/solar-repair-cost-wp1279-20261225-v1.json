@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-repair-cost-wp1279-20261225-v1",
+  "slug": "skutecne-naklady-na-opravy-solarnich-panelu",
+  "title": "Skutečné náklady na opravy solárních panelů",
+  "excerpt": "Kolik stojí oprava fotovoltaiky v Česku? Dva skutečné servisní ceníky, modelové rozpočty, bezpečná diagnostika, záruka a rozhodnutí mezi opravou a výměnou.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1279,
+  "expected_current_sha256": "dbca3f980d108e28a58771090084eb1883554314c64f06ec6d718ebbadba194c",
+  "expected_modified_gmt": "2025-08-26T09:43:19",
+  "source_commit": "f9c4311f69af1c043cc945cd4a3d1e66e757c14f",
+  "source_file": "content/rewrites/skutecne-naklady-na-opravy-solarnich-panelu.html",
+  "source_sha256": "0eb1a6aed429f4dd316cc7f24277e10c5f81ea9d5fe3348be294f17b8cdcb5ef"
+}

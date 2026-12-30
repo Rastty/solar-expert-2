@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_create",
+  "operation_id": "solar-mini-ups-router-ont-20261225-v1",
+  "slug": "mini-ups-zalozni-zdroj-pro-router-a-ont",
+  "expected_status": "publish",
+  "category_slug": "solarni-panely",
+  "title": "Mini UPS pro router a ONT: jak vybrat zálohu na 4, 8 nebo 12 hodin",
+  "excerpt": "Jak vybrat mini UPS pro router a optický terminál ONT: 4, 8 nebo 12 hodin, výpočet Wh, srovnání APC a Eaton, kompatibilita a ověření internetu.",
+  "source_commit": "d1ad7d31114f708c79741bce8d6750b72b851f1f",
+  "source_file": "content/rewrites/mini-ups-zalozni-zdroj-pro-router-a-ont.html",
+  "source_sha256": "cfb7a6d9a9b22a273b785efeb936f0264d33dff2852f24a686a4264996ce5fff",
+  "expect_absent": true
+}

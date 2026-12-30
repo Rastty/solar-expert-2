@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-fire-safety-wp426-existing-20261224-v1",
+  "slug": "prevence-pozaru-solarnich-panelu-5-uzitecnych-tipu",
+  "title": "Prevence požárů solárních panelů - 5 užitečných tipů",
+  "excerpt": "Pět praktických zásad prevence požáru fotovoltaiky: bezpečný návrh, kompatibilita, údržba, stavební řešení a nouzové informace. Co dělat při kouři či požáru.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 426,
+  "expected_current_sha256": "ad523554e0b924c33b72f348c68d10101fdfc3e2aebc6b319d287a5ab929d95c",
+  "expected_modified_gmt": "2023-08-11T10:23:04",
+  "source_commit": "9b5e323a039e14d0a56d87247d593cc2160aa3b2",
+  "source_file": "content/rewrites/prevence-pozaru-solarnich-panelu-5-uzitecnych-tipu.html",
+  "source_sha256": "8253515f9bba0f30f16446ae0db6cce00c702986057b906426da667125fa5df2"
+}

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-ctek-mxs5-winter-20261223-v1.json",
-  "activation_revision": 45,
-  "notice": "REV45 controlled new CTEK attempt, same immutable approved #784 V4 source and #785 manifest. REV44 native receipt 51330965640/job158577925451 artifact17662355304 confirmed blocked_no_write writes0 (prewrite encrypted/no POST), public canonical404 and exact slug REST absent; never replay REV44. #788 reviewed GET-only bounded transport recovery, no POST retry. Merge only after fresh exact authenticated source/slug/related/24h preflight clears and no competing writer. Current REV44 consumed as blocked. One guarded POST only, encrypted prewrite, authenticated and public verification, never replay. Chemistry draft held; rebase after this exact receipt."
+  "manifest": "ops/editorial-manifests/solar-mppt400-existing-video-20261223-v1.json",
+  "activation_revision": 99,
+  "notice": "Exact owner-standing SE-065 existing WP1612 editorial update. REV98 terminal consumed; old exact approved V2 source and current authenticated preimage verified, 28-day overlay window elapsed and GSC recrawl confirmed. Preserve one-POST gates; no replay."
 }

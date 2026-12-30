@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-equipment-cost-wp92-existing-20261225-v1",
+  "slug": "cena-a-vybaveni-fotovoltaiky",
+  "title": "Cena a vybavení fotovoltaiky",
+  "excerpt": "Jak porovnat úplnou cenu a vybavení fotovoltaiky: panely, střídač, baterie, montáž, revize a modelový rozpočet bez skrytých výluk.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 92,
+  "expected_current_sha256": "380a22558e228399ec997d102bd696eab0b04ca397e8cfafb728472c9025bd39",
+  "expected_modified_gmt": "2023-07-27T10:45:20",
+  "source_commit": "4924ca0cf317563c48ca2b1df98be05042b53d9b",
+  "source_file": "content/rewrites/cena-a-vybaveni-fotovoltaiky.html",
+  "source_sha256": "ae599e4a73da40d6e79b11e49c2c3957271a3e670fe3627ecb8e3b6b90923949"
+}

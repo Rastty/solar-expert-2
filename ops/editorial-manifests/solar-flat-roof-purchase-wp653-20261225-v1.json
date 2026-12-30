@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-flat-roof-purchase-wp653-20261225-v1",
+  "slug": "vodorovne-ploche-solarni-panely-vs-naklonene-solarni-panely",
+  "title": "Vodorovné, ploché solární panely vs. nakloněné solární panely",
+  "excerpt": "Jak porovnat fotovoltaiku na ploché střeše: jižní řady, nízký východ–západ a vodorovné uložení. Výpočet výroby, ceny, statiky a nákupní checklist.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 653,
+  "expected_current_sha256": "6657daec47373c21389b8972e5a911deb2b0a28ff1ec8d5a539a3738125324c7",
+  "expected_modified_gmt": "2023-09-14T06:53:30",
+  "source_commit": "25024463449f6e87de66e2156a5cede573355325",
+  "source_file": "content/rewrites/vodorovne-ploche-solarni-panely-vs-naklonene-solarni-panely.html",
+  "source_sha256": "a35e3ae03b4f08cc727860b548101903851350777f268f2ebb959197403719d5"
+}

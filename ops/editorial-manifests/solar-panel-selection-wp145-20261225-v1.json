@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-panel-selection-wp145-existing-20261225-v1",
+  "slug": "uvahy-pri-vyberu-spravneho-solarniho-panelu",
+  "title": "Úvahy při výběru správného solárního panelu",
+  "excerpt": "Jak vybrat solární panel podle výkonu na m², ceny instalace, parametrů Voc a Isc, teplotních koeficientů a záruky. Praktické modelové srovnání.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 145,
+  "expected_current_sha256": "b8ecb708a6c99fdae2f079f97f76e312923f8f32f94e54018d76049d446f9a9d",
+  "expected_modified_gmt": "2023-07-28T08:24:52",
+  "source_commit": "4990f325566855eeccd47e88ae97fc133bf4d78a",
+  "source_file": "content/rewrites/uvahy-pri-vyberu-spravneho-solarniho-panelu.html",
+  "source_sha256": "7308688bec2e3d19c61147b6164fbc153573b873b700ff589b01c042f80c8443"
+}

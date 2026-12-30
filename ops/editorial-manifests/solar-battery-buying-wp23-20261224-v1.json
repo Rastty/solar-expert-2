@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-battery-buying-wp23-existing-20261224-v1",
+  "slug": "tipy-pro-nakup-solarni-baterie",
+  "title": "Tipy pro nákup solární baterie",
+  "excerpt": "Praktický nákupní checklist: jak porovnat dostupnou energii a výkon, ověřit kompatibilitu, zálohování, záruční průtok a celkovou cenu instalace.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 23,
+  "expected_current_sha256": "d73cc88d49f741457ce44e7fce342b93200a8fc3799d6d45cda6c73ee5412532",
+  "expected_modified_gmt": "2023-07-26T12:50:10",
+  "source_commit": "c291ef2b212ad175ec23eeadffbc308069fc5b82",
+  "source_file": "content/rewrites/tipy-pro-nakup-solarni-baterie.html",
+  "source_sha256": "aee2ef888bfe2492210425f0fac3154a4c3b41c63ad6555a4fd17b85e946df2d"
+}

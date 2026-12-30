@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-home-appliance-power-wp1252-20261225-v1",
+  "slug": "jak-napajet-domaci-spotrebice-solarni-energii",
+  "title": "Jak napájet domácí spotřebiče solární energií",
+  "excerpt": "Jak spočítat energii lednice, routeru, notebooku či pračky, využít výrobu během dne a vybrat správnou zálohu. Praktický model čtyřhodinového výpadku, 400Wp panelu a bezpečných řešení.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1252,
+  "expected_current_sha256": "df7ec9eb320cddcd89cad1515ba5677e4940d89a5336745f53c4ad6b611b1c65",
+  "expected_modified_gmt": "2025-08-10T08:28:15",
+  "source_commit": "9ebde7697f6f8b556ea721c55f5944b78f3bd8d2",
+  "source_file": "content/rewrites/jak-napajet-domaci-spotrebice-solarni-energii.html",
+  "source_sha256": "7dd780207b35d2b109a11bb2612ea23b42e35b8ece1f665d6a9dd1274668610c"
+}

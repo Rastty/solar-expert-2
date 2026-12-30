@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_create",
+  "operation_id": "solar-se013-notebook-usbc-20261229-v1",
+  "slug": "nabijeci-stanice-pro-notebook-usb-c",
+  "title": "Nabíjecí stanice pro notebook: 65, 100 a 140 W přes USB-C",
+  "excerpt": "Jak vybrat stanici pro notebook podle USB-C Power Delivery, kabelu a reálné potřeby Wh. Výpočty výdrže, EcoFlow RIVER 260 Gen4 a praktický nákupní filtr.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "expect_absent": true,
+  "source_commit": "82aa050c5ba040bcffd4cf6d26f71328547b6d0b",
+  "source_file": "content/rewrites/nabijeci-stanice-pro-notebook-usb-c.html",
+  "source_sha256": "0d8ee64bd7d8a114ff15c1a7c30ea6b4fd55c8765bf8ddd324f1dde171f0e863"
+}

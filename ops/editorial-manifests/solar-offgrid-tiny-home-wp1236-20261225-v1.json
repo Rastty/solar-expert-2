@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-offgrid-tiny-home-wp1236-20261225-v1",
+  "slug": "solarni-panely-pro-off-grid-tiny-domy",
+  "title": "Solární panely pro off-grid tiny domy",
+  "excerpt": "Jak navrhnout ostrovní napájení tiny domu podle skutečné spotřeby, zimního deficitu, baterie a místa na střeše. Praktické modely 900/1800 Wp a dvoudenní rezervy bez falešné záruky soběstačnosti.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1236,
+  "expected_current_sha256": "a1ccb2894c20413f9d163b8b1933463fea7dd518c7fad90801737b9b82d48b43",
+  "expected_modified_gmt": "2025-01-04T22:51:47",
+  "source_commit": "9b24352270cd1fc045c034008fc20bae553bcd7e",
+  "source_file": "content/rewrites/solarni-panely-pro-off-grid-tiny-domy.html",
+  "source_sha256": "6ad7b3140a1a3b6eca1c18d0576e46a39af782860bb4adaffc0768b647e1d3b5"
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-commercial-benefits-wp400-existing-20261225-v1",
+  "slug": "vyhody-solarnich-panelu-pro-komercni-vyuziti",
+  "title": "Výhody solárních panelů pro komerční využití",
+  "excerpt": "Jak posoudit komerční fotovoltaiku podle průběhu odběru, vlastní spotřeby, ceny přetoků, výkonových špiček, emisí a úplných nákladů.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 400,
+  "expected_current_sha256": "b8b07f6cec938a42cf1fecde3bf00d88ba6f8fb6db8ce2619ef101d789d4afa4",
+  "expected_modified_gmt": "2023-08-10T13:10:44",
+  "source_commit": "b5bdc0f626c4a999980c8efc7fa784d8ae8ecbc9",
+  "source_file": "content/rewrites/vyhody-solarnich-panelu-pro-komercni-vyuziti.html",
+  "source_sha256": "3faae1dd482c4eaad9ad9978468c725c448df00c5e47f9d693f8a760da6a0a81"
+}

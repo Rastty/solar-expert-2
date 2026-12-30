@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-pv-thermal-difference-wp90-existing-20261225-v1",
+  "slug": "rozdil-mezi-solarnimi-panely-a-fotovoltaikou",
+  "title": "Rozdíl mezi solárními panely a fotovoltaikou",
+  "excerpt": "Solární panel může vyrábět elektřinu nebo teplo. Srovnejte fotovoltaiku, termické kolektory a PVT i model ohřevu 120 litrů vody.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 90,
+  "expected_current_sha256": "e54318e0528a24bd475d94b89e59aadbd4ec3b6a3264ec96f6c6055f8b532766",
+  "expected_modified_gmt": "2023-07-27T10:39:50",
+  "source_commit": "cdfe8f5d264d0d640313181b8b309f15bb8fa84b",
+  "source_file": "content/rewrites/rozdil-mezi-solarnimi-panely-a-fotovoltaikou.html",
+  "source_sha256": "7338078f9629395fccadc9219f4a9ffcf557dc18042eac1fa3ed815060f1707d"
+}

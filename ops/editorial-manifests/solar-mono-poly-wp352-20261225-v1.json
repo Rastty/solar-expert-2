@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-mono-poly-wp352-existing-20261225-v1",
+  "slug": "monokrystalicky-vs-polykrystalicky-solarni-panel",
+  "title": "Monokrystalický vs polykrystalický solární panel",
+  "excerpt": "Monokrystalické, nebo polykrystalické panely? Porovnejte výkon na metr čtvereční, provozní teplotu, cenu a bezpečnou výměnu starého modulu.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 352,
+  "expected_current_sha256": "8f6bece7ac5cc99c8692ac43e6006388f999b40b2a99a777fea94c5b6595e4df",
+  "expected_modified_gmt": "2023-08-08T17:23:30",
+  "source_commit": "22211be72767fc69bdca674b6eceedc70eee3c71",
+  "source_file": "content/rewrites/monokrystalicky-vs-polykrystalicky-solarni-panel.html",
+  "source_sha256": "417a863ecc096c8e27e6be1963c6152bffdb927ffb3a21cb2cf069397eb65e52"
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-troubleshooting-wp1284-20261225-v1",
+  "slug": "jak-resit-bezne-chyby-v-solarnich-systemech",
+  "title": "Jak řešit běžné chyby v solárních systémech",
+  "excerpt": "Fotovoltaika nefunguje, střídač hlásí chybu nebo se baterie nenabíjí? Bezpečná první kontrola, modelové příklady, kódy chyb a checklist pro servis.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1284,
+  "expected_current_sha256": "2b2d46b573a89f14c0a762522d258e794bbe5f38d280aca920f11126aefba7d5",
+  "expected_modified_gmt": "2025-08-29T18:02:20",
+  "source_commit": "f4f7125bb9d16a1d5237db2b6190f112b9ac2f7c",
+  "source_file": "content/rewrites/jak-resit-bezne-chyby-v-solarnich-systemech.html",
+  "source_sha256": "039ab9f3f7e4a4c82dcc17f57a7c5757e4c5d4e9f344d9beaeb207c9fac7bd72"
+}

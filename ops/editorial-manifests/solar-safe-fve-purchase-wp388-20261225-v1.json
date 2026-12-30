@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-safe-fve-purchase-wp388-existing-20261225-v1",
+  "slug": "jak-se-vyhnout-solarnim-podvodnikum",
+  "title": "Jak se vyhnout solárním podvodníkům",
+  "excerpt": "Prověřte dodavatele fotovoltaiky, porovnejte písemné nabídky, spočítejte riziko zálohy a zkontrolujte předání. Praktický postup i při problému.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 388,
+  "expected_current_sha256": "7ec04cf7d50526543962c4c3b83436f0c66317ed1ee0f4757637e45f89842552",
+  "expected_modified_gmt": "2023-08-10T12:59:01",
+  "source_commit": "bd39dbc21c77eeca4353ddff6959a810fe15a273",
+  "source_file": "content/rewrites/jak-se-vyhnout-solarnim-podvodnikum.html",
+  "source_sha256": "4256818717f766473815dac8813e049a3fd18173b6a8977ea57faf595bd8e953"
+}

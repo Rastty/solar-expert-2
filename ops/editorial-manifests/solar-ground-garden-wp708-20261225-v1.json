@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-ground-garden-wp708-existing-20261225-v1",
+  "slug": "fotovoltaicka-elektrarna-na-zahrade",
+  "title": "Fotovoltaická elektrárna na zahradě",
+  "excerpt": "Kdy se vyplatí fotovoltaika na zahradě: pozemní konstrukce, stín, výkon, kabelová trasa, náklady a co ověřit před objednáním.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 708,
+  "expected_current_sha256": "644a6f86ba5500cf8e445cfd76460a193772878dfd1b302aa5dc31c133b27149",
+  "expected_modified_gmt": "2023-09-16T06:53:36",
+  "source_commit": "3059765c9f0cf90c4f0ce8617fa82ee4375db73b",
+  "source_file": "content/rewrites/fotovoltaicka-elektrarna-na-zahrade.html",
+  "source_sha256": "5054b01668e31dde71cc1022d98d9d232bdb983060196841969b856ab4bb159e"
+}

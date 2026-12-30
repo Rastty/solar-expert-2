@@ -1,0 +1,102 @@
+<p class="se-lead"><strong>Fotovoltaika vyrábí elektřinu i v zimě, ale méně než v hlavní části roku hlavně kvůli kratším dnům, nižšímu slunci a častější oblačnosti.</strong> Samotný chlad panelům nevadí — naopak nižší teplota článků obvykle zlepšuje jejich elektrické parametry. Největší problém je nedostatek dopadajícího světla a případné zakrytí sněhem.</p>
+
+<h2>Proč je zimní výroba nižší</h2>
+<ul>
+<li><strong>kratší den:</strong> panel má méně hodin se slunečním zářením,</li>
+<li><strong>nižší poloha slunce:</strong> mění se úhel dopadu světla,</li>
+<li><strong>více oblačnosti a mlhy:</strong> klesá intenzita záření,</li>
+<li><strong>sníh a námraza:</strong> zakrytá část panelu může výrobu výrazně omezit,</li>
+<li><strong>stín od okolí:</strong> zimní nízké slunce prodlužuje stíny budov, stromů a terénu.</li>
+</ul>
+
+<h2>Chlad může panelu elektricky pomoct</h2>
+<p>Vyšší teplota fotovoltaického článku typicky snižuje jeho napětí a výkon. Proto může mít panel za jasného chladného dne velmi dobré elektrické podmínky. To ale nevykompenzuje výrazně nižší zimní sluneční energii za celý měsíc.</p>
+<p>Jinými slovy: <strong>panel může být v chladu účinnější, ale zima nabízí méně sluneční energie k přeměně.</strong></p>
+
+<h2>Kolik FVE vyrobí v zimě?</h2>
+<p>Jedno univerzální číslo pro celé Česko neexistuje. Záleží na lokalitě, sklonu, orientaci, výkonu elektrárny, stínech a konkrétním počasí. Pro smysluplný odhad použijte měsíční výstup z PVGIS, ne násobení letní výroby pevným koeficientem.</p>
+<p>PVGIS používá dlouhodobá data slunečního záření a umí ukázat průměrnou výrobu po jednotlivých měsících. Zimní měsíce tak lze posuzovat zvlášť, nikoli jen jako podíl roční výroby.</p>
+<p><a class="se-btn" href="/kolik-vyrobi-fotovoltaika-za-rok/">Jak odhadnout roční a měsíční výrobu přes PVGIS →</a></p>
+
+<h2>Výpočet pro jeden 400W panel: kolik Wh mohu v zimě očekávat?</h2>
+<p><strong>Rozhodnutí není o tom, zda panel v prosinci vyrobí 400 W, ale kolik energie skutečně získáte za celý den.</strong> Výkon 400 Wp je jmenovitá špičková hodnota za standardních podmínek. V zimě se intenzita světla mění během dne a často je mezi ránem a večerem mnoho hodin, kdy panel vyrábí málo nebo vůbec. Zobrazených 200 W na měniči v poledne proto neznamená 200 W po celý den.</p>
+<p>Pro jednoduchý plán lze použít vztah: instalovaný výkon ve Wp × ekvivalentní hodiny plného oslunění na ploše panelu × zvolený souhrnný faktor ztrát. Ekvivalentní hodina je přepočtené množství záření, ne počet hodin mezi východem a západem slunce. Čtyři hodiny venku za světla nejsou automaticky čtyři ekvivalentní hodiny. Modelový faktor 75 % níže slouží pouze k ukázce, jak se mění výsledek; není měřením konkrétního panelu ani univerzální hodnotou zimní účinnosti.</p>
+<table><caption>Ilustrační výpočet výroby jednoho 400 Wp panelu</caption><thead><tr><th scope="col">Modelové podmínky</th><th scope="col">Energie po modelových ztrátách</th></tr></thead><tbody><tr><th scope="row">0,5 ekvivalentní hodiny</th><td>400 × 0,5 × 0,75 = 150 Wh/den.</td></tr><tr><th scope="row">1 ekvivalentní hodina</th><td>400 × 1 × 0,75 = 300 Wh/den.</td></tr><tr><th scope="row">2 ekvivalentní hodiny</th><td>400 × 2 × 0,75 = 600 Wh/den.</td></tr><tr><th scope="row">Dlouhé souvislé zakrytí sněhem</th><td>Výroba může být velmi nízká; pro kritickou službu nepočítejte s garantovanou hodnotou.</td></tr></tbody></table>
+<p>Čísla nejsou předpovědí českého počasí, výsledkem skutečného PVGIS běhu ani příslibem produkce. Ukazují rozsah, který se při různém slunečním záření a stavu sestavy mění. Násobit jeden dobrý den třicetkrát je pro zimní rozhodnutí stejně riskantní jako extrapolovat špičkový letní výkon. Pro konkrétní pozemek použijte měsíční klimatický výpočet s reálným sklonem a orientací, zohledněte místní stíny a případné sněhové zakrytí.</p>
+<p>Pokud máte systém s měničem, čtěte stejné jednotky na srovnatelném místě: výrobu DC z pole nepovažujte za totožnou s energií AC, kterou využily spotřebiče. U malé bateriové sestavy se přidávají ztráty regulátoru, baterie, kabelů a případného měniče. U velmi malých odběrů může být vlastní spotřeba zařízení významná. Rozhodnutí, zda koupit ještě jeden panel, musí vycházet z konkrétního problému, ne jen z čísla na štítku.</p>
+<h3>Kolik peněz stojí několik zasněžených dnů?</h3>
+<p>Pro domácí síťovou FVE lze použít i jednoduchý odhad hodnoty ztracené energie. Dejme tomu, že bez sněhu by měl modelový systém 5 kWp za den 1 ekvivalentní hodinu a po celkových modelových ztrátách 3,75 kWh. Při úplném výpadku výroby tři takové dny by šlo o 11,25 kWh; kdyby se celá energie skutečně využila za ušetřených 5 Kč/kWh, její hodnota by byla 56,25 Kč. Pokud by část výroby šla do přetoků s menší hodnotou, úspora by byla ještě jiná. Nejde o reálný výnos z konkrétní instalace.</p>
+<p>Tento model nemá doporučovat odstraňování sněhu. Naopak pomáhá vysvětlit, proč se nevyplatí riskovat pád ze střechy kvůli relativně malému okamžitému zisku. Při dlouhém zakrytí u ostrovního systému může být rozhodujícím problémem dostupnost energie pro potřebné spotřebiče. Tam se nesmí spoléhat na ruční zásah na nebezpečné střeše; potřebujete promyšlenou zimní rezervu a vhodnou zálohu.</p>
+
+<h2>Má větší sklon v zimě výhodu?</h2>
+<p>Větší sklon může v zimě lépe odpovídat nízkému slunci a také pomoci samovolnému sesouvání sněhu. To ale neznamená, že je „zimní optimum“ automaticky nejlepší pro roční výrobu.</p>
+<p>Pokud navrhujete systém na celoroční maximum, porovnávejte roční výnos. Pokud je cílem ostrovní nebo zimní provoz, může dávat smysl jiný sklon a výrazně větší rezerva FV výkonu.</p>
+
+<h2>Chladné ráno a MPPT: vyšší napětí není vedlejší detail</h2>
+<p>Nižší teplota fotovoltaických článků může zvýšit napětí naprázdno Voc. To je jiná veličina než výkon panelu v průběhu běžného provozu. Při návrhu se proto musí zkontrolovat nejvyšší možné napětí v nejchladnějších relevantních podmínkách, a samostatně proudový limit Isc a ostatní omezení měniče či MPPT. Nestačí porovnat jmenovitý výkon panelů s nabíjecím výkonem regulátoru.</p>
+<p>Ilustrační bezpečnostní příklad: dva stejné moduly v sérii by měly za podmínek STC součet Voc 92 V, hypotetický teplotní koeficient Voc −0,28 %/°C a referenční teplotu článku 25 °C. Při modelové teplotě článku −10 °C by zvýšení činilo 35 × 0,28 % = 9,8 %, tedy Voc přibližně 101,0 V. Tím by byl překročen limit regulátoru se specifikací 100 V. Nejde o návrh skutečného zapojení, pouze ilustraci toho, proč musí odborný návrh počítat s nejnižší teplotou modulu i rezervou podle výrobce.</p>
+<p>Například výrobce Victron uvádí u <a href="https://www.victronenergy.com/media/pg/Manual_SmartSolar_MPPT_100-30__100-50/en/technical-specifications.html" rel="noopener">SmartSolar MPPT 100/30 a 100/50</a> maximální napětí naprázdno 100 V. Hodnota se nesmí překročit ani krátkodobě. Ochrana nebo omezení výkonu nepředstavují povolení vstupního přepětí. Nikdy neexperimentujte s připojováním, odpojováním či měřením živých fotovoltaických konektorů na neznámé sestavě. Pokud potřebujete změnit zapojení, nechte kompatibilitu zkontrolovat kvalifikovaným odborníkem.</p>
+<p><strong>Krátké video k výpočtu:</strong> <a href="https://www.youtube.com/watch?v=4BUh19ncw-E" rel="noopener">92 V na papíře, přes 100 V v mrazu? Solární panely a Voc (Solar Expert Short)</a>. Ukazuje, proč je zimní elektrická kompatibilita jiný problém než nízká výroba energie.</p>
+<p>Pokud vybíráte regulátor pro menší panelový systém, <a class="se-btn" href="/jak-vybrat-mppt-regulator-pro-400w-panel/">porovnejte regulátory pro 400 Wp a ověřené partnerské nabídky</a>. Za způsobilý nákup přes označené partnerské odkazy v tomto průvodci můžeme získat odměnu. Větší regulátor ani vyšší maximální napětí samo o sobě nevyřeší situaci, když panelu chybí světlo.</p>
+
+<h2>Co udělá sníh na panelu</h2>
+<p>Pokud je panel sněhem zakrytý, dopadá na články méně světla a výroba může být velmi nízká. Evropský PVGIS upozorňuje, že sněhové ztráty nejsou jednoduše součástí jeho běžného modelu, protože silně závisí na tom, jak dlouho sníh na modulech zůstává, na sklonu a na způsobu instalace.</p>
+<p>Částečné odkrytí navíc nemusí znamenat úměrný návrat výkonu — záleží na uspořádání článků, bypass diodách a zapojení stringu.</p>
+
+<h2>Má smysl sníh ručně odmetat?</h2>
+<p><strong>Ve většině běžných střešních instalací ne.</strong> Ruční odstraňování sněhu může být rizikové pro člověka i panel. U.S. Department of Energy doporučuje odstraňování sněhu obecně neprovádět; při výjimečné potřebě má být velmi opatrné a měkkými nástroji.</p>
+<ul>
+<li>nevstupujte kvůli panelům na kluzkou střechu,</li>
+<li>nepoužívejte kovovou lopatu, škrabku nebo ostrý nástroj,</li>
+<li>nešlapejte na panely,</li>
+<li>nepoužívejte sůl nebo agresivní chemii,</li>
+<li>nepolévejte zmrzlý panel horkou vodou kvůli tepelnému šoku a opětovnému zamrznutí.</li>
+</ul>
+<p>U neobvykle vysoké sněhové zátěže je priorita statika a bezpečnost, ne pár kWh navíc. Pokud je odstranění nutné, řešte ho ze země vhodným měkkým nástrojem nebo odborně.</p>
+
+<h2>Kdy je sníh opravdu problém</h2>
+<ul>
+<li>nízký sklon, kde sníh dlouho zůstává,</li>
+<li>velká sněhová pokrývka a riziko překročení návrhového zatížení,</li>
+<li>ostrovní systém, který je v zimě závislý na každé dostupné kWh,</li>
+<li>částečné zakrytí, které dlouhodobě omezuje celý string,</li>
+<li>led nebo sněhové bariéry bránící bezpečnému odtoku a sesuvu.</li>
+</ul>
+
+<h2>Baterie zimu sama nevyřeší</h2>
+<p>Baterie přesouvá energii v čase, ale nevytváří ji. Pokud FVE v prosinci několik dní vyrobí málo, větší baterie sama o sobě deficit nevyřeší. Pro zimní soběstačnost je zásadní dostatečný FV výkon, realistický zimní výpočet a případný záložní zdroj.</p>
+
+<h2>Zimní energetická bilance: nejprve spotřeba, potom kapacita</h2>
+<p>U domu připojeného k síti lze chybějící zimní výrobu obvykle dokoupit. U ostrovní chaty nebo nepřetržitého napájení je požadavek jiný: musíte zajistit určitou službu i v době, kdy několik dnů nepřichází dostatek energie. Proto je potřeba napsat si příkon každého důležitého spotřebiče, dobu chodu a vlastní odběr dalších zařízení. Denní průměr může být zavádějící, pokud má některý spotřebič krátkodobě vyšší příkon nebo pracuje jen za určitých teplot.</p>
+<table><caption>Model pěti dnů, ztráty zahrnuty v předpokládaném výnosu</caption><thead><tr><th scope="col">Scénář využití</th><th scope="col">Denní bilance pro odběr 300 Wh</th></tr></thead><tbody><tr><th scope="row">400 Wp a modelový výnos 150 Wh/den</th><td>Chybí 150 Wh denně, za tři dny kumulovaný deficit 450 Wh, za pět dnů 750 Wh.</td></tr><tr><th scope="row">400 Wp a výnos 300 Wh/den</th><td>Průměrně nulová denní bilance bez dodatečné rezervy; nezaručuje napájení během noci.</td></tr><tr><th scope="row">400 Wp a výnos 600 Wh/den</th><td>Modelový přebytek 300 Wh, ze kterého se může při kompatibilním systému dobíjet baterie.</td></tr><tr><th scope="row">Dlouhé zakrytí, výnos modelově nula</th><td>Chybí celých 300 Wh za každý den. Důležitá je alternativní energie nebo omezení nepotřebné spotřeby.</td></tr></tbody></table>
+<p>Pokud hypotetická baterie má 600 Wh nominální kapacitu a předpokládáme 80 % využitelné energie, jde o 480 Wh. Při deficitu 150 Wh denně může teoreticky pokrýt něco přes tři dny, je-li na začátku plně nabitá. Nejde o garanci výdrže, protože se může měnit spotřeba, dostupná kapacita, teplota, stav nabití i chování ochran baterie. Při nulové výrobě a odběru 300 Wh denně by stejná modelová rezerva stačila pouze přibližně na 1,6 dne.</p>
+<p>Zvětšení baterie bez navýšení dlouhodobé výroby prodlouží dobu, po kterou systém vydrží deficit, ale neudělá jej energeticky soběstačným. Je třeba rozhodnout, zda systém vyžaduje více panelů, jiný sklon, snížení zátěže, další vhodný zdroj či bezpečné odstavení nepotřebných spotřebičů. U důležité služby neberte několik slunečných dnů v prosinci jako záruku celoroční dostupnosti.</p>
+<p>U konkrétních LiFePO₄ baterií zvlášť ověřte povolený rozsah teplot pro nabíjení a vybíjení; nesmí se obcházet BMS ani jiné ochrany proti nabíjení mimo limity. Pokud má baterie nízkou teplotu a nabíjení je zablokované, větší sluneční výkon nemusí znamenat, že se baterie skutečně dobíjí. Rozhodnutí o baterii dělejte podle dokumentace konkrétního modelu a způsobu umístění.</p>
+<p>Pro návrh menší bateriové sestavy přejděte na <a href="/lifepo4-baterie-12v-100ah-srovnani/">porovnání 12V LiFePO₄ baterií včetně označených partnerských nabídek</a>. Můžeme získat odměnu za způsobilý nákup přes tyto odkazy. Dbejte na skutečnou využitelnou energii, výkon BMS a zimní nabíjecí podmínky, nikoli pouze na cenovku.</p>
+<h2>Co pořídit a co nejdřív zkontrolovat?</h2>
+<p>Před objednáním dodatečného panelu projděte poslední týdny výroby. Zaznamenejte denní energii, dobu souvislého zakrytí sněhem, stín a stav nabití baterie. Pro domovní FVE oddělte běžnou výrobu od vlastní spotřeby a od přetoků; pro chatu oddělte nezbytné spotřebiče od těch, které lze při nedostatku energie vynechat. Teprve podle zjištěného omezení má smysl kupovat další komponenty.</p>
+<p>Pokud zůstává výroba nízká i za jasného počasí a po samovolném odkrytí panelů, zkontrolujte bezpečně přístupná data z měniče a případné chybové hlášení. Nesnažte se odstranit poruchu zásahem do kabeláže, střechy nebo DC konektorů. Odbornou diagnostiku objednejte, pokud jde o opakovaný či náhlý pokles bez vysvětlení, poškozený panel nebo neobvyklé chování elektroniky. Pro orientační výpočet vlastní spotřeby a kompatibility použijte existující návrhové nástroje níže.</p>
+
+<h2>Jak navrhnout systém pro celoroční nebo ostrovní provoz</h2>
+<p>U celoročního ostrovního systému nepoužívejte letní hodnotu slunečních hodin. Zimní návrh musí pracovat s nejhorším relevantním obdobím a lokalitou. To často vede k výrazně většímu FV poli než čistě letní návrh.</p>
+<p><a class="se-btn se-btn-primary" href="/solarni-sestava-na-chatu/">Spočítat sestavu podle sezóny a spotřeby →</a></p>
+
+<h2>FAQ</h2>
+<h3>Fungují solární panely v mrazu?</h3>
+<p>Ano. Fotovoltaický efekt funguje i při teplotách pod nulou. Rozhodující je dostupné světlo a provozní limity konkrétních komponent.</p>
+
+<h3>Je výkon panelu v zimě nulový?</h3>
+<p>Ne. Za jasného zimního dne může FVE vyrábět dobře, ale měsíční výroba bývá nižší kvůli kratším dnům a menšímu celkovému ozáření.</p>
+
+<h3>Musím panely po každém sněžení čistit?</h3>
+<p>Obvykle ne. Sníh často postupně roztaje nebo sklouzne a zimní výroba je sama o sobě menší částí ročního výnosu. Bezpečnost má přednost před krátkodobým ziskem výroby.</p>
+
+<h3>Pomůže strmější sklon?</h3>
+<p>Může zlepšit zimní úhel dopadu a usnadnit sesuv sněhu. Optimální sklon ale závisí na cíli systému — roční maximum, zimní výkon nebo konkrétní omezení střechy.</p>
+
+<h2>Zdroje a metodika</h2>
+<ul>
+<li><a href="https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis/general-information/data-sources-calculation-methods_en" rel="noopener">European Commission JRC — PVGIS calculation methods and snow caveat</a></li>
+<li><a href="https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis/using-pvgis-5/pvgis-5-tools/grid-connected-pv_en" rel="noopener">European Commission JRC — monthly/yearly PV output</a></li>
+<li><a href="https://www.energy.gov/cmei/femp/solar-photovoltaic-hardening-resilience-winter-weather" rel="noopener">U.S. Department of Energy — winter weather and snow removal guidance</a></li>
+</ul>

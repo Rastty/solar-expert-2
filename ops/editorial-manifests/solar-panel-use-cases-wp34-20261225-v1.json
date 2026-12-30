@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-panel-use-cases-wp34-existing-20261225-v1",
+  "slug": "k-cemu-se-pouzivaji-solarni-panely",
+  "title": "K čemu se používají solární panely?",
+  "excerpt": "K čemu se používají fotovoltaické panely? Vyberte sestavu podle domácnosti, chaty, karavanu, kamery nebo firmy a spočítejte odběr.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 34,
+  "expected_current_sha256": "bce1842d68fcaccdd03c9a0494df7c5b7e19e4ce12c1b7c27c09b5337a25ce90",
+  "expected_modified_gmt": "2023-07-26T13:36:07",
+  "source_commit": "83f8ad0d2712f521fa745312145750875ae47ce9",
+  "source_file": "content/rewrites/k-cemu-se-pouzivaji-solarni-panely.html",
+  "source_sha256": "354fcf15fe2e867c6db939be250952242d287bb74f0caa24011d4850009b2b8f"
+}

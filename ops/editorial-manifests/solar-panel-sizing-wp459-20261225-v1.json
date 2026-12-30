@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-panel-sizing-wp459-existing-20261225-v1",
+  "slug": "jakou-velikost-solarnich-panelu-potrebuji",
+  "title": "Jakou velikost solárních panelů potřebuji",
+  "excerpt": "Jak vypočítat velikost fotovoltaiky podle roční spotřeby domu, denní bilance chaty, počtu panelů, plochy střechy a vhodné sestavy.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 459,
+  "expected_current_sha256": "c273de73cee4a4d3d2cd0e52d64e239f3f1751d57e890ed6d59867d57878228f",
+  "expected_modified_gmt": "2023-08-12T08:07:25",
+  "source_commit": "0ad244c6bdf0d7e07c2df3a51739ec99a1d70b71",
+  "source_file": "content/rewrites/jakou-velikost-solarnich-panelu-potrebuji.html",
+  "source_sha256": "b1907aa4db1d2fe06a083cedb97ebe5e9c87b71f7b11d332f10f8d7c6715938f"
+}

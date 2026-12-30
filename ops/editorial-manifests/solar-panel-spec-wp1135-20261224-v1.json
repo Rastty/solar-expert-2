@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-panel-spec-wp1135-existing-20261224-v1",
+  "slug": "jak-pochopit-a-porovnat-specifikace-solarnich-panelu",
+  "title": "Jak pochopit a porovnat specifikace solárních panelů",
+  "excerpt": "Jak porovnat Wp, účinnost, Voc, Vmp, Isc, teplotní koeficienty, hmotnost, mechanickou odolnost a záruky na dvou reálných modulech.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1135,
+  "expected_current_sha256": "a7c1e32ef92d33dc1f2b8619d4ea1f35a75d41c76274f574f86c526d77df13df",
+  "expected_modified_gmt": "2024-01-20T11:05:11",
+  "source_commit": "ef54c0e3b4707018ee101fc97dce56204be2be02",
+  "source_file": "content/rewrites/jak-pochopit-a-porovnat-specifikace-solarnich-panelu.html",
+  "source_sha256": "b688ea7db93b95f37aba0d73ec93253e4461aa731695b0ea838d4d2517fd49b1"
+}

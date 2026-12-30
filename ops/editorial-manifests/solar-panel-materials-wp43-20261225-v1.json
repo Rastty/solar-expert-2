@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-panel-materials-wp43-existing-20261225-v1",
+  "slug": "z-ceho-jsou-vyrobeny-solarni-panely",
+  "title": "Z čeho jsou vyrobeny solární panely?",
+  "excerpt": "Z čeho se skládají fotovoltaické panely? Porovnejte materiály, sklo–sklo a sklo–fólii, hmotnost, záruky a konstrukci před výběrem.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 43,
+  "expected_current_sha256": "d3a76bc1accb9dea2cf6947138366ab6c2f5e72178efac350dd0a93ab1a073b2",
+  "expected_modified_gmt": "2023-07-26T13:51:00",
+  "source_commit": "64d88fc655c25f5c277fa0e85017b95e4d1b5efd",
+  "source_file": "content/rewrites/z-ceho-jsou-vyrobeny-solarni-panely.html",
+  "source_sha256": "e53dbb1f772c0c100f0c53791890eb11bb8e47bb4d7aace20a5d5f0cd71e0837"
+}

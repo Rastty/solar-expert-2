@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-flat-roof-wp345-existing-20261224-v1",
+  "slug": "fotovoltaika-na-plochou-strechu",
+  "title": "Fotovoltaika na plochou střechu - instalace, podmínky, výhody, cena",
+  "excerpt": "Fotovoltaika na plochou střechu: nosnost a hydroizolace, balastní nebo kotvené konstrukce, jih vs. východ-západ, počet panelů, model úplné ceny a přejímka.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 345,
+  "expected_current_sha256": "bcb63273cad4d0b8acf142ebf9439456489f4287f205c4f6b42b133505496395",
+  "expected_modified_gmt": "2023-08-08T14:37:16",
+  "source_commit": "a585559b9ab04cec86ceb3a4f4d8fa37e59b8feb",
+  "source_file": "content/rewrites/fotovoltaika-na-plochou-strechu.html",
+  "source_sha256": "d7b60b54f2bca455b06067c5f000ff4bd3f5c948a6af33ec5f5a5d6647a6dca4"
+}

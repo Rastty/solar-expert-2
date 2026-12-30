@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-orientation-wp336-existing-20261225-v1",
+  "slug": "vliv-orientace-sklonu-fotovoltaickych-panelu-na-jejich-vykon",
+  "title": "Vliv orientace sklonu fotovoltaických panelů na jejich výkon",
+  "excerpt": "Jak porovnat sklon a orientaci fotovoltaických panelů: jih, východ, západ, stín, vlastní spotřeba a praktická kontrola nabídky.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 336,
+  "expected_current_sha256": "4a33a46ba670933a1801d79567b8df17896f241fd1fbceff1543e6392a1acca1",
+  "expected_modified_gmt": "2023-08-08T14:17:04",
+  "source_commit": "d7ee423ae5c3f4dfb195acc07cf8fc1f6e41a664",
+  "source_file": "content/rewrites/vliv-orientace-sklonu-fotovoltaickych-panelu-na-jejich-vykon.html",
+  "source_sha256": "989e1315a90eb9764b33715202755399ad76293bb4efe52483d7baf04b9ee565"
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-winter-yield-wp356-20261225-v1",
+  "slug": "vykon-solarnich-panelu-v-zime-ma-smysl-odmetat-snih",
+  "title": "Fotovoltaika v zimě: výkon, sníh a správný sklon panelů",
+  "excerpt": "Zjistěte, jak odhadnout zimní výrobu fotovoltaiky, hodnotu ztrát způsobených sněhem, napětí Voc v mrazu a potřebnou bateriovou rezervu. Praktické modelové výpočty a bezpečný výběr komponent.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 356,
+  "expected_current_sha256": "c14511d31c027a3b19d9107363d2e501885e709e5292395a508b1eb0afd373ed",
+  "expected_modified_gmt": "2026-10-07T11:20:08",
+  "source_commit": "4fb31564233b01cec9c5cab1ff22f3dd789ebd7d",
+  "source_file": "content/rewrites/vykon-solarnich-panelu-v-zime-ma-smysl-odmetat-snih.html",
+  "source_sha256": "c13fc1879edca98245f3ed8a24b235f594f6e5102399ef3753cfa70f43b1276c"
+}

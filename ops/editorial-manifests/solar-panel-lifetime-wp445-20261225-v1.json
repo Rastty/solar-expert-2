@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-panel-lifetime-wp445-existing-20261225-v1",
+  "slug": "jaka-je-typicka-zivotnost-solarnich-panelu-a-jak-zabranit-jejich-degradaci",
+  "title": "Jaká je typická životnost solárních panelů a jak zabránit jejich degradaci?",
+  "excerpt": "Jak dlouho fungují solární panely, co kryje produktová a výkonová záruka, jak bezpečně pečovat o moduly a kdy se opravdu vyplatí výměna.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 445,
+  "expected_current_sha256": "4c34ac28dedfcd6ab22539e9131806c350dd5a822ca57dd66200fe01e57901ed",
+  "expected_modified_gmt": "2023-08-11T12:24:53",
+  "source_commit": "4f7ee2d1f55088bec84b65b9ef4c997c09c55f60",
+  "source_file": "content/rewrites/jaka-je-typicka-zivotnost-solarnich-panelu-a-jak-zabranit-jejich-degradaci.html",
+  "source_sha256": "04979d23297f711a3b5b645b1377fbbd9d5e396f8af3f47b38bb0330c193c9ec"
+}

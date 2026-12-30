@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-panel-warranty-wp1287-20261225-v1",
+  "slug": "vyplati-se-zaruky-na-solarni-panely",
+  "title": "Vyplatí se záruky na solární panely?",
+  "excerpt": "Jak rozlišit produktovou, výkonovou a servisní záruku fotovoltaiky, porovnat křivky degradace a zjistit, kdo skutečně hradí práci, diagnostiku a výměnu. Osm otázek pro dodavatele.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1287,
+  "expected_current_sha256": "03c590ba744fbaaadc09e48992c844454ed288d95e96061fb49e516ac951b3a5",
+  "expected_modified_gmt": "2025-08-31T18:08:16",
+  "source_commit": "fa2b787945442f3ca01c74712b6f329ff6a8bccd",
+  "source_file": "content/rewrites/vyplati-se-zaruky-na-solarni-panely.html",
+  "source_sha256": "d064d628b0358d6335adace01bf1f4ced0b196a573af1318a7efa742bbfb1c05"
+}
