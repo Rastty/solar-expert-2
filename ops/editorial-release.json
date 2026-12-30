@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-se013-notebook-usbc-20261229-v1.json",
-  "activation_revision": 98,
-  "notice": "New independent routine editorial CREATE SE-013, exact immutable source, prior REV97 consumed successfully; preserve rolling 24-hour limit and one-POST gates. Never replay previous revisions."
+  "manifest": "ops/editorial-manifests/solar-mppt400-existing-video-20261223-v1.json",
+  "activation_revision": 99,
+  "notice": "Exact owner-standing SE-065 existing WP1612 editorial update. REV98 terminal consumed; old exact approved V2 source and current authenticated preimage verified, 28-day overlay window elapsed and GSC recrawl confirmed. Preserve one-POST gates; no replay."
 }
