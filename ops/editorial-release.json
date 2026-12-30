@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-mppt400-existing-video-20261223-v1.json",
-  "activation_revision": 99,
-  "notice": "Exact owner-standing SE-065 existing WP1612 editorial update. REV98 terminal consumed; old exact approved V2 source and current authenticated preimage verified, 28-day overlay window elapsed and GSC recrawl confirmed. Preserve one-POST gates; no replay."
+  "manifest": "ops/editorial-manifests/solar-se019-battery-expansion-20261230-v1.json",
+  "activation_revision": 100,
+  "notice": "New independent routine editorial CREATE SE-019, exact immutable source, prior REV99 consumed successfully. Preserve rolling 24-hour limit, one-POST gates, and all existing protection. Never replay previous revisions."
 }

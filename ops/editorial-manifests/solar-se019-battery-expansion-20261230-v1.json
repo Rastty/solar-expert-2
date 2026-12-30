@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_create",
+  "operation_id": "solar-se019-battery-expansion-20261230-v1",
+  "slug": "pridavna-baterie-k-nabijeci-stanici",
+  "title": "Přídavná baterie k nabíjecí stanici: kdy se vyplatí rozšíření?",
+  "excerpt": "Kdy se vyplatí rozšířit nabíjecí stanici z 1 na 2 kWh? Výpočty výdrže, kompatibilita EcoFlow DELTA 3 Plus, doba dobíjení a srovnání nákladů s výměnou celé stanice.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "expect_absent": true,
+  "source_commit": "d3d8d6fa92d89ca4edee01de32c9552f29c234da",
+  "source_file": "content/rewrites/pridavna-baterie-k-nabijeci-stanici.html",
+  "source_sha256": "908d54aea46a9e44c1b012c12f6592f31601664babcb86220d3f08309e8010ee"
+}
