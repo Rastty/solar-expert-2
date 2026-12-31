@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-se020-ups-portable-station-20261231-v4.json",
-  "activation_revision": 102,
-  "notice": "New corrected editorial source SE-020 V4; REV101 native receipt conclusively blocked_no_write, writes=0. Exact current native HTML validator passed without changing guard. Preserve rolling 24-hour limit, one-POST gates, all-status duplicate and private rollback protection."
+  "manifest": "ops/editorial-manifests/solar-fve-price-wp1592-20261231-v1.json",
+  "activation_revision": 103,
+  "notice": "WP1592 price guide for 2027: body and year in title. Expected body digest is reconstructed from Git source plus recorded 2026-11-27 edits; any mismatch blocks with writes=0. Never replay."
 }

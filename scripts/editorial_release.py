@@ -101,6 +101,25 @@ def heatpump_noise_scope(m: dict) -> bool:
             and m.get("category_slug") == "tepelna-cerpadla")
 
 
+# Yearly price guide: one exact revision may also move the year in its title.
+FVE_PRICE_ID = 1592
+FVE_PRICE_SLUG = "kolik-stoji-fotovoltaika"
+FVE_PRICE_OLD_TITLE = "Kolik stojí fotovoltaika v roce 2026: cena, baterie a NZÚ"
+FVE_PRICE_NEW_TITLE = "Kolik stojí fotovoltaika v roce 2027: cena, baterie a NZÚ"
+FVE_PRICE_OPERATION = "solar-fve-price-wp1592-20261231-v1"
+
+
+def fve_price_scope(m: dict) -> bool:
+    return (m.get("kind") == "post_update" and m.get("post_id") == FVE_PRICE_ID
+            and m.get("slug") == FVE_PRICE_SLUG
+            and m.get("category_slug") == "solarni-panely")
+
+
+def title_scope(m: dict) -> bool:
+    """Only these two exact existing posts may change their title."""
+    return heatpump_noise_scope(m) or fve_price_scope(m)
+
+
 AIR_AIR_ID = 1591
 AIR_AIR_SLUG = "tepelne-cerpadlo-vzduch-vzduch"
 AIR_AIR_TITLE = "Nejlepší tepelné čerpadlo vzduch–vzduch: jak vybrat v roce 2026"
@@ -226,6 +245,12 @@ def validate_manifest(m: dict) -> None:
         require(m.get("expected_current_title") == HEATPUMP_NOISE_OLD_TITLE
                 and m.get("title") == HEATPUMP_NOISE_NEW_TITLE,
                 "Heat-pump title outside reviewed scope")
+    elif slug == FVE_PRICE_SLUG or m.get("post_id") == FVE_PRICE_ID:
+        require(fve_price_scope(m), "FVE price guide outside reviewed exact identity")
+        require(m.get("operation_id") == FVE_PRICE_OPERATION
+                and m.get("expected_current_title") == FVE_PRICE_OLD_TITLE
+                and m.get("title") == FVE_PRICE_NEW_TITLE,
+                "FVE price title or revision outside reviewed scope")
     else:
         require(m.get("category_slug") == "solarni-panely", "Explicit existing site taxonomy required")
         require("expected_current_title" not in m, "Title rewrite not authorized for other updates")
@@ -797,11 +822,11 @@ def check_existing(m: dict, source: str, cat: int, *, for_update: bool) -> tuple
             require(raw_title(current) == AIR_AIR_TITLE, "Air-air original title drift")
             require(air_air_lead_counts(current_body) == (1, 0), "Air-air original lead drift")
         if current_body == source:
-            if heatpump_noise_scope(m):
+            if title_scope(m):
                 require(raw_title(current) == m["title"], "Existing new body but wrong title; no replay")
             return "already_live_verified", current
-        if heatpump_noise_scope(m):
-            require(raw_title(current) == m["expected_current_title"], "Heat-pump original title drift")
+        if title_scope(m):
+            require(raw_title(current) == m["expected_current_title"], "Original title drift")
         require(sha(current_body) == m["expected_current_sha256"] and
                 current.get("modified_gmt") == m["expected_modified_gmt"],
                 "Existing post changed since exact source evidence")
@@ -848,7 +873,7 @@ def prepare(m: dict, manifest_sha: str) -> None:
         "original_modified_gmt": current.get("modified_gmt") if current else None,
         "original_sha256": sha(raw(current)) if current else None,
         "original_content": raw(current) if current else None,
-        "original_title": raw_title(current) if current and heatpump_noise_scope(m) else None,
+        "original_title": raw_title(current) if current and title_scope(m) else None,
     }
     BACKUP.parent.mkdir(parents=True, exist_ok=True)
     BACKUP.write_text(json.dumps(backup, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -861,7 +886,7 @@ def verify_after(m: dict, expected_sha: str, cat: int, post_id: int) -> tuple[bo
     for attempt in range(3):
         last = post(post_id)
         canonical_post(last, m, cat)
-        if sha(raw(last)) == expected_sha and (not (heatpump_noise_scope(m) or air_air_scope(m)) or raw_title(last) == m["title"]):
+        if sha(raw(last)) == expected_sha and (not (title_scope(m) or air_air_scope(m)) or raw_title(last) == m["title"]):
             rows = slug_posts(m["slug"])
             require(len(rows) == 1 and rows[0].get("id") == post_id,
                     "Postwrite slug uniqueness not established")
@@ -990,9 +1015,9 @@ def apply(m: dict, manifest_sha: str) -> None:
                 "Content drift: do not overwrite concurrent editor")
         endpoint = "/wp/v2/posts/" + str(m["post_id"])
         post_body = {"content": source}
-        if heatpump_noise_scope(m):
+        if title_scope(m):
             require(raw_title(current) == b.get("original_title") == m["expected_current_title"],
-                    "Heat-pump title drift since snapshot")
+                    "Title drift since snapshot")
             post_body["title"] = m["title"]
     else:
         require(current is None and b.get("post_id") is None,
