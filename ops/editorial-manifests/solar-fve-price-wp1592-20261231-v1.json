@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-fve-price-wp1592-20261231-v1",
+  "slug": "kolik-stoji-fotovoltaika",
+  "title": "Kolik stojí fotovoltaika v roce 2027: cena, baterie a NZÚ",
+  "expected_current_title": "Kolik stojí fotovoltaika v roce 2026: cena, baterie a NZÚ",
+  "excerpt": "Cena fotovoltaiky v roce 2027: příklady 5,6 až 9,3 kWp s baterií včetně instalace, co cenu mění, jak porovnat dvě nabídky a kolik půjčí NZÚ.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "post_id": 1592,
+  "expected_current_sha256": "d005f24bc8486fc2989998a3089c2802c944f73a33434467bb6338063dc2cdb2",
+  "expected_modified_gmt": "2026-11-27T20:03:57",
+  "source_commit": "580aaec60496981b73e8866ad5422c12f783b0f5",
+  "source_file": "content/rewrites/kolik-stoji-fotovoltaika.html",
+  "source_sha256": "a7709775c752ccf279f23005c2865a162b925018f6a56586db14f9302e597108"
+}
