@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_create",
+  "operation_id": "solar-se020-ups-portable-station-20261231-v4",
+  "slug": "nabijeci-stanice-jako-ups-nebo-klasicka-ups",
+  "title": "Nabíjecí stanice jako UPS: stačí 10 ms, nebo koupit online UPS?",
+  "excerpt": "Stačí 10 ms pro PC nebo NAS? Porovnejte standby, line-interactive a online UPS, limity W/VA a skutečnou výdrž na modelu 140 W.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "expect_absent": true,
+  "source_commit": "326a477f07f9fc73f850b995863f7eff7afdc642",
+  "source_file": "content/rewrites/nabijeci-stanice-jako-ups-nebo-klasicka-ups.html",
+  "source_sha256": "77ad15d24d64208bad0bdcf7386564c7a6e23d6867be412e389b289dd29b68d5"
+}
