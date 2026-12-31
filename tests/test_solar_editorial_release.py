@@ -643,6 +643,72 @@ class HeatpumpNoiseUpdateTests(unittest.TestCase):
 
 
 
+class FvePriceScopeTests(unittest.TestCase):
+    def setUp(self):
+        self.html = article()
+        self.m = manifest(self.html, kind="post_update")
+        self.m.update(post_id=1592, slug=e.FVE_PRICE_SLUG, category_slug="solarni-panely",
+                      title=e.FVE_PRICE_NEW_TITLE, expected_current_title=e.FVE_PRICE_OLD_TITLE,
+                      source_file="content/rewrites/" + e.FVE_PRICE_SLUG + ".html",
+                      operation_id=e.FVE_PRICE_OPERATION,
+                      expected_modified_gmt="2026-11-27T20:03:57")
+
+    def test_only_exact_reviewed_title_revision(self):
+        e.validate_manifest(self.m)
+        for key, value in (("post_id", 1593), ("slug", "jiny-solarni-clanek"),
+                           ("category_slug", "tepelna-cerpadla"), ("kind", "post_create"),
+                           ("kind", "post_append"), ("title", "Unreviewed replacement title"),
+                           ("expected_current_title", "Other title"),
+                           ("operation_id", "solar-fve-price-other-revision-20261231")):
+            with self.subTest(key=key, value=value), self.assertRaises(e.Blocked):
+                e.validate_manifest({**self.m, key: value})
+        with self.assertRaises(e.Blocked):
+            e.validate_manifest({k: v for k, v in self.m.items() if k != "expected_current_title"})
+
+    def test_one_title_body_update_blocks_title_drift_and_never_replays(self):
+        old = "old live content"
+        m = {**self.m, "expected_current_sha256": e.sha(old)}
+        record = {"id": 1592, "slug": m["slug"], "status": "publish",
+                  "modified_gmt": m["expected_modified_gmt"],
+                  "link": e.SITE + "/" + m["slug"] + "/", "categories": [2],
+                  "content": {"raw": old}, "title": {"raw": e.FVE_PRICE_OLD_TITLE}}
+        writes = []
+        def wp(method, route, *, query=None, body=None):
+            if method == "GET":
+                if route == "/wp/v2/categories":
+                    return [{"id": 2, "slug": "solarni-panely"}]
+                if route == "/wp/v2/posts":
+                    return [record.copy()]
+                self.assertEqual(route, "/wp/v2/posts/1592")
+                return record.copy()
+            self.assertEqual((method, route), ("POST", "/wp/v2/posts/1592"))
+            self.assertEqual(set(body), {"title", "content"})
+            writes.append(body)
+            record.update(content={"raw": body["content"]}, title={"raw": body["title"]},
+                          modified_gmt="2027-01-01T08:00:00")
+            return record.copy()
+        d = e.sha(e.canonical(m))
+        with tempfile.TemporaryDirectory() as temp, \
+             patch.object(e, "BACKUP", Path(temp)/"backup.json"), \
+             patch.object(e, "RECEIPT", Path(temp)/"receipt.json"), \
+             patch.object(e, "wp", new=wp), \
+             patch.object(e, "github_source", return_value=self.html), \
+             patch.object(e, "public_probe", return_value="public_content_seen"), \
+             patch.dict(os.environ, {"SOLAR_EDITORIAL_LIVE": "YES"}):
+            e.prepare(m, d)
+            record["title"] = {"raw": "Concurrent title edit"}
+            with self.assertRaises(e.Blocked):
+                e.apply(m, d)
+            self.assertEqual(writes, [])
+            record["title"] = {"raw": e.FVE_PRICE_OLD_TITLE}
+            e.apply(m, d)
+            e.apply(m, d)
+            self.assertEqual(len(writes), 1)
+            self.assertEqual(record["title"]["raw"], e.FVE_PRICE_NEW_TITLE)
+            self.assertEqual(record["content"]["raw"], self.html)
+            self.assertEqual(json.loads(e.RECEIPT.read_text())["status"], "already_live_verified")
+
+
 class AirAirScopeTests(unittest.TestCase):
     def setUp(self):
         self.lead = ('<p>Partnerský odkaz může přinést provizi.</p>'
