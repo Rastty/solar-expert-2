@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-se020-ups-portable-station-20261231-v3.json",
-  "activation_revision": 101,
-  "notice": "New independent routine editorial CREATE SE-020, exact immutable source V3, prior REV100 consumed successfully. Preserve rolling 24-hour limit, one-POST gates, and all existing protection. Never replay previous revisions."
+  "manifest": "ops/editorial-manifests/solar-se020-ups-portable-station-20261231-v4.json",
+  "activation_revision": 102,
+  "notice": "New corrected editorial source SE-020 V4; REV101 native receipt conclusively blocked_no_write, writes=0. Exact current native HTML validator passed without changing guard. Preserve rolling 24-hour limit, one-POST gates, all-status duplicate and private rollback protection."
 }
