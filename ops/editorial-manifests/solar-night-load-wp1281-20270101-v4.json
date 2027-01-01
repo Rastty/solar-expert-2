@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-night-load-wp1281-20270101-v4",
+  "post_id": 1281,
+  "slug": "dopad-solarnich-panelu-na-nocni-spotrebu-energie",
+  "title": "Dopad solárních panelů na noční spotřebu energie",
+  "excerpt": "Jak poznat noční spotřebu domácnosti, odlišit ji od odběru ze sítě a změřit skrytých 100 W bez zásahu do rozvaděče.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "expected_current_sha256": "8bd4a59d1614a6bd0908f3b3aafb6522be80635148240b49dde86449ac0448cc",
+  "expected_modified_gmt": "2026-12-31T23:34:37",
+  "source_commit": "ba557e2b50e8276bdaf21e72f2ce3c62d6df01ba",
+  "source_file": "content/rewrites/dopad-solarnich-panelu-na-nocni-spotrebu-energie.html",
+  "source_sha256": "8af8c52d9c063025f6085ce273b3f993ee582a7a399582b2218a592f22114663"
+}
