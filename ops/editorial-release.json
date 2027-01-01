@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-night-load-wp1281-20270101-v3.json",
-  "activation_revision": 104,
-  "notice": "Exact owner-standing editorial update to existing WP1281 body, independently reviewed V3 and current native HTML validator passed. Original authenticated digest/time required. Prior REV103 terminal native success, no replay, no guard or infrastructure changes."
+  "manifest": "ops/editorial-manifests/solar-night-load-wp1281-20270101-v4.json",
+  "activation_revision": 105,
+  "notice": "Exact owner-standing existing WP1281 additive editorial revision: independent PASS and native HTML validator passed, verified V3 source baseline and REV104 terminal native success. One useful battery economics model, all old CTA/image/video preserved. No replay or guard changes."
 }
