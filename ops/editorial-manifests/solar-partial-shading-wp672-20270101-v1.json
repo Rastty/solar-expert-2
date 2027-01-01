@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "authorization": "owner_standing_editorial",
+  "kind": "post_update",
+  "operation_id": "solar-partial-shading-wp672-20270101-v1",
+  "post_id": 672,
+  "slug": "castecne-zastineni-a-solarni-panely",
+  "title": "Částečné zastínění a solární panely",
+  "excerpt": "Jak stín ovlivňuje výrobu panelů, bypass diody a MPPT. Spočítejte ztrátu v kWh, ověřte průběh monitoringu a porovnejte nabídky fotovoltaiky.",
+  "category_slug": "solarni-panely",
+  "expected_status": "publish",
+  "expected_current_sha256": "f2336d9fe9f9db4ecd7a1f4ad4622dfe54d761bf20769d78a63de8cb685d023a",
+  "expected_modified_gmt": "2023-09-14T15:12:47",
+  "source_commit": "dcaf04657c479f9873d5db1374ee3ed48645bd01",
+  "source_file": "content/rewrites/castecne-zastineni-a-solarni-panely.html",
+  "source_sha256": "09810249264eb9e8475f349d19a0e77162f806db550aac27db282b83b5d569a7"
+}
