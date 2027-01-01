@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-night-load-wp1281-20270101-v4.json",
-  "activation_revision": 105,
-  "notice": "Exact owner-standing existing WP1281 additive editorial revision: independent PASS and native HTML validator passed, verified V3 source baseline and REV104 terminal native success. One useful battery economics model, all old CTA/image/video preserved. No replay or guard changes."
+  "manifest": "ops/editorial-manifests/solar-partial-shading-wp672-20270101-v1.json",
+  "activation_revision": 106,
+  "notice": "Exact owner-standing existing WP672 rewrite: independent PASS and native HTML validator, REV105 terminal success. Preserve current title/slug, existing two CTA shortcodes, two local images and original heading overlay anchor. Source-pinned single UPDATE, no replay or guard changes."
 }
