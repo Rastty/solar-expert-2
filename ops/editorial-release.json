@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-partial-shading-wp672-20270101-v1.json",
-  "activation_revision": 106,
-  "notice": "Exact owner-standing existing WP672 rewrite: independent PASS and native HTML validator, REV105 terminal success. Preserve current title/slug, existing two CTA shortcodes, two local images and original heading overlay anchor. Source-pinned single UPDATE, no replay or guard changes."
+  "manifest": "ops/editorial-manifests/solar-partial-shading-wp672-20270101-v2.json",
+  "activation_revision": 107,
+  "notice": "Exact owner-standing WP672 additive correction: REV106 terminal wp_verified, authenticated V1 preimage, preserve previous dynamic optimizer decision block as safe HTML since public overlay no longer rendered. Independent PASS; one native UPDATE, no replay or guard changes."
 }
