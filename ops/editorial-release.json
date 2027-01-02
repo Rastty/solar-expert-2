@@ -2,7 +2,7 @@
   "schema_version": 1,
   "mode": "one_editorial_post",
   "enabled": true,
-  "manifest": "ops/editorial-manifests/solar-partial-shading-wp672-20270101-v2.json",
-  "activation_revision": 107,
-  "notice": "Exact owner-standing WP672 additive correction: REV106 terminal wp_verified, authenticated V1 preimage, preserve previous dynamic optimizer decision block as safe HTML since public overlay no longer rendered. Independent PASS; one native UPDATE, no replay or guard changes."
+  "manifest": "ops/editorial-manifests/solar-home-backup-wp1664-20270101.json",
+  "activation_revision": 108,
+  "notice": "Exact owner-standing SE-010 WP1664 additive budget/capacity update; REV107 terminal wp_verified. Retain all original source, dynamic offers, title, excerpt, canonical and affiliate paths. Independent PASS, one guarded UPDATE; no CREATE or replay."
 }
